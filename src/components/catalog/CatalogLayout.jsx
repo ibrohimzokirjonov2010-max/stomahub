@@ -16,6 +16,7 @@ import { recordInterest } from '../../personal/interestStore'
 import { ImageSearchButton, ImageSearchDialog, ImageSearchBanner, rankByTerms, termsFrom } from './ImageSearch'
 import { CategoryTile, iconById } from '../../icons/categoryIcons'
 import { FALLBACK_ICON } from '../../icons/categoryIconMap'
+import { matchSearch } from '../../lib/searchNorm'
 
 /* ---------- building blocks ---------- */
 
@@ -46,7 +47,7 @@ export function CatalogSearch({ value, onChange, placeholder, onFilter, active, 
     <div className={`flex gap-2 ${compact ? 'items-center' : 'mt-3'}`}>
       <label className={`flex ${h} min-w-0 flex-1 items-center gap-2.5 ${compact ? 'rounded-full bg-[#f2f5f9] px-3.5' : 'rounded-2xl border border-line/70 bg-white px-3.5'}`}>
         <Search className={`${compact ? 'size-[15px]' : 'size-[18px]'} shrink-0 text-ink-2`} />
-        <input ref={inputRef} type="search" data-testid="catalog-search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`min-w-0 flex-1 bg-transparent ${compact ? 'text-[12.5px]' : 'text-[13px]'} text-ink outline-none placeholder:text-muted`} />
+        <input ref={inputRef} type="search" data-testid="catalog-search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`min-w-0 flex-1 bg-transparent [&::-webkit-search-cancel-button]:appearance-none ${compact ? 'text-[12.5px]' : 'text-[13px]'} text-ink outline-none placeholder:text-muted`} />
         {value && <button type="button" onClick={() => onChange('')} aria-label="Tozalash" className="text-muted"><X className="size-4" /></button>}
       </label>
       {onImage && <ImageSearchButton onClick={onImage} desktop={desktop} compact={compact} />}
@@ -361,7 +362,7 @@ export function CatalogPage({ section }) {
     const fn = section.sorts.find(([k]) => k === sort)?.[2]
     const out = section.items.filter((it) =>
       (cat === 'all' || [].concat(section.catOf(it) || []).includes(cat)) &&
-      (!s || norm(section.text(it)).includes(s)) &&
+      (!s || matchSearch(s, section.text(it))) &&
       filters.every((f) => !values[f.key] || f.match(it, values[f.key])))
     // Image search: rank by detected keywords (same text() as the normal search); keep relevance order unless user picked a sort.
     if (vis) {
@@ -381,7 +382,7 @@ export function CatalogPage({ section }) {
   }, [section.track, q, vis]) // eslint-disable-line react-hooks/exhaustive-deps
   const inCat = (it) => cat === 'all' || [].concat(section.catOf(it) || []).includes(cat)
   // Qidiruvda: so‘rovga mos ko‘pi bilan 2 ta homiy mahsulot tepada
-  const sponsored = useMemo(() => (adOn && q.trim() && !vis ? joinAds(adSearch, section.items, (it) => inCat(it) && norm(section.text(it)).includes(norm(q.trim())), 2) : []), [adOn, adSearch, section, q, cat, vis]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sponsored = useMemo(() => (adOn && q.trim() && !vis ? joinAds(adSearch, section.items, (it) => inCat(it) && matchSearch(q, section.text(it)), 2) : []), [adOn, adSearch, section, q, cat, vis]) // eslint-disable-line react-hooks/exhaustive-deps
   const catRow = useMemo(() => (adOn && cat !== 'all' && !q.trim() && !vis ? joinAds(adCat, section.items, inCat, 8) : []), [adOn, adCat, section, cat, q, vis]) // eslint-disable-line react-hooks/exhaustive-deps
   const sponsoredIds = new Set(sponsored.map((x) => x.item.id))
   const adProps = { section, desktop, setToast }

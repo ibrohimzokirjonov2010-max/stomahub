@@ -9,6 +9,7 @@ import { ensureProfile, intendedRole, setIntendedRole, useSession, profileName }
 import PhoneInput, { extractUzLocalDigits, toE164 } from '../components/PhoneInput'
 
 import { SPECIALTIES as SPECS } from '../personal/specialtyMap.js'
+import { publicEmail } from '../lib/techEmail'
 
 const COPY = {
   uz: {
@@ -280,7 +281,7 @@ function Auth({ mode }) {
       accountLive: true,
       lang,
       name: savedName,
-      email: res.profile?.email || session.user?.email || '',
+      email: publicEmail(res.profile?.email || session.user?.email),
       phone: localPhone,
       role: res.profile?.specialty || '',
     })
@@ -310,7 +311,7 @@ function Auth({ mode }) {
       accountLive: true,
       lang,
       name: profileName(session.profile, session.user.email) || session.user.user_metadata?.name || session.user.user_metadata?.full_name || '',
-      email: session.profile.email || session.user.email || '',
+      email: publicEmail(session.profile.email || session.user.email),
       phone: localPhone,
       role: session.profile.specialty || '',
     })

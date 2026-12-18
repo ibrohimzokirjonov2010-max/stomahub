@@ -11,6 +11,7 @@ import { useOrg } from '../Shell'
 import { uploadDoc } from '../../apply/api'
 import { SpeakerModal } from './WizardModals'
 import { Avatar, Badge, Btn, Card, Field, Toggle, inputCls } from '../ui'
+import { publicEmail } from '../../lib/techEmail'
 
 export function Marketing() {
   const { notify } = useOrg()
@@ -167,7 +168,7 @@ export function SettingsPage() {
   useEffect(() => {
     if (!hub.ready || hydrated) return
     setName(hub.settings?.name || session.profile?.name || '')
-    setEmail(hub.settings?.email || session.profile?.email || session.user?.email || '')
+    setEmail(publicEmail(hub.settings?.email || session.profile?.email || session.user?.email))
     setNotes(hub.settings?.notes !== false)
     setHydrated(true)
   }, [hub.ready, hub.settings, session.profile, session.user, hydrated])

@@ -35,3 +35,12 @@ test('UUID va vaqt belgili id foydalanuvchiniki', () => {
   assert.equal(isUserMadeId('karimov-aziz'), false)
   assert.equal(isUserMadeId('kp-3'), false)
 })
+
+test('technical phone/telegram emails are hidden from forms', async () => {
+  const { isTechnicalEmail, publicEmail } = await import('../src/lib/techEmail.js')
+  assert.equal(isTechnicalEmail('p998901110002@phone.stomahub.uz'), true)
+  assert.equal(isTechnicalEmail('tg12345@telegram.stomahub.uz'), true)
+  assert.equal(isTechnicalEmail('dr.aziz@gmail.com'), false)
+  assert.equal(publicEmail('p998901110002@phone.stomahub.uz'), '')
+  assert.equal(publicEmail(' dr.aziz@gmail.com '), 'dr.aziz@gmail.com')
+})

@@ -16,5 +16,8 @@ export function normSearch(v) {
 /** haystack (bir nechta maydon) ichida query bormi */
 export const matchSearch = (query, ...fields) => {
   const q = normSearch(query)
-  return !q || normSearch(fields.filter(Boolean).join(' ')).includes(q)
+  if (!q) return true
+  const hay = normSearch(fields.filter(Boolean).join(' '))
+  // Har bir so‘z alohida qidiriladi: "filtek a2" → "Filtek Z250 … A2" ni topadi
+  return hay.includes(q) || q.split(' ').every((w) => hay.includes(w))
 }
