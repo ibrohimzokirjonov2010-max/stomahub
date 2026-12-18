@@ -5,10 +5,11 @@ import { som } from '../marketData'
 import { QtyStepper } from '../components/market/CartPanel'
 import ShopLayout from '../components/market/ShopLayout'
 import { cartCountLabel } from '../lib/cartCount'
+import PageLoading from '../components/PageLoading'
 
 /** Desktop cart page (Savatcha). Checkout only via "Rasmiylashtirish" → /buyurtma. */
 export default function Savatcha() {
-  const { items, problems = [], setQty, remove, clear, count, total } = useCart()
+  const { items, problems = [], setQty, remove, clear, count, total, cartReady = true } = useCart()
   const problemOf = (id) => problems.find((x) => x.it.id === id)?.problem
   const navigate = useNavigate()
   const from = useLocation().state?.from || 'market'
@@ -24,7 +25,9 @@ export default function Savatcha() {
         {items.length > 0 && <button onClick={clear} className="text-[12px] font-medium text-sea hover:underline">Barchasini tozalash</button>}
       </div>
 
-      {items.length === 0 ? (
+      {items.length === 0 && !cartReady ? (
+        <PageLoading className="mt-4 rounded-xl bg-white py-16 shadow-card" />
+      ) : items.length === 0 ? (
           <div className="mt-4 grid place-items-center rounded-xl bg-white px-6 py-16 text-center shadow-card">
             <span className="grid size-16 place-items-center rounded-full bg-sea-50 text-sea"><ShoppingCart className="size-8" strokeWidth={1.6} /></span>
             <p className="mt-4 text-[16px] font-bold text-ink">Savatcha bo‘sh</p>

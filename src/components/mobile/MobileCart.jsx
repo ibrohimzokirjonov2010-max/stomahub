@@ -10,6 +10,7 @@ import { BrandLogo, MobileToast, CountBadge, CartCountBadge } from './parts'
 import MobileTabBar from './MobileTabBar'
 import { BottomSheet } from './MobileSeminars'
 import { cartCountLabel } from '../../lib/cartCount'
+import PageLoading from '../PageLoading'
 
 export const ORIGIN = {
   market: { label: 'Marketplace', to: '/marketplace' },
@@ -17,7 +18,7 @@ export const ORIGIN = {
   jihoz: { label: 'Jihozlar', to: '/jihozlar' },
 }
 export default function MobileCart() {
-  const { items, problems = [], setItems, setQty, remove } = useCart()
+  const { items, problems = [], setItems, setQty, remove, cartReady = true } = useCart()
   const problemOf = (id) => problems.find((x) => x.it.id === id)?.problem
   const navigate = useNavigate()
   const loc = useLocation()
@@ -78,7 +79,9 @@ export default function MobileCart() {
         <p className="mt-1 text-[12.5px] text-ink-2">Tanlangan mahsulotlar ro‘yxati ({cartCountLabel(items)})</p>
       </div>
 
-      {items.length === 0 ? (
+      {items.length === 0 && !cartReady ? (
+        <PageLoading className="mx-3.5 mt-4 rounded-2xl bg-white py-10" />
+      ) : items.length === 0 ? (
         <div className="mx-3.5 mt-4 rounded-2xl bg-white px-6 py-10 text-center shadow-[0_1px_6px_rgb(11_31_58/0.06)]">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#e3f4f1] text-[#0b6d73]"><ShoppingBag className="size-8" strokeWidth={1.6} /></span>
           <p className="mt-3 text-[16px] font-bold text-[#0d2a4a]">Savat bo‘sh</p>

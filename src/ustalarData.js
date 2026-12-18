@@ -60,13 +60,29 @@ export function getUsta(id) {
   return masters.find((m) => m.id === id) || null
 }
 
+/**
+ * Ustaning kafolat muddati — bitta manba: ustaning o‘z `warrantyShort` maydoni, bo‘lmasa
+ * xizmatlar izohidagi "Kafolat: 3 oy". Hech qayerda yo‘q bo‘lsa — '' (o‘ylab topilgan "6 oy" emas).
+ */
+export function warrantyOf(m) {
+  if (!m) return ''
+  const own = String(m.warrantyShort || '').trim()
+  if (own) return own
+  for (const s of m.services || []) {
+    const hit = String(s?.meta || '').match(/kafolat\s*:?\s*([^,·;]+)/i)
+    if (hit && hit[1].trim()) return hit[1].trim()
+  }
+  return ''
+}
+
 export function viewOf(m) {
+  const term = warrantyOf(m)
   return {
     skills: m.tags,
     brands: m.brands,
     hours: m.hours || { days: 'Dushanba – Shanba', time: '09:00 – 18:00', sun: 'Oldindan kelishuv bilan' },
     area: m.area || [['Toshkent shahri', '1–2 soat'], ['Toshkent viloyati', '1 kun'], ['Boshqa viloyatlar', '1–3 kun']],
-    warranty: m.warranty || 'Bajarilgan ishlar uchun 6 oy kafolat. Agar muammo takrorlansa, bepul qayta ko‘riladi.',
+    warranty: m.warranty || (term ? `Bajarilgan ishlar uchun ${term} kafolat.` : ''),
     table: m.table || m.services.map((s) => [s.name, s.price, s.meta]),
     works: m.works || works.slice(0, 4),
     reviewList: m.reviewList || [],
