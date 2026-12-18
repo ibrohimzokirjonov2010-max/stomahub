@@ -1,4 +1,5 @@
 import { tashkentToday } from '../tashkentDate'
+import { isLiveParticipant, ticketSales, seminarStatus, seminarStatusLabel, promoStatus } from './status.js'
 
 /**
  * Tashkilotchi kabineti uchun yagona haqiqiy manba.
@@ -32,29 +33,22 @@ export function isPast(s, today = tashkentToday()) {
   return end < today
 }
 
-const LIVE = new Set(['paid', 'wait', 'unpaid'])
-
 export function reconcileSeminar(s, participants, payments, today = tashkentToday()) {
-  const people = participants.filter((p) => p.seminarId === s.id && LIVE.has(p.pay))
+  // Sotilgan = faol ishtirokchilar (status.js: isLiveParticipant) — Seminarlar, Chiptalar, QR bir xil
+  const people = participants.filter((p) => p.seminarId === s.id && isLiveParticipant(p))
   const paid = payments.filter((p) => p.seminarId === s.id && p.state === 'ok')
   const sold = people.length
   const revenue = paid.reduce((n, p) => n + (Number(p.sum) || 0), 0)
   const checked = people.filter((p) => p.arrived).length
-  const tickets = (s.tickets || []).map((t) => {
-    const tSold = people.filter((p) => p.ticket === t.name).length
-    const total = Number(t.seats || t.total) || 0
-    return { ...t, sold: tSold, left: Math.max(0, total - tSold) }
-  })
+  const tickets = ticketSales(s.tickets || [], people)
   const seats = tickets.reduce((n, t) => n + (Number(t.seats || t.total) || 0), 0) || s.seats || 0
-  let status = s.status === 'faol' ? 'rejalashtirilgan' : s.status
   const past = isPast(s, today)
-  if (past && !['bekor', 'qoralama'].includes(status)) status = 'yakunlangan'
-  const BADGE = { qoralama: 'Qoralama', bekor: 'Bekor qilingan', yakunlangan: 'Yakunlangan', jarayonda: 'Jarayonda', rejalashtirilgan: 'Rejalashtirilgan' }
+  const status = seminarStatus(s.status, past)
   return {
     ...s,
     dbStatus: s.dbStatus || s.status,
     status,
-    badge: BADGE[status] || s.badge,
+    badge: seminarStatusLabel(status),
     past,
     regClosed: past || status === 'bekor' || status === 'yakunlangan',
     sold,
@@ -65,12 +59,15 @@ export function reconcileSeminar(s, participants, payments, today = tashkentToda
   }
 }
 
-export function reconcilePromos(promos, payments) {
+export function reconcilePromos(promos, payments, today = tashkentToday()) {
   return promos.map((p) => {
     const hits = payments.filter((x) => x.state === 'ok' && x.promo && String(x.promo).toUpperCase() === String(p.code).toUpperCase()
       && (p.seminar === 'all' || !p.seminar || x.seminarId === p.seminar))
     return {
       ...p,
+      // amaldagi holat: muddati o‘tgan → 'yakun' («Muddati o‘tgan»); saqlangani dbStatus da
+      dbStatus: p.dbStatus || p.status,
+      status: promoStatus({ ...p, status: p.dbStatus || p.status }, today),
       used: hits.length,
       discountSum: hits.reduce((n, x) => n + (Number(x.discount) || 0), 0),
       revenueSum: hits.reduce((n, x) => n + (Number(x.sum) || 0), 0),
@@ -83,9 +80,9 @@ export function reconcileHub(next, { cabinet } = {}) {
   const today = tashkentToday()
   const catalog = (next.catalog || []).filter((s) => !isTestSeminar(s)).map((s) => {
     const past = isPast(s, today)
-    const status = s.status === 'faol' ? 'rejalashtirilgan' : s.status
-    return past && !['bekor', 'qoralama'].includes(status)
-      ? { ...s, dbStatus: s.status, status: 'yakunlangan', badge: 'Yakunlangan', past: true, regClosed: true }
+    const status = seminarStatus(s.status, past)
+    return status === 'yakunlangan' && past
+      ? { ...s, dbStatus: s.status, status, badge: seminarStatusLabel(status), past: true, regClosed: true }
       : { ...s, status, past }
   })
   if (!cabinet) return { ...next, catalog, seminars: catalog.filter((s) => (next.seminars || []).some((x) => x.id === s.id)) }
@@ -101,6 +98,6 @@ export function reconcileHub(next, { cabinet } = {}) {
     participants: participants.filter((p) => visible.has(p.seminarId)),
     payments: payments.filter((p) => visible.has(p.seminarId)),
     certs: (next.certs || []).filter((c) => visible.has(c.seminarId)),
-    promos: reconcilePromos((next.promos || []).filter((p) => p.seminar === 'all' || !p.seminar || visible.has(p.seminar)), payments),
+    promos: reconcilePromos((next.promos || []).filter((p) => p.seminar === 'all' || !p.seminar || visible.has(p.seminar)), payments, today),
   }
 }

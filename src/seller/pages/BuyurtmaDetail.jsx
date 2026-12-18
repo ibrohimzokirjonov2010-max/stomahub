@@ -8,6 +8,7 @@ import DeliveryModal, { DeliveryInfo } from '../components/buyurtma/DeliveryModa
 import { needsDeliveryForm } from '../../lib/deliveryTracking'
 import { useSellerData, setOrderStatus, updateRow, netOf, useAsync, commissionText, payoutOf } from '../api'
 import { num, som, dmy, hm, itemVariantText } from '../format'
+import { buildWaybillHtml } from '../lib/waybill'
 import { card, Btn, Crumbs, Th, Td, toast, Textarea, Menu, Err } from '../components/ui'
 import Empty from '../components/shell/Empty'
 import Modal from '../components/shell/Modal'
@@ -20,15 +21,10 @@ const REASONS = ['Mahsulot omborda qolmagan', 'Xaridor bekor qilishni so‘radi'
 const mapUrl = (a, o) => { const g = o?.lat != null ? { lat: o.lat, lng: o.lng } : parseGeo(a); return g.lat != null ? osmUrl(g.lat, g.lng) : `https://yandex.uz/maps/?text=${encodeURIComponent(g.text)}` }
 const addrText = (a) => parseGeo(a).text
 
-function printWaybill(o, shop) {
+function printWaybill(o, shop, settings) {
   const w = window.open('', '_blank', 'width=800,height=900')
   if (!w) { toast('Brauzer yangi oynani blokladi'); return }
-  const rows = o.items.map((it, i) => `<tr><td>${i + 1}</td><td>${it.name}${it.variant ? ` (${it.variant})` : ''}${it.note ? `<br><small>${String(it.note).replace(/[<>&]/g, '')}</small>` : ''}${it.logo_path ? '<br><small>Logo fayli biriktirilgan (kabinetdan yuklab oling)</small>' : ''}</td><td>${it.qty}</td><td>${num(it.price)}</td><td>${num(it.price * it.qty)}</td></tr>`).join('')
-  w.document.write(`<html><head><title>Nakladnoy ${o.code}</title><style>body{font-family:sans-serif;padding:32px;color:#10283F}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #ccd;padding:6px 8px;text-align:left;font-size:13px}h1{color:#0F766E}</style></head><body>
-  <h1>Nakladnoy № ${o.code}</h1><p>Sana: ${dmy(o.created_at)} ${hm(o.created_at)}<br>Sotuvchi: ${shop || ''}<br>Xaridor: ${o.customer_name || ''} ${o.customer_phone || ''}<br>Manzil: ${addrText(o.address) || ''}</p>
-  <table><tr><th>#</th><th>Mahsulot</th><th>Soni</th><th>Narx (so‘m)</th><th>Jami (so‘m)</th></tr>${rows}</table>
-  <p>Mahsulotlar: ${som(o.subtotal)}<br>Chegirma: ${som(o.discount_amount || 0)}<br>Yetkazish: ${som(o.delivery_fee || 0)}<br><b>Jami: ${som(netOf(o) + Number(o.delivery_fee || 0))}</b><br>To‘lov: naqd pul, yetkazilganda</p>
-  <p style="margin-top:48px">Topshirdi: ____________ &nbsp;&nbsp; Qabul qildi: ____________</p><script>print()</script></body></html>`)
+  w.document.write(buildWaybillHtml(o, { shop, settings, address: addrText(o.address), fmt: { num, som, dmy, hm } }))
   w.document.close()
 }
 
@@ -137,7 +133,7 @@ export default function BuyurtmaDetail() {
           <div className={`${card} flex flex-col gap-2 p-2.5`}>
             {next && <Btn icon={next[0] === 'tayyorlanmoqda' ? Box : next[0] === 'yetkazilmoqda' ? Truck : Check} disabled={a.busy} onClick={() => go(next[0])}>{next[1]}</Btn>}
             {o.status === 'tasdiqlandi' && <Btn variant="outline" icon={Truck} disabled={a.busy} onClick={() => go('yetkazilmoqda')}>Yetkazishga topshirish</Btn>}
-            <Btn variant="outline" icon={FileText} onClick={() => printWaybill(o, shop)}>Nakladnoy chop etish</Btn>
+            <Btn variant="outline" icon={FileText} onClick={() => printWaybill(o, shop, data.settings)}>Nakladnoy chop etish</Btn>
             <Btn variant="outline" icon={MessageSquare} onClick={write}>Xaridorga yozish</Btn>
             {open && <Btn variant="outline" icon={X} className="border-[#AEB8C2] text-[#10283F]" onClick={() => setCancel(true)}>Bekor qilish</Btn>}
           </div>
@@ -191,7 +187,7 @@ export default function BuyurtmaDetail() {
         <div className="-mx-4 -mt-4 mb-3 flex items-start justify-between bg-white px-4 pb-3 pt-3">
           <button type="button" aria-label="Ortga" onClick={() => navigate('/sotuvchi/buyurtmalar')} className="pt-1 text-[#0F766E]"><ArrowLeft className="size-6" /></button>
           <div className="text-center"><div className="text-[17px] font-bold">Buyurtma tafsiloti</div><div className="text-[17px] font-bold">#{o.code}</div><div className="text-[12.5px] text-[#5C6E80]">{dmy(o.created_at)} {hm(o.created_at)} da yaratilgan</div></div>
-          <Menu icon={Ellipsis} items={[['Nusxalash', copy, Copy], ['Nakladnoy chop etish', () => printWaybill(o, shop), Printer], ['Xaridorga yozish', write, MessageSquare]]} />
+          <Menu icon={Ellipsis} items={[['Nusxalash', copy, Copy], ['Nakladnoy chop etish', () => printWaybill(o, shop, data.settings), Printer], ['Xaridorga yozish', write, MessageSquare]]} />
         </div>
         <Err>{a.error}</Err>
         <div className="space-y-3">
@@ -221,7 +217,7 @@ export default function BuyurtmaDetail() {
             <div className="mt-2 flex justify-between border-t border-[#CCFBF1] pt-2 font-bold"><span>Mijozdan olinadigan summa:</span><span className="text-[15px]">{som(total)}</span></div>
           </div>
           <div className={`grid grid-cols-2 gap-2.5 ${showBar ? 'pb-24' : 'pb-4'}`}>
-            <Btn variant="outline" icon={Printer} onClick={() => printWaybill(o, shop)}>Chek chop etish</Btn>
+            <Btn variant="outline" icon={Printer} onClick={() => printWaybill(o, shop, data.settings)}>Chek chop etish</Btn>
             <Btn variant="outline" icon={Phone} onClick={call}>Mijoz bilan bog‘lanish</Btn>
             <Btn variant="outline" icon={X} className="col-span-2" disabled={!open} onClick={() => setCancel(true)}>Bekor qilish</Btn>
           </div>

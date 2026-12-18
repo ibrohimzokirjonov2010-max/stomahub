@@ -103,6 +103,8 @@ export default function Certificates() {
   const certSem = cert ? hub.seminars.find((x) => x.id === cert.seminarId || x.id === cert.seminar_id || x.title === cert.seminar) : null
   const certBg = useCertBackground(certSem?.certDesign)
   const certCme = cmeLabel(certSem)
+  // Sertifikatdagi sana — seminar sanasi (berilgan sana jadvalda alohida «Berilgan sana» ustunida)
+  const certDate = certSem?.date || cert?.date || ''
 
   const issue = (c) => {
     const blocked = certIssueBlock(c.id)
@@ -179,13 +181,14 @@ export default function Certificates() {
           toggleAll={toggleAll}
           cert={cert}
           cme={certCme}
+          certDate={certDate}
           preview={preview}
           setPreview={setPreview}
           onGenerate={() => { const n = generateCerts(); notify(n ? `${n} ta ishtirokchi uchun sertifikat yaratildi` : 'Yangi sertifikat yo‘q: kirishi tasdiqlangan barcha ishtirokchilarda sertifikat bor') }}
           onTpl={() => setTpl(true)}
           onNote={() => setNote(true)}
           design={certSem?.certDesign && certBg ? { ...certSem.certDesign, bg: certBg } : null}
-          onDownload={() => { if (cert && certSem?.certDesign && certBg) { printDesignCert(certSem.certDesign, { name: cert.name, course: cert.seminar || cert.course || 'Seminar', date: cert.date || '', cme: certCme || '' }, certBg); notify('Sertifikat tayyorlandi'); return } if (cert) downloadText(`${cert.code || 'sertifikat'}.txt`, `${cert.name}\n${cert.seminar || cert.course || 'Seminar'}\n${cert.code || 'berilmagan'}\n${cert.date || ''}${certCme ? `\n${certCme}` : ''}`); notify('Sertifikat yuklab olindi') }}
+          onDownload={() => { if (cert && certSem?.certDesign && certBg) { printDesignCert(certSem.certDesign, { name: cert.name, course: cert.seminar || cert.course || 'Seminar', date: certDate, cme: certCme || '' }, certBg); notify('Sertifikat tayyorlandi'); return } if (cert) downloadText(`${cert.code || 'sertifikat'}.txt`, `${cert.name}\n${cert.seminar || cert.course || 'Seminar'}\n${cert.code || 'berilmagan'}\nSeminar sanasi: ${certDate || '—'}${cert.date ? `\nBerilgan sana: ${cert.date}` : ''}${certCme ? `\n${certCme}` : ''}`); notify('Sertifikat yuklab olindi') }}
           onMail={() => notify('Email orqali yuborish hali ulanmagan — sertifikatni yuklab olib yuboring')}
           onQr={() => setQr(cert)}
           onResend={() => notify('Avtomatik yuborish ulanmagan — sertifikatni yuklab olib qayta yuboring')}
@@ -444,8 +447,8 @@ function Desktop(p) {
           {p.preview && p.cert && (
             <aside className="border-l border-[#eef3f2] px-3 pb-3 pt-3">
               {p.design
-                ? <div className="w-[268px]"><CertDesignCanvas src={p.design.bg} ratio={p.design.ratio} layout={layoutOf(p.design)} values={{ name: p.cert.name, course: p.cert.seminar || p.cert.course || 'Seminar', date: p.cert.date || '—', cme: p.cme || '' }} /></div>
-                : <CertFrame width={268} name={p.cert.name} course={p.cert.seminar || p.cert.course || 'Seminar'} date={p.cert.date || '—'} cme={p.cme || ''} />}
+                ? <div className="w-[268px]"><CertDesignCanvas src={p.design.bg} ratio={p.design.ratio} layout={layoutOf(p.design)} values={{ name: p.cert.name, course: p.cert.seminar || p.cert.course || 'Seminar', date: p.certDate || '—', cme: p.cme || '' }} /></div>
+                : <CertFrame width={268} name={p.cert.name} course={p.cert.seminar || p.cert.course || 'Seminar'} date={p.certDate || '—'} cme={p.cme || ''} />}
               <button type="button" onClick={p.onDownload} className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--color-org-teal)] text-[13px] font-semibold text-white shadow-[0_6px_14px_rgb(14_128_120/0.22)] hover:bg-[#0c756e]">
                 <Download className="size-4" /> Sertifikatni yuklab olish
               </button>

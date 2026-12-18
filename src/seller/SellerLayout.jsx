@@ -46,7 +46,9 @@ export default function SellerLayout() {
   return (
     <div className="min-h-screen bg-[#F6FAFA] font-sans text-[#10283F]">
       {/* desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-[#E6EEF0] bg-white md:flex">
+      {/* Yon menyu faqat lg (≥1024px) da: 768–1023px da 232px menyu sahifani (buyurtma tafsiloti) siqib qo‘yardi —
+          u yerda pastki menyu + «Ko‘proq» oynasi ishlatiladi. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-[#E6EEF0] bg-white lg:flex">
         <div className="px-6 pb-7 pt-6"><Logo /></div>
         <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3.5 pb-6">
           {SELLER_NAV.map((item) => item.children
@@ -55,7 +57,7 @@ export default function SellerLayout() {
         </nav>
       </aside>
 
-      <div className="md:pl-[232px]">
+      <div className="lg:pl-[232px]">
         {/* desktop header */}
         <header className="sticky top-0 z-20 hidden h-[72px] items-center border-b border-[#E6EEF0] bg-white/95 px-6 backdrop-blur md:flex">
           <SearchBox />
@@ -77,7 +79,7 @@ export default function SellerLayout() {
           </div>
         </header>
 
-        <main className="min-w-0 px-4 pb-28 md:px-6 md:pb-10 md:pt-6">
+        <main className="min-w-0 px-4 pb-28 md:px-6 md:pt-6 lg:pb-10">
           {!verified && <UnverifiedBanner status={session.profile?.seller_status} />}
           {verified && <ApprovalNotice uid={session.user?.id} />}
           <Outlet context={ctx} />
@@ -85,7 +87,7 @@ export default function SellerLayout() {
       </div>
 
       {/* mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#E6EEF0] bg-white pb-[max(env(safe-area-inset-bottom),8px)] pt-2 md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#E6EEF0] bg-white pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden">
         {[
           { to: '/sotuvchi', label: 'Bosh sahifa', icon: House, end: true },
           { to: '/sotuvchi/mahsulotlar', label: 'Mahsulotlar', icon: Package },

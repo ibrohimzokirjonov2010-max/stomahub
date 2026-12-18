@@ -264,7 +264,8 @@ export default function Payments() {
 
   return (
     <>
-      <div className="hidden h-[calc(100dvh-4rem)] flex-col md:-mx-5 md:-my-4 md:flex md:px-3 md:pb-1.5 md:pt-1">
+      {/* Shell <main> da chap padding yo‘q (md:pl-0) va overflow kesiladi — manfiy chap margin sarlavhani kesardi («o‘lovlar») */}
+      <div className="hidden h-[calc(100dvh-4rem)] flex-col md:-my-4 md:-mr-2 md:flex md:pb-1.5 md:pt-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-[20px] font-bold leading-none tracking-tight" style={{ color: INK }}>To‘lovlar</h1>

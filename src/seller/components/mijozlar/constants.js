@@ -1,4 +1,5 @@
 import { Hospital, Stethoscope, FlaskConical } from 'lucide-react'
+import { phone9 } from '../../lib/customers'
 export const KINDS = [['klinika', 'Klinika', 'Stomatologiya klinikasi', Hospital], ['shifokor', 'Shifokor', 'Mustaqil shifokor', Stethoscope], ['laboratoriya', 'Laboratoriya', 'Dental laboratoriya', FlaskConical]]
 export const KIND = Object.fromEntries(KINDS.map((k) => [k[0], k]))
 export const REGIONS = {
@@ -11,7 +12,13 @@ export const REGIONS = {
 export const TAGS = ['Doimiy', 'Yangi', 'VIP', 'Ulgurji', 'Kechiktiradi']
 export const initials = (n = '') => n.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?'
 // mijozga tegishli buyurtmalar: customer_id bo'yicha, eski buyurtmalar uchun telefon/ism bo'yicha
-export const ordersOf = (c, orders) => orders.filter((o) => o.customer_id === c.id || (c.buyer_id && o.buyer_id === c.buyer_id) || (!o.customer_id && ((c.phone && o.customer_phone === c.phone) || (!c.phone && o.customer_name === c.name))))
+// birlashtirilgan mijozda (lib/customers.js) guruhdagi barcha qatorlar va xaridorlar hisobga olinadi
+export const ordersOf = (c, orders) => {
+  const ids = c.mergedIds || [c.id]
+  const buyers = c.buyerIds || (c.buyer_id ? [c.buyer_id] : [])
+  const p9 = phone9(c.phone)
+  return orders.filter((o) => ids.includes(o.customer_id) || (o.buyer_id && buyers.includes(o.buyer_id)) || (!o.customer_id && ((p9 && phone9(o.customer_phone) === p9) || (!c.phone && o.customer_name === c.name))))
+}
 export function statsOf(c, orders) {
   const list = ordersOf(c, orders)
   const valid = list.filter((o) => o.status !== 'bekor_qilindi')

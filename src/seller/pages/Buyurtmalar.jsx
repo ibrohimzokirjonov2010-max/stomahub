@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { needsDeliveryForm } from '../../lib/deliveryTracking'
 import { Plus, Filter, Eye, CalendarDays, SlidersHorizontal, ChevronRight, UserRound, Phone, ShoppingCart, ClipboardList, Truck, Box, FileText, CircleCheck, CircleX, Download } from 'lucide-react'
 import { useSellerData, setOrderStatus, netOf, csvDownload } from '../api'
-import { num, som, dmy, hm, itemVariantText } from '../format'
+import { num, som, dmy, hm, itemVariantText, itemsLabel, unitsOf, unitsLabel } from '../format'
 import { useMobile } from '../../useMobile'
 import { card, PageHead, Btn, Select, SearchInput, Tabs, Chips, Badge, OverdueBadge, Checkbox, Pager, usePaged, Menu, Fab, Th, Td, toast, inputCls } from '../components/ui'
 import { xlsxBlob, oneCBlob, download } from '../lib/exportOrders'
@@ -76,8 +76,8 @@ export default function Buyurtmalar() {
     }
     toast(`${ok} ta buyurtma keyingi bosqichga o‘tkazildi${skip ? `. ${skip} tasini yetkazishga topshirish uchun kuzatuv linkini buyurtma ichida kiriting` : ''}`); setSel(new Set())
   }
-  const exportCsv = () => csvDownload('buyurtmalar.csv', [['Raqam', 'Sana', 'Xaridor', 'Telefon', 'Mahsulotlar', 'Summa', 'Komissiya', 'Sizga', 'Holat'],
-    ...list.map((o) => [o.code, `${dmy(o.created_at)} ${hm(o.created_at)}`, o.customer_name, phoneOf(o), o.items.reduce((s, i) => s + i.qty, 0), total(o), o.commission, o.payout, O_LABEL[o.status]])])
+  const exportCsv = () => csvDownload('buyurtmalar.csv', [['Raqam', 'Sana', 'Xaridor', 'Telefon', 'Mahsulotlar', 'Jami dona', 'Summa', 'Komissiya', 'Sizga', 'Holat'],
+    ...list.map((o) => [o.code, `${dmy(o.created_at)} ${hm(o.created_at)}`, o.customer_name, phoneOf(o), o.items.length, unitsOf(o.items), total(o), o.commission, o.payout, O_LABEL[o.status]])])
   const stamp = () => tashkentToday()
   const exportXlsx = () => {
     const head = ['Raqam', 'Sana', 'Xaridor', 'Telefon', 'Manzil', 'Mahsulot', 'Variant', 'Soni', 'Narx', 'Qator summasi', 'Buyurtma summasi', 'Komissiya', 'Sizga', 'To‘lov', 'Holat']
@@ -134,7 +134,7 @@ export default function Buyurtmalar() {
                 <Td className="text-[12px] leading-tight text-[#3D4E5F]">{dmy(o.created_at)}<br />{hm(o.created_at)}</Td>
                 <Td><div className="truncate font-semibold">{o.customer_name || '—'}</div><div className="truncate text-[12px] text-[#5C6E80]">{city(o)}</div></Td>
                 <Td><div className="flex gap-1">{o.items.slice(0, 3).map((it) => <ProductThumb key={it.id} src={it.image_url} className="size-7" />)}</div></Td>
-                <Td>{o.items.reduce((s, it) => s + it.qty, 0)} ta</Td>
+                <Td><div>{itemsLabel(o.items.length)}</div>{unitsOf(o.items) !== o.items.length && <div className="text-[12px] text-[#5C6E80]">{unitsLabel(unitsOf(o.items))}</div>}</Td>
                 <Td>{num(total(o))}</Td>
                 <Td>Naqd</Td>
                 <Td className="text-center"><OrderBadge order={o} status={o.status} /></Td>
@@ -164,7 +164,7 @@ export default function Buyurtmalar() {
                 <div className="flex items-center gap-1.5"><Phone className="size-3.5 shrink-0" />{phoneOf(o)}</div>
                 {o.items[0] && <div className="truncate text-[12px] font-medium text-[#10283F]">{o.items[0].name}{o.items[0].variant ? ` · ${itemVariantText(o.items[0], data.products)}` : ''}</div>}
                 {o.items.some((it) => it.note) && <div className="mt-0.5 w-fit max-w-full truncate rounded-md bg-[#FFF7E6] px-1.5 py-0.5 text-[11px] font-semibold text-[#B45309]">{o.items.find((it) => it.note).note}</div>}
-                <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><ShoppingCart className="size-3.5" />{o.items.length} ta mahsulot</span><span className="whitespace-nowrap text-[14.5px] font-extrabold text-[#10283F]">{som(total(o))}</span></div>
+                <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><ShoppingCart className="size-3.5" />{itemsLabel(o.items.length)}</span><span className="whitespace-nowrap text-[14.5px] font-extrabold text-[#10283F]">{som(total(o))}</span></div>
               </div>
               <ChevronRight className="size-5 shrink-0 text-[#10283F]" />
             </button>

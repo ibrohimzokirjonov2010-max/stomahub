@@ -15,12 +15,13 @@ import { OrderBadge } from './Buyurtmalar'
 import { TagBadge, SourceBadge } from './Mijozlar'
 import Xaridlar from '../components/mijozlar/Xaridlar'
 import { KIND, TAGS, statsOf, tagsOf, initials, isMarket } from '../components/mijozlar/constants'
+import { findCustomer } from '../lib/customers'
 
 export default function MijozDetail() {
   const { id } = useParams()
   const data = useSellerData()
   const navigate = useNavigate()
-  const c = data.customers.find((x) => x.id === id)
+  const c = useMemo(() => findCustomer(data.customers, id), [data.customers, id])
   const [edit, setEdit] = useState(false)
   const [order, setOrder] = useState(false)
   const [disc, setDisc] = useState(null)

@@ -11,6 +11,7 @@ import Modal from '../components/shell/Modal'
 import Confirm from '../components/shell/Confirm'
 import CustomerForm from '../components/mijozlar/CustomerForm'
 import { KIND, REGIONS, statsOf, tagsOf, initials, isMarket } from '../components/mijozlar/constants'
+import { dedupeCustomers } from '../lib/customers'
 
 // Mijoz manzili: Toshkent tumanlari "… tumani", boshqalar shahar nomi bilan ("Shayxontohur shahri" emas)
 // QA2-6: bazada city "Toshkent, Shayxontohur" / "Toshkent, Markaz" ko‘rinishida keladi — avval vergul bo‘yicha ajratamiz.
@@ -49,7 +50,7 @@ export default function Mijozlar() {
   useEffect(() => { setQ(sp.get('q') || '') }, [sp])
   useEffect(() => { if (sp.get('new')) { setForm({}); sp.delete('new'); setSp(sp, { replace: true }) } }, [sp, setSp])
 
-  const rows = useMemo(() => data.customers.map((c) => { const st = statsOf(c, data.orders); return { ...c, st, tagList: tagsOf(c, st) } }), [data.customers, data.orders])
+  const rows = useMemo(() => dedupeCustomers(data.customers).map((c) => { const st = statsOf(c, data.orders); return { ...c, st, tagList: tagsOf(c, st) } }), [data.customers, data.orders])
   const cities = [...new Set([...rows.map((c) => c.city).filter(Boolean), ...Object.values(REGIONS).flat()])]
   const visible = rows.filter((c) => !c.hidden)
   const hiddenN = rows.length - visible.length

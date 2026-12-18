@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { supabase, friendlySupabaseError } from '../supabaseClient'
 import { getSession, refreshSession } from '../sessionStore'
+import { customerCount } from './lib/customers'
 
 import { COMMISSION_RATE, netOf, isDelivered, isCancelled, commissionOf, payoutOf, isCash, realOrders, metrics, commissionDebt, tkDay, tkToday, ALL, monthRange, OPEN, addDays } from './lib/metrics'
 export { COMMISSION_RATE, netOf, isDelivered, isCancelled, commissionOf, payoutOf, isCash }
@@ -89,9 +90,6 @@ export function computeStats({ orders, products, payouts, customers, adTopups = 
   const all = metrics(orders, ALL)
   const earned = all.delivered.filter((o) => !isCash(o)).reduce((s, o) => s + payoutOf(o), 0)
   const withdrawn = payouts.filter((p) => p.status !== 'rad_etildi').reduce((s, p) => s + Number(p.amount || 0), 0) + adTopups.reduce((s, t) => s + Number(t.amount || 0), 0)
-  const phones = new Set()
-  real.forEach((o) => { const k = (o.customer_phone || o.buyer_id || o.customer_name || '').trim(); if (k) phones.add(k) })
-  customers.forEach((c) => { const k = (c.phone || c.name || '').trim(); if (k) phones.add(k) })
   const today = tkToday(now)
   return {
     today: real.filter((o) => tkDay(o.created_at) === today).length,
@@ -114,7 +112,8 @@ export function computeStats({ orders, products, payouts, customers, adTopups = 
     heldCount: real.filter((o) => !isCash(o) && ['held', 'paid'].includes(o.payment_status)).length,
     openSum: all.openSum,
     activeProducts: products.filter((p) => p.status === 'active').length,
-    customers: phones.size,
+    // Mijozlar ro‘yxatining "Barchasi" soni bilan bir xil (xaridor bo‘yicha birlashtirilgan, yashirilganlarsiz)
+    customers: customerCount(customers),
     totalOrders: real.length,
     deliveredCount: all.count,
     revenue: all.revenue,

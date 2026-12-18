@@ -390,6 +390,8 @@ function Mobile() {
   const hub = useHub()
   const next = hub.seminars.find((s) => s.status === 'rejalashtirilgan' || s.status === 'jarayonda') || hub.seminars[0]
   const wallet = walletOf(hub)
+  // Daromad — kompyuterdagi «Umumiy tushum» bilan bir xil (moneyOf → muvaffaqiyatli to‘lovlar)
+  const revenue = moneyOf(hub).gross
   const arrived = hub.participants.filter((p) => p.arrived).length
   const pct = next?.seats ? Math.min(100, Math.round(((next.sold || 0) / next.seats) * 100)) : 0
   const [info, setInfo] = useState(false)
@@ -478,11 +480,11 @@ function Mobile() {
           </p>
           {info && (
             <p className="absolute left-3 right-3 top-16 z-10 rounded-lg bg-[#16324a] px-2 py-1.5 text-[11px] leading-snug text-white shadow-lg">
-              Ushlab turilgan summa to‘lov tasdiqlangach hamyonga o‘tadi.
+              Muvaffaqiyatli to‘lovlar jami. Ushlab turilgan summa seminar tasdiqlangach hamyonga o‘tadi.
             </p>
           )}
-          <p className="mt-0.5 text-[16px] font-bold leading-tight tracking-tight text-[#143044]">{som(wallet.hold)}</p>
-          <p className="mt-1 text-[11.5px] text-[#8aa0a4]">Ushlab turilgan summa</p>
+          <p className="mt-0.5 text-[16px] font-bold leading-tight tracking-tight text-[#143044]">{som(revenue)}</p>
+          <p className="mt-1 text-[11.5px] text-[#8aa0a4]">Ushlab turilgan: {som(wallet.hold)}</p>
         </article>
       </div>
 
