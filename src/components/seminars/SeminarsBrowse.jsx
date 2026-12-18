@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { isTestEvent } from '../../lib/testSeed'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, Award, CalendarDays, Check, ChevronRight, GraduationCap, Heart, MapPin, SlidersHorizontal, UserRound, Users, X,
@@ -77,12 +78,7 @@ function BrowseBody({ section, desktop, externalQ }) {
 
   const page = (
     <>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 data-testid="catalog-title" className={`${desktop ? 'text-[30px]' : 'text-[26px]'} font-extrabold leading-tight tracking-tight text-[#12263a]`}>Seminarlar</h1>
-          <p className={`${desktop ? 'text-[14px]' : 'mt-0.5 text-[13px]'} text-[#6b7686]`}>{section.subtitle}</p>
-        </div>
-      </div>
+      {/* Bo‘lim nomi va izohi olib tashlandi — qidiruv eng tepada (Header) */}
       <HubNotice hub={hub} />
       {!desktop && searchOpen && (
         <label className="mt-3 flex h-11 items-center gap-2 rounded-2xl border border-[#e3eaef] bg-white px-3.5">
@@ -253,7 +249,7 @@ function SeminarHero({ items, desktop, empty }) {
 
 function HeroSlide({ s, desktop }) {
   const bits = featureBits(s)
-  const closed = s.past || s.cancelled || s.regClosed
+  const closed = s.past || s.cancelled || s.regClosed || isTestEvent(s)
   const href = closed ? `/seminarlar/${s.id}` : `/seminarlar/${s.id}/royxat`
   const headline = s.catName || seminarChips.find((c) => c.key === s.cat)?.label || s.title
   return (

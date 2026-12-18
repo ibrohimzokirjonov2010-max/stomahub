@@ -11,6 +11,8 @@ import { z } from 'zod'
 import { clientIp, readJson, requirePost, send } from './_lib/http.js'
 import { fetchPublicListing, listingMetaFromRow, renderOgHtml, siteOrigin } from './_lib/ogListing.js'
 import { handleTalim } from './_lib/talim.js'
+import { handleTryon } from './_lib/tryon.js'
+import { requireUser } from './_lib/auth.js'
 
 const MODEL = process.env.IMAGE_SEARCH_MODEL || 'google/gemini-2.5-flash-lite'
 const MAX_BYTES = 1.5 * 1024 * 1024 // decoded image
@@ -94,6 +96,7 @@ export default async function handler(req, res) {
   const pathQ = (req.url || '').split('?')[1] || ''
   const qs = new URLSearchParams(pathQ)
   if (qs.has('talim')) return handleTalim(req, res)
+  if (qs.has('tryon')) return handleTryon(req, res)
   if (req.method === 'GET' && (qs.get('og') === '1' || qs.get('kind'))) {
     return handleOg(req, res)
   }
@@ -102,7 +105,10 @@ export default async function handler(req, res) {
   if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
     return send(res, 503, { ok: false, error: NOT_CONFIGURED, code: 'not_configured' })
   }
-  if (limited(clientIp(req) || 'unknown')) {
+  // Har bir so‘rov AI uchun pul sarflaydi — faqat kirgan foydalanuvchilar (anonim suiiste’moldan himoya)
+  let user
+  try { user = await requireUser(req) } catch (e) { return send(res, 401, { ok: false, error: e.message, code: 'auth' }) }
+  if (limited(`u:${user.id}`) || limited(clientIp(req) || 'unknown')) {
     res.setHeader('Retry-After', '60')
     return send(res, 429, { ok: false, error: 'Juda ko‘p so‘rov. Bir daqiqadan so‘ng qayta urinib ko‘ring.' })
   }

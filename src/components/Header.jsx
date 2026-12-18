@@ -12,7 +12,8 @@ import UserAvatar, { realAvatar } from './UserAvatar'
 
 // variant="home" — bosh sahifa dizayni, variant="shop" — marketplace sahifalari
 // search (faqat shop): "image" — "Rasm orqali qidirish" tugmasi, "icon" — faqat kamera ikonkasi, "plain" — oddiy qidiruv
-export default function Header({ onMenu, variant = 'home', search = 'image', placeholder = 'Mahsulot, brend yoki kategoriya qidiring...', onQuery }) {
+// searchSlot — sahifa o‘z qidiruvini (kamera, filtr tugmalari bilan) shu yerga, eng tepaga qo‘yadi
+export default function Header({ onMenu, variant = 'home', search = 'image', placeholder = 'Mahsulot, brend yoki kategoriya qidiring...', onQuery, searchSlot }) {
   const shop = variant === 'shop'
   const { items, count } = useCart()
   const profile = useProfile()
@@ -43,7 +44,9 @@ export default function Header({ onMenu, variant = 'home', search = 'image', pla
         <Logo />
       </div>
 
-      {shop ? (
+      {searchSlot ? (
+        <div className="hidden min-w-0 max-w-[720px] flex-1 md:block">{searchSlot}</div>
+      ) : shop ? (
         <form className={`hidden h-[29px] flex-1 items-center rounded-full bg-[#f2f5f9] md:flex ${search === 'image' ? 'max-w-[628px]' : 'max-w-[595px]'}`} onSubmit={(e) => { e.preventDefault(); if (!onQuery && text.trim()) navigate(`/marketplace?q=${encodeURIComponent(text.trim())}`) }}>
           <Search className="ml-3.5 size-[14px] shrink-0 text-ink-2" />
           <input

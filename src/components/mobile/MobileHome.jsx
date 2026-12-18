@@ -1,4 +1,5 @@
 import { tashkentToday } from '../../tashkentDate'
+import { isTestEvent } from '../../lib/testSeed'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -57,7 +58,7 @@ export default function MobileHome() {
     const parts = String(rawHello || '').trim().split(/\s+/).filter(Boolean)
     return parts[0] || ''
   })()
-  const hello = !profile.accountLive ? 'mehmon' : (looksLikeDemoName(rawHello) ? 'shifokor' : (helloName || 'shifokor'))
+  const hello = !profile.accountLive ? 'mehmon' : (!profile.ownerUid && looksLikeDemoName(rawHello) ? 'shifokor' : (helloName || 'shifokor'))
   const hub = useHub()
   const live = publicRecords(hub).filter((x) => !x.past && !x.cancelled && x.startIso)
   const todayIso = tashkentToday()
@@ -217,7 +218,7 @@ export default function MobileHome() {
               </div>
               <div className="flex shrink-0 flex-col items-end justify-center gap-2">
                 <p className="whitespace-nowrap text-[11.5px] font-bold text-sea">{seminarPrice(s.price)}</p>
-                <Link to={`/seminarlar/${s.id}/royxat`} className="whitespace-nowrap rounded-lg border border-sea/60 px-1.5 py-1.5 text-[9px] font-semibold text-sea active:bg-sea-50">
+                <Link to={isTestEvent(s) ? `/seminarlar/${s.id}` : `/seminarlar/${s.id}/royxat`} className="whitespace-nowrap rounded-lg border border-sea/60 px-1.5 py-1.5 text-[9px] font-semibold text-sea active:bg-sea-50">
                   Ro‘yxatdan o‘tish
                 </Link>
               </div>

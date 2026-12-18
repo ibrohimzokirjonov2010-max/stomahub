@@ -60,8 +60,8 @@ export default function SeminarReg() {
   if (isTestEvent(seminar) || isTestEvent(rec)) {
     return (
       <div className="py-16 text-center">
-        <p className="text-[18px] font-bold text-ink">Ro‘yxatdan o‘tish hozircha yopiq</p>
-        <p className="mt-1 text-[13px] text-muted">Bu seminarga hozircha joy band qilib bo‘lmaydi.</p>
+        <p className="text-[18px] font-bold text-ink">Ro‘yxatdan o‘tish yopiq</p>
+        <p className="mt-1 text-[13px] text-muted">Bu namuna seminar, unga joy band qilib bo‘lmaydi.</p>
         <Link to={`/seminarlar/${id}`} className="mt-3 inline-block text-[13px] font-semibold text-sea">Seminar sahifasi</Link>
       </div>
     )

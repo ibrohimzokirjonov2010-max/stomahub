@@ -113,18 +113,13 @@ export default function Hisobotlar() {
   return (
     <ShopLayout active="hisobot">
       <div className="pb-6 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[24px] font-extrabold">Hisobotlar</h1>
-            <p className="text-[13px] text-muted">Klinikangiz faoliyati bo‘yicha statistika — faqat sizning ma’lumotlaringiz</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex flex-wrap gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label="Davr">
+            {PERIODS.map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} className={`h-9 rounded-lg px-3.5 text-[13px] font-semibold ${period === id ? 'bg-sea text-white' : 'text-ink-2'}`}>{label}</button>
+            ))}
           </div>
           <button type="button" onClick={exportCsv} disabled={empty} className="inline-flex h-10 items-center gap-2 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white disabled:opacity-50"><Download className="size-4" /> Excel (CSV) eksport</button>
-        </div>
-
-        <div className="mt-3 inline-flex flex-wrap gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label="Davr">
-          {PERIODS.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} className={`h-9 rounded-lg px-3.5 text-[13px] font-semibold ${period === id ? 'bg-sea text-white' : 'text-ink-2'}`}>{label}</button>
-          ))}
         </div>
 
         {empty && <p className="mt-4 rounded-2xl border border-dashed border-[#cfe3e3] bg-white px-4 py-6 text-center text-[13px] text-muted">Hali ma’lumot yo‘q. To‘lov, qabul yoki bemor qo‘shganingizda hisobot shu yerda paydo bo‘ladi.</p>}

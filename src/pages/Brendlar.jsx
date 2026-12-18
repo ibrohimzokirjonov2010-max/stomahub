@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import ShopLayout from '../components/market/ShopLayout'
 import { useMarket } from '../buyerApi'
 
@@ -76,27 +76,9 @@ export default function Brendlar() {
   }, [q, letter, country, brandsLive])
 
   return (
-    <ShopLayout active="brands" search="plain" placeholder="Mahsulot, brend yoki kategoriya qidiring...">
+    <ShopLayout active="brands" search="plain" placeholder="Brend nomi bo‘yicha qidiring..." onQuery={setQ}>
       <div className="pb-8 pt-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-extrabold text-ink">Brendlar</h1>
-            <p className="mt-0.5 text-[12px] text-muted">Dunyoning yetakchi stomatologiya brendlari</p>
-          </div>
-          {active.length > 0 && <div className="flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
-            <Tooth className="size-5 text-sea" />
-            <span>
-              <span className="block text-[12px] font-bold text-ink">{active.length} brend</span>
-              <span className="block text-[11px] text-muted">Marketplace’da mahsuloti bor</span>
-            </span>
-          </div>}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <label className="flex h-9 min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3">
-            <Search className="size-3.5 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Brend nomi bo‘yicha qidiring..." className="h-full w-full bg-transparent text-[12px] outline-none" />
-          </label>
+        <div className="flex flex-wrap items-center gap-2">
           <label className="relative">
             <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 appearance-none rounded-xl border border-[#e6eef3] bg-white pl-3 pr-8 text-[12px] font-medium">
               <option value="all">Barcha davlatlar</option>
@@ -104,6 +86,13 @@ export default function Brendlar() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-2 top-2.5 size-4 text-muted" />
           </label>
+          {active.length > 0 && <div className="ml-auto flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
+            <Tooth className="size-5 text-sea" />
+            <span>
+              <span className="block text-[12px] font-bold text-ink">{active.length} brend</span>
+              <span className="block text-[11px] text-muted">Marketplace’da mahsuloti bor</span>
+            </span>
+          </div>}
         </div>
 
         <div className="mt-3 flex gap-1 overflow-x-auto no-scrollbar">

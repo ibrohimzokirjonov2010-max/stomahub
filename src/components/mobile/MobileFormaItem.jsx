@@ -18,6 +18,7 @@ import { defaultSize, formaCartId, sizeLabel } from './MobileForma'
 import { isTestProduct } from '../../lib/testSeed'
 import LogoUpload from '../forma/LogoUpload'
 import NotForSale from '../NotForSale'
+import TryOn from '../forma/TryOn'
 
 const LOGO_PRICE = 25000
 const fabricName = (k) => fabrics.find(([x]) => x === k)?.[1] || k
@@ -128,6 +129,7 @@ function FormaView({ id }) {
     <div className="min-h-screen bg-[#f6f9fb] pb-[150px]">
       <DetailHero
         testId="forma-hero"
+        fit="cover"
         images={gallery}
         index={shot}
         onIndex={setShot}
@@ -143,7 +145,7 @@ function FormaView({ id }) {
         <div className="grid grid-cols-4 gap-2 bg-white px-3.5 pt-2">
           {gallery.map((src, i) => (
             <button key={src + i} type="button" onClick={() => setShot(i)} aria-label={`Rasm ${i + 1}`} className={`h-[70px] overflow-hidden rounded-xl bg-[#eef3f6] ${i === shot ? 'ring-2 ring-sea' : 'ring-1 ring-line'}`}>
-              <img src={src} alt="" className="size-full object-contain p-1" />
+              <img src={src} alt="" className="size-full object-cover object-[50%_20%]" />
             </button>
           ))}
         </div>
@@ -170,6 +172,10 @@ function FormaView({ id }) {
           <span className="h-3 w-px bg-line" />
           <span className="text-muted">SKU: {sku}</span>
         </div>
+      </div>
+
+      <div className="mx-3 mt-2.5">
+        <TryOn garment={gallery[0]} title={p.title} compact />
       </div>
 
 

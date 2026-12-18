@@ -174,16 +174,6 @@ function Board({ query }) {
   return (
     <div className="pb-8 pt-3">
       {zoom && <Lightbox images={zoom.images} labels={zoom.labels} index={zoom.i} onClose={() => setZoom(null)} />}
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-ink">Hamjamiyat</h1>
-          <p className="text-[13px] text-muted">Stomatologlar uchun professional bilim, tajriba va muhokama maydoni.</p>
-        </div>
-        <button type="button" onClick={() => openComposer('keys')} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white">
-          <Plus className="size-4" /> Post yozish
-        </button>
-      </div>
-
       <div className="com-kinds">
         {KINDS.map((k) => (
           <button key={k.id} type="button" onClick={() => setTab(k.id)} className="flex min-w-0 items-center gap-2.5 rounded-2xl border bg-white px-3 py-3 text-left shadow-card" style={{ borderColor: tab === k.id ? '#0b8a95' : '#eef2f6' }}>
@@ -196,12 +186,17 @@ function Board({ query }) {
         ))}
       </div>
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {TOPICS.map((t) => (
-          <button key={t.id} type="button" onClick={() => setTopic(t.id)} className={`h-8 shrink-0 rounded-full px-3 text-[12px] font-semibold ${topic === t.id ? 'bg-sea text-white' : 'bg-white text-ink-2 shadow-card'}`}>
-            {t.label}{topicCount[t.id] ? ` ${topicCount[t.id]}` : ''}
-          </button>
-        ))}
+      <div className="mt-3 flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {TOPICS.map((t) => (
+            <button key={t.id} type="button" onClick={() => setTopic(t.id)} className={`h-8 shrink-0 rounded-full px-3 text-[12px] font-semibold ${topic === t.id ? 'bg-sea text-white' : 'bg-white text-ink-2 shadow-card'}`}>
+              {t.label}{topicCount[t.id] ? ` ${topicCount[t.id]}` : ''}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => openComposer('keys')} className="mb-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-sea px-3.5 text-[13px] font-semibold text-white">
+          <Plus className="size-4" /> Post yozish
+        </button>
       </div>
 
       <div className="com-layout mt-3">

@@ -6,18 +6,13 @@ Production: https://stomahub-three.vercel.app
 
 ## Apply the database
 
-DDL cannot be applied with the anon or service-role REST key. Open the Supabase SQL editor for project `agmkoeuhqrwdvrreamhj` and run the full file:
+DDL cannot be applied with the anon or service-role REST key. Open the Supabase SQL editor for project `agmkoeuhqrwdvrreamhj`.
 
-`supabase/migrations/0001_init.sql`
+On a **new, empty** project, run every file in `supabase/migrations/` once, in file-name order. On a project that already has the schema, run **only the migrations that are new** since the last deploy. Not every migration is safe to run twice (for example 0008, 0012 and 0045 fail on a second run), so never re-run `0001_init.sql` or `0002_customer.sql` on production.
 
-Then run `supabase/migrations/0002_customer.sql` in the same editor. Both files are idempotent. `0001` creates seminar tables, RLS, registration/payment RPCs, and seeds the demo cabinet for `organizer@stomahub.uz` only. `0002` adds customer tables, per-user clinic blobs, the public `catalog_items` seed, and the avatars bucket. Neither file drops the existing marketplace tables (`users`, `products`, `orders`, `reviews`, `sellers`, and the rest). A new signed-in account starts empty.
+Until the migrations have been applied, the app still renders the static catalog and shows an error asking for the migration.
 
-Until that script has been run, the app still renders the static catalog and shows an error asking for the migration.
-
-Demo organizer (created by the migration):
-
-- email: `organizer@stomahub.uz`
-- password: `StomaHub-demo-2026`
+`0001_init.sql` creates a demo organizer account (`organizer@stomahub.uz`) for local development. Its password is in the migration file, so on production that account must be deleted or given a new password. `0079_security_fixes.sql` bans it on production.
 
 `EARLYBIRD` in the seeded promo list is expired. A second active code, also `EARLYBIRD` (`early-live`, 20%), is what registration uses.
 

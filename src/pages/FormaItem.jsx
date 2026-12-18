@@ -14,6 +14,7 @@ import { payPromo } from '../payments/paymentService'
 import { isTestProduct } from '../lib/testSeed'
 import NotForSale from '../components/NotForSale'
 import Lightbox from '../components/Lightbox'
+import TryOn from '../components/forma/TryOn'
 
 const perks = [
   ['Sifat kafolati', '30 kun ichida qaytarish'],
@@ -93,13 +94,13 @@ export default function FormaItem() {
             <div className="flex flex-col gap-2">
               {gallery.map((src, i) => (
                 <button key={src + i} onClick={() => setShot(i)} className={`overflow-hidden rounded-lg border ${shot === i ? 'border-sea' : 'border-transparent'}`} style={{ height: 68 }}>
-                  <img src={src} alt="" className="size-full bg-[#f4f7fb] object-contain p-1" />
+                  <img src={src} alt="" className="size-full bg-[#f4f7fb] object-cover object-[50%_20%]" />
                 </button>
               ))}
             </div>
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f4f7fb]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#f4f7fb] shadow-[0_1px_4px_rgb(11_31_58/0.07)]">
               <button type="button" onClick={() => setZoom(true)} aria-label="Rasmni kattalashtirish" className="block size-full cursor-zoom-in">
-                <img src={gallery[shot] || product.image} alt={product.title} className="size-full object-contain p-1" />
+                <img src={gallery[shot] || product.image} alt={product.title} className="size-full object-cover object-[50%_20%]" />
               </button>
               {gallery.length > 1 && <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11.5px] font-semibold text-white">{shot + 1} / {gallery.length}</span>}
             </div>
@@ -148,6 +149,7 @@ export default function FormaItem() {
                 </div>
               )}
               {note && <p className="mt-2 text-[12px] font-semibold text-sale">{note}</p>}
+              <TryOn garment={gallery[0]} title={product.title} className="mt-3" />
               {blocked ? <NotForSale className="mt-3" /> : <>
               <div className="mt-3 flex items-center gap-2">
                 <button onClick={put} disabled={soldOut} className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold text-white disabled:bg-[#9fb4c0] ${inCart ? 'bg-[#1f8f4e]' : 'bg-sea hover:bg-sea-600'}`}>

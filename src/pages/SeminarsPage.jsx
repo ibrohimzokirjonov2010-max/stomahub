@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { isTestEvent } from '../lib/testSeed'
 import Poster from '../components/Poster'
 import { Link } from 'react-router-dom'
 import {
@@ -245,7 +246,7 @@ function SeminarRow({ item: s, liked, onLike }) {
         </div>
         {s.cancelled
           ? <span className="mt-1 inline-flex h-[28px] items-center rounded-lg bg-[#fde8e8] px-2.5 text-[10.5px] font-semibold text-[#dc2626]">Bekor qilingan</span>
-          : <Link to={`/seminarlar/${s.id}/royxat`} className="mt-1 inline-flex h-[28px] items-center rounded-lg bg-sea px-2.5 text-[10.5px] font-semibold text-white transition hover:bg-sea-600">Ro‘yxatdan o‘tish</Link>}
+          : <Link to={isTestEvent(s) ? `/seminarlar/${s.id}` : `/seminarlar/${s.id}/royxat`} className="mt-1 inline-flex h-[28px] items-center rounded-lg bg-sea px-2.5 text-[10.5px] font-semibold text-white transition hover:bg-sea-600">Ro‘yxatdan o‘tish</Link>}
       </div>
     </article>
   )

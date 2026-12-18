@@ -43,9 +43,7 @@ function Feed({ query }) {
   return (
     <div className="pb-8 pt-3">
     {!articles.length ? <EmptyCatalog title="Yangiliklar bo‘sh" text="Hali maqolalar yo‘q." /> : null}
-      <h1 className="text-[22px] font-extrabold text-ink">Yangiliklar</h1>
-      <p className="mt-0.5 text-[12px] text-muted">Stomatologiya sohasidagi eng so‘nggi yangiliklar, tadbirlar va tahlillar</p>
-      <div className="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
         {cats.map(([k, label]) => (
           <button key={k} onClick={() => { setCat(k); setHot(false) }} className={`h-7 shrink-0 rounded-full px-3 text-[11px] font-semibold ${cat === k && !hot ? 'bg-sea text-white' : 'bg-white text-ink-2 shadow-card'}`}>{label}</button>
         ))}

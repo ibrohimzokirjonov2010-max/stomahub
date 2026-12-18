@@ -3,7 +3,7 @@
 // message (profiles.telegram_id, or seller_settings.tg_chat_id from 0029) unless the seller turned
 // off notify.yangi_buyurtma. Each order is notified at most once (seller_orders.tg_notified_at, 0029).
 import { adminClient } from '../_lib/supabaseAdmin.js'
-import { readJson, requirePost, send } from '../_lib/http.js'
+import { readJson, requirePost, send, sendError } from '../_lib/http.js'
 import { sendTelegram } from '../_lib/telegram.js'
 
 const SITE = (process.env.PUBLIC_SITE_URL || 'https://stomahub.uz').replace(/\/$/, '')
@@ -45,13 +45,21 @@ export default async function handler(req, res) {
     const out = []
     for (const o of orders || []) {
       if (o.tg_notified_at) { out.push({ id: o.id, telegram: 'already' }); continue }
+      // Bir buyurtma ikki marta xabar bermasligi uchun avval qatorni egallaymiz
+      const tracked = 'tg_notified_at' in o
+      if (tracked) {
+        const { data: claimed } = await db.from('seller_orders').update({ tg_notified_at: new Date().toISOString() })
+          .eq('id', o.id).is('tg_notified_at', null).select('id')
+        if (!claimed?.length) { out.push({ id: o.id, telegram: 'already' }); continue }
+      }
+      const release = () => tracked ? db.from('seller_orders').update({ tg_notified_at: null }).eq('id', o.id) : null
       const [{ data: prof }, { data: st }] = await Promise.all([
         db.from('profiles').select('telegram_id').eq('id', o.seller_id).maybeSingle(),
         db.from('seller_settings').select('*').eq('seller_id', o.seller_id).maybeSingle(),
       ])
-      if (st?.notify && st.notify.yangi_buyurtma === false) { out.push({ id: o.id, telegram: 'off' }); continue }
+      if (st?.notify && st.notify.yangi_buyurtma === false) { await release(); out.push({ id: o.id, telegram: 'off' }); continue }
       const chat = st?.tg_chat_id || prof?.telegram_id
-      if (!chat) { out.push({ id: o.id, telegram: 'no_chat' }); continue }
+      if (!chat) { await release(); out.push({ id: o.id, telegram: 'no_chat' }); continue }
       try {
         // Variant SKU o‘rniga o‘qiladigan nom (masalan «M · To‘q ko‘k»)
         const items = o.seller_order_items || []
@@ -64,14 +72,15 @@ export default async function handler(req, res) {
           }
         }
         await sendTelegram(chat, orderText(o, items))
-        if ('tg_notified_at' in o) await db.from('seller_orders').update({ tg_notified_at: new Date().toISOString() }).eq('id', o.id)
         out.push({ id: o.id, telegram: 'sent' })
       } catch (e) {
-        out.push({ id: o.id, telegram: 'failed', error: e.message })
+        await release()
+        console.error('new-order notify', e?.message)
+        out.push({ id: o.id, telegram: 'failed' })
       }
     }
     send(res, 200, { ok: true, results: out })
   } catch (e) {
-    send(res, e.status || 500, { ok: false, error: e.message })
+    sendError(res, e, 'Xabar yuborilmadi')
   }
 }

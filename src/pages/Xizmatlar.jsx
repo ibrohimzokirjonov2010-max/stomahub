@@ -153,28 +153,6 @@ export default function Xizmatlar() {
   return (
     <ShopLayout active="xizmatlar" search="plain" placeholder="Xizmat qidirish (masalan: implant, plomba, CSR)..." onQuery={resetPage(setQ)}>
       <div className="space-y-3 pb-8 pt-3" onClick={() => { setMenu(null); setFilterOpen(false); setIoOpen(false) }}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink">Xizmatlar</h1>
-            <p className="text-[12px] text-muted">Klinikangizda ko‘rsatiladigan barcha tibbiy xizmatlar va narxlar</p>
-          </div>
-          <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-            <div className="relative">
-              <button type="button" onClick={() => setIoOpen(!ioOpen)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-sea bg-white px-4 text-[12.5px] font-semibold text-sea">
-                <Upload className="size-4" /> Import/Export <ChevronDown className="size-4" />
-              </button>
-              {ioOpen && (
-                <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-line bg-white p-1 shadow-lg">
-                  <button type="button" onClick={exportCsv} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] hover:bg-[#f4f8fb]"><Download className="size-4 text-sea" /> CSV eksport ({list.length})</button>
-                  <button type="button" onClick={() => importInput.current?.click()} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] hover:bg-[#f4f8fb]"><FileUp className="size-4 text-sea" /> CSV import</button>
-                </div>
-              )}
-              <input ref={importInput} type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
-            </div>
-            <button type="button" onClick={() => setDialog({})} className="inline-flex h-10 items-center gap-2 rounded-xl bg-sea px-5 text-[12.5px] font-semibold text-white hover:bg-sea-600"><Plus className="size-4" /> Yangi xizmat</button>
-          </div>
-        </div>
-
         <div className="xzm-cats">
           <CatTile active={cat === 'all'} onClick={() => resetPage(setCat)('all')} label="Barchasi" count={all.length}>
             <LayoutGrid className="size-9 text-sea" strokeWidth={1.4} />
@@ -224,6 +202,21 @@ export default function Xizmatlar() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 size-4 text-muted" />
           </label>
+          <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+            <div className="relative">
+              <button type="button" onClick={() => setIoOpen(!ioOpen)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-sea bg-white px-4 text-[12.5px] font-semibold text-sea">
+                <Upload className="size-4" /> Import/Export <ChevronDown className="size-4" />
+              </button>
+              {ioOpen && (
+                <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-xl border border-line bg-white p-1 shadow-lg">
+                  <button type="button" onClick={exportCsv} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] hover:bg-[#f4f8fb]"><Download className="size-4 text-sea" /> CSV eksport ({list.length})</button>
+                  <button type="button" onClick={() => importInput.current?.click()} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] hover:bg-[#f4f8fb]"><FileUp className="size-4 text-sea" /> CSV import</button>
+                </div>
+              )}
+              <input ref={importInput} type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
+            </div>
+            <button type="button" onClick={() => setDialog({})} className="inline-flex h-10 items-center gap-2 rounded-xl bg-sea px-5 text-[12.5px] font-semibold text-white hover:bg-sea-600"><Plus className="size-4" /> Yangi xizmat</button>
+          </div>
         </div>
 
         {checked.length > 0 && (

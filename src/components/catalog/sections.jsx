@@ -91,7 +91,7 @@ export function useFormaSection() {
       card: (p) => {
         const off = p.live ? (p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0) : realDiscount('uniform', p)
         return {
-          id: p.id, href: `/forma/${p.id}`, image: p.image, fit: 'contain', kicker: p.brand, title: p.title, price: p.price, oldPrice: off ? p.oldPrice : 0,
+          id: p.id, href: `/forma/${p.id}`, image: p.image, kicker: p.brand, title: p.title, price: p.price, oldPrice: off ? p.oldPrice : 0,
           badge: off ? { text: `-${off}%`, tone: 'sale' } : p.__owned && p.fresh ? { text: 'Yangi', tone: 'new' } : null,
           rating: realRating(p),
           extra: (

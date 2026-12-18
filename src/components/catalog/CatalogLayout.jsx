@@ -19,43 +19,43 @@ import { FALLBACK_ICON } from '../../icons/categoryIconMap'
 
 /* ---------- building blocks ---------- */
 
-export function CatalogHeader({ title, subtitle, desktop, action, onAction, secondary, onSecondary }) {
+// Bo‘lim nomi va izohi ko‘rsatilmaydi (sahifa yon menyuda belgilangan) — faqat amal tugmalari qoladi.
+export function CatalogHeader({ desktop, action, onAction, secondary, onSecondary }) {
+  if (!action && !secondary) return null
   return (
-    <div className="flex items-end justify-between gap-3">
-     <div className="min-w-0">
-      <h1 data-testid="catalog-title" className={`${desktop ? 'text-[30px]' : 'mt-2.5 text-[24px]'} font-extrabold leading-tight tracking-tight text-[#0d2a4a]`}>{title}</h1>
-      {subtitle && <p className={`${desktop ? 'text-[14px]' : 'text-[12px]'} text-ink-2`}>{subtitle}</p>}
-     </div>
-      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
+    <div className="flex items-center justify-end gap-2">
         {secondary && (
-          <button type="button" onClick={() => { if (ensureLogin()) onSecondary?.() }} className={`rounded-xl border border-sea/40 bg-white font-semibold text-sea active:scale-[0.97] ${desktop ? 'h-11 px-3 text-[13px]' : 'h-9 px-2.5 text-[11.5px]'}`}>
+          <button type="button" onClick={() => { if (ensureLogin()) onSecondary?.() }} className={`rounded-xl border border-sea/40 bg-white font-semibold text-sea active:scale-[0.97] ${desktop ? 'h-10 px-3 text-[13px]' : 'h-9 px-2.5 text-[11.5px]'}`}>
             {secondary}
           </button>
         )}
         {action && (
-          <button type="button" onClick={() => { if (ensureLogin()) onAction?.() }} className={`flex items-center gap-1 rounded-xl bg-sea font-semibold text-white active:scale-[0.97] ${desktop ? 'h-11 px-4 text-[14px]' : 'h-9 px-3 text-[12px]'}`}>
+          <button type="button" onClick={() => { if (ensureLogin()) onAction?.() }} className={`flex items-center gap-1 rounded-xl bg-sea font-semibold text-white active:scale-[0.97] ${desktop ? 'h-10 px-4 text-[14px]' : 'h-9 px-3 text-[12px]'}`}>
             <Plus className="size-4" strokeWidth={2.4} /> {action}
           </button>
         )}
-      </div>
     </div>
   )
 }
 
-export function CatalogSearch({ value, onChange, placeholder, onFilter, active, inputRef, desktop, onImage }) {
-  const h = desktop ? 'h-12' : 'h-11'
+// compact — sahifaning eng tepasidagi sarlavha qatoriga (Header) joylanadigan ixcham ko‘rinish.
+export function CatalogSearch({ value, onChange, placeholder, onFilter, active, inputRef, desktop, onImage, compact }) {
+  const h = compact ? 'h-[34px]' : desktop ? 'h-12' : 'h-11'
+  const btn = compact ? 'size-[34px] rounded-full' : `${desktop ? 'size-12' : 'size-11'} rounded-2xl`
   return (
-    <div className="mt-3 flex gap-2">
-      <label className={`flex ${h} min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-line/70 bg-white px-3.5`}>
-        <Search className="size-[18px] shrink-0 text-ink-2" />
-        <input ref={inputRef} type="search" data-testid="catalog-search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-muted" />
+    <div className={`flex gap-2 ${compact ? 'items-center' : 'mt-3'}`}>
+      <label className={`flex ${h} min-w-0 flex-1 items-center gap-2.5 ${compact ? 'rounded-full bg-[#f2f5f9] px-3.5' : 'rounded-2xl border border-line/70 bg-white px-3.5'}`}>
+        <Search className={`${compact ? 'size-[15px]' : 'size-[18px]'} shrink-0 text-ink-2`} />
+        <input ref={inputRef} type="search" data-testid="catalog-search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`min-w-0 flex-1 bg-transparent ${compact ? 'text-[12.5px]' : 'text-[13px]'} text-ink outline-none placeholder:text-muted`} />
         {value && <button type="button" onClick={() => onChange('')} aria-label="Tozalash" className="text-muted"><X className="size-4" /></button>}
       </label>
-      {onImage && <ImageSearchButton onClick={onImage} desktop={desktop} />}
-      <button type="button" onClick={onFilter} aria-label="Filtrlar" data-testid="catalog-filter-btn" className={`relative grid ${desktop ? 'size-12' : 'size-11'} shrink-0 place-items-center rounded-2xl border border-line/70 bg-white text-ink`}>
-        <SlidersHorizontal className="size-[19px]" />
-        {active > 0 && <span className="absolute -right-1 -top-1 grid size-[18px] place-items-center rounded-full bg-sea text-[10px] font-bold text-white ring-2 ring-[#f6f9fb]">{active}</span>}
-      </button>
+      {onImage && <ImageSearchButton onClick={onImage} desktop={desktop} compact={compact} />}
+      {onFilter && (
+        <button type="button" onClick={onFilter} aria-label="Filtrlar" data-testid="catalog-filter-btn" className={`relative grid ${btn} shrink-0 place-items-center border border-line/70 bg-white text-ink`}>
+          <SlidersHorizontal className={compact ? 'size-4' : 'size-[19px]'} />
+          {active > 0 && <span className="absolute -right-1 -top-1 grid size-[18px] place-items-center rounded-full bg-sea text-[10px] font-bold text-white ring-2 ring-[#f6f9fb]">{active}</span>}
+        </button>
+      )}
     </div>
   )
 }
@@ -399,10 +399,12 @@ export function CatalogPage({ section }) {
     return ads.length ? [...ads.map(({ ad, item }) => ({ id: `ad-${ad.campaign_id}`, ad, item })), ...baseSlides] : baseSlides
   }, [adOn, adBanner, section.items, baseSlides])
 
+  const search = <CatalogSearch value={q} onChange={setQ} placeholder={section.placeholder} onFilter={() => setAllSheet(true)} active={active} inputRef={searchRef} desktop={desktop} compact={desktop} onImage={section.imageSearch ? () => { if (ensureLogin()) setImgOpen(true) } : undefined} />
   const body = (
     <>
-      <CatalogHeader title={section.title} subtitle={section.subtitle} desktop={desktop} action={section.action?.label} onAction={() => { if (ensureLogin()) setPosting(true) }} secondary={section.secondaryAction?.label} onSecondary={() => { if (ensureLogin()) setMineOpen(true) }} />
-      <CatalogSearch value={q} onChange={setQ} placeholder={section.placeholder} onFilter={() => setAllSheet(true)} active={active} inputRef={searchRef} desktop={desktop} onImage={section.imageSearch ? () => setImgOpen(true) : undefined} />
+      <CatalogHeader desktop={desktop} action={section.action?.label} onAction={() => { if (ensureLogin()) setPosting(true) }} secondary={section.secondaryAction?.label} onSecondary={() => { if (ensureLogin()) setMineOpen(true) }} />
+      {/* Desktopda qidiruv eng tepada (Header ichida); mobilda — yuqori panel ostida */}
+      {!desktop && search}
       {vis ? (
         <ImageSearchBanner vis={vis} desktop={desktop} count={list.length} setTerms={(terms) => setVis((v) => ({ ...v, terms }))} onClear={() => setVis(null)} />
       ) : <HeroSlider slides={slides} desktop={desktop} />}
@@ -453,7 +455,7 @@ export function CatalogPage({ section }) {
             {vis.name && <p className="mt-1 text-[12.5px] text-ink-2">Aniqlangan mahsulot: <b className="font-semibold text-[#0d2a4a]">{vis.name}</b></p>}
             <p className="mt-1 text-[12px] text-muted">So‘zlarni tahrirlang yoki boshqa rasm bilan urinib ko‘ring</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={() => setImgOpen(true)} className="h-9 rounded-xl bg-[#0F766E] px-4 text-[12.5px] font-semibold text-white">Boshqa rasm</button>
+              <button type="button" onClick={() => { if (ensureLogin()) setImgOpen(true) }} className="h-9 rounded-xl bg-[#0F766E] px-4 text-[12.5px] font-semibold text-white">Boshqa rasm</button>
               {vis.name && <button type="button" onClick={() => { setQ(''); setCat('all'); setValues({}); setVis(null); setQ(vis.name) }} className="h-9 rounded-xl bg-sea-50 px-4 text-[12.5px] font-semibold text-sea">Nom bo‘yicha qidirish</button>}
             </div>
           </div>
@@ -481,8 +483,8 @@ export function CatalogPage({ section }) {
 
   if (desktop) {
     return (
-      <ShopLayout active={section.shopActive} search="plain" placeholder={section.placeholder}>
-        <div data-testid={`catalog-${section.key}`} className="pt-4">{body}</div>
+      <ShopLayout active={section.shopActive} search="plain" placeholder={section.placeholder} searchSlot={search}>
+        <div data-testid={`catalog-${section.key}`} className="pt-1">{body}</div>
       </ShopLayout>
     )
   }

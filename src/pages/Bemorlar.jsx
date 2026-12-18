@@ -96,27 +96,7 @@ export default function Bemorlar() {
   return (
     <ShopLayout active="bemorlar" placeholder="Bemor qidiring (ism, telefon, ID)...">
       <div className="pb-6 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#0F766E]">Klinika CRM</p>
-            <h1 className="mt-0.5 text-[24px] font-extrabold leading-none text-ink">Bemorlar</h1>
-            <p className="mt-1.5 text-[13px] text-muted">Bemorlaringiz, qabullar va qarzdorlikni bir joyda boshqaring</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d7ebe6] bg-white px-3.5 text-[12.5px] font-semibold text-[#0F766E] hover:bg-[#f2faf8]">
-              <Upload className="size-4" /> Import
-            </button>
-            <button onClick={exportCsv} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d7ebe6] bg-white px-3.5 text-[12.5px] font-semibold text-[#0F766E] hover:bg-[#f2faf8]">
-              <Download className="size-4" /> Eksport
-            </button>
-            <button onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 text-[13px] font-semibold text-white shadow-[0_6px_16px_rgb(15_118_110/0.25)] hover:bg-[#0c635c]">
-              <Plus className="size-4" /> Yangi bemor qo‘shish
-            </button>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={onImport} />
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Kpi icon={Users} tone="teal" label="Jami bemorlar" value={stats.total} sub={stats.total ? 'Bazangizdagi barcha bemorlar' : 'Hali bemor yo‘q'} />
           <Kpi icon={UserPlus} tone="green" label="Bu oy yangi" value={stats.thisMonth} sub="Joriy oyda qo‘shilgan" />
           <Kpi icon={CalendarCheck} tone="blue" label="Bugungi qabullar" value={stats.today} sub="Bugun rejalashtirilgan" />
@@ -145,6 +125,18 @@ export default function Bemorlar() {
                 <option value="name">Ism bo‘yicha</option>
               </Sel>
               {filtersOn && <button onClick={clearFilters} className="h-10 rounded-xl px-3 text-[12.5px] font-semibold text-[#0F766E] hover:bg-[#f2faf8]">Tozalash</button>}
+              <div className="ml-auto flex items-center gap-2">
+                <button onClick={() => fileRef.current?.click()} title="Import (CSV)" aria-label="Import (CSV)" className="grid size-10 place-items-center rounded-xl border border-[#d7ebe6] bg-white text-[#0F766E] hover:bg-[#f2faf8]">
+                  <Upload className="size-4" />
+                </button>
+                <button onClick={exportCsv} title="Eksport (CSV)" aria-label="Eksport (CSV)" className="grid size-10 place-items-center rounded-xl border border-[#d7ebe6] bg-white text-[#0F766E] hover:bg-[#f2faf8]">
+                  <Download className="size-4" />
+                </button>
+                <button onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 text-[13px] font-semibold text-white shadow-[0_6px_16px_rgb(15_118_110/0.25)] hover:bg-[#0c635c]">
+                  <Plus className="size-4" /> Yangi bemor
+                </button>
+                <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={onImport} />
+              </div>
             </div>
 
             {all.length === 0 ? (

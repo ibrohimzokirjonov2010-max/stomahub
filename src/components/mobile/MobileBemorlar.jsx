@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Search, X, Filter, MoreVertical, Phone, CalendarDays, Plus, Check, UserRound, CalendarPlus, Trash2, Users, UserPlus, CalendarCheck, Wallet } from 'lucide-react'
+import { Search, X, MoreVertical, Phone, CalendarDays, Plus, Check, UserRound, CalendarPlus, Trash2, Users, UserPlus, CalendarCheck, Wallet } from 'lucide-react'
 import { useBemorStats } from '../../bemorStats'
 import { CITIES, patchBemor, removeBemor, addBemor, useBemorlar, som } from '../../bemorData'
 import { MobileToast } from './parts'
@@ -63,7 +63,6 @@ export default function MobileBemorlar() {
     if (f.sort === 'debt') return [...rows].sort((a, b) => b.debt - a.debt)
     return rows
   }, [base, status, f.sort])
-  const active = f.cities.length + (f.gender ? 1 : 0) + (f.debt ? 1 : 0) + (f.next ? 1 : 0) + (f.sort !== 'default' ? 1 : 0)
   const pick = (fn) => (v) => { fn(v); setShown(PAGE) }
 
   const remove = (p) => {
@@ -77,16 +76,6 @@ export default function MobileBemorlar() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef8f7_0%,#f6faf9_40%,#f6faf9_100%)] pb-[86px]">
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast('Yangi bildirishnomalar yo‘q')} />
-        <div className="mt-3 flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="text-[27px] font-extrabold leading-tight tracking-tight text-[#0d2a4a]">Bemorlar</h1>
-            <p className="text-[12.5px] text-[#7d8fa9]">Bemorlaringizni qulay boshqaring</p>
-          </div>
-          <button type="button" onClick={() => setSheet('filter')} className="relative mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
-            <Filter className="size-4" /> Filtr
-            {active > 0 && <span className="absolute -right-1 -top-1 grid size-[18px] place-items-center rounded-full bg-sea text-[10px] font-bold text-white ring-2 ring-white">{active}</span>}
-          </button>
-        </div>
         <label className="mt-3 flex h-11 items-center gap-2.5 rounded-xl border border-line/70 bg-white px-3">
           <Search className="size-[18px] shrink-0 text-sea" />
           <input type="search" value={q} onChange={(e) => pick(setQ)(e.target.value)} placeholder="Bemor ismi, telefon yoki ID bo‘yicha qidirish..." className="min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted" />

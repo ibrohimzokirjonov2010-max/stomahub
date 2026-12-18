@@ -16,6 +16,7 @@ export default function DetailHero({
   likeLabel = 'Sevimlilarga',
   onShare,
   testId,
+  fit = 'contain', // 'cover' — kiyim/odam suratlari kartochkani to‘liq egallaydi (forma)
 }) {
   const list = images?.length ? images : []
   const n = list.length
@@ -52,10 +53,10 @@ export default function DetailHero({
             if (list[shot]) setZoom(true)
           }}
           aria-label="Rasmni kattalashtirish"
-          className="relative block aspect-square w-full"
+          className={`relative block w-full ${fit === 'cover' ? 'aspect-[4/5]' : 'aspect-square'}`}
         >
           {list[shot]
-            ? <img src={list[shot]} alt={alt} className="size-full object-contain p-1" />
+            ? <img src={list[shot]} alt={alt} className={`size-full ${fit === 'cover' ? 'object-cover object-[50%_20%]' : 'object-contain p-1'}`} />
             : <span className="block size-full" />}
         </button>
         {n > 1 && (

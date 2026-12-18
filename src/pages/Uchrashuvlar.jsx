@@ -86,18 +86,7 @@ export default function Uchrashuvlar() {
   return (
     <ShopLayout active="uchrashuv" placeholder="Bemor, telefon, ID yoki xizmat bo‘yicha qidiring..." onQuery={setQ}>
       <div className="pb-4 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-bold leading-none text-ink">Uchrashuvlar</h1>
-            <p className="mt-1 text-[13px] text-muted">Klinika jadvali va bemor qabuli</p>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={() => jump(tashkentToday())} className="h-9 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">Bugun</button>
-            <button onClick={() => openNew(focus, '10:30')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Yangi uchrashuv</button>
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setAnchor(shift(anchor, -7))} className="grid size-8 place-items-center rounded-lg border border-line bg-white" aria-label="Oldingi hafta"><ChevronLeft className="size-4" /></button>
           <button onClick={() => setAnchor(shift(anchor, 7))} className="grid size-8 place-items-center rounded-lg border border-line bg-white" aria-label="Keyingi hafta"><ChevronRight className="size-4" /></button>
           <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-semibold"><Calendar className="size-3.5 text-sea" /> {labelRange(anchor)}</span>
@@ -114,6 +103,10 @@ export default function Uchrashuvlar() {
             <option value="all">Barcha xonalar</option>
             {[...new Set([...chairNames(clinic), ...rows.map((r) => r.room).filter(Boolean)])].map((r) => <option key={r}>{r}</option>)}
           </select>
+          <div className="ml-auto flex gap-2">
+            <button onClick={() => jump(tashkentToday())} className="h-9 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">Bugun</button>
+            <button onClick={() => openNew(focus, '10:30')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Yangi uchrashuv</button>
+          </div>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
