@@ -4,7 +4,9 @@ import { Ban, Check, FileText, Mail, MapPin, Phone, Search, Store, User, X } fro
 import Modal from '../Modal'
 import Lightbox from '../Lightbox'
 import { fetchSellerApplication, reviewSeller } from '../../api'
-import { dmyhm, maskEmail, maskPhone } from '../../format'
+import { signDocs } from '../../../apply/api'
+import { docsNote, dmyhm, maskEmail, maskPhone } from '../../format'
+import { SafeImg } from '../ui'
 
 const BADGE = {
   official: { label: 'Rasmiy do‘kon', cls: 'bg-[#10283F] text-white' },
@@ -20,19 +22,27 @@ export default function SellerApplicationModal({ id, official: officialProp = fa
   const [busy, setBusy] = useState('')
   const [reason, setReason] = useState('')
   const [lb, setLb] = useState({ open: false, index: 0 })
+  const [confirmNoDocs, setConfirmNoDocs] = useState(false)
 
   useEffect(() => {
     if (!id) return
     let live = true
     setState({ loading: true, error: '', data: null })
     setReason('')
+    setConfirmNoDocs(false)
     fetchSellerApplication(id)
-      .then((data) => { if (live) setState({ loading: false, error: '', data }) })
+      .then(async (data) => {
+        // ariza hujjatlari xususiy bucket’da (faqat path) — ko‘rish uchun vaqtinchalik havola
+        const raw = Array.isArray(data?.docs) ? data.docs : []
+        const docs = raw.some((d) => d?.path && !d.url) ? await signDocs(raw).catch(() => raw) : raw
+        if (live) setState({ loading: false, error: '', data: data ? { ...data, docs } : data })
+      })
       .catch((e) => { if (live) setState({ loading: false, error: friendlyError(e), data: null }) })
     return () => { live = false }
   }, [id])
 
   async function act(action) {
+    if (action === 'approve' && !docs.length && !confirmNoDocs) { setConfirmNoDocs(true); return }
     if ((action === 'reject' || action === 'block') && reason.trim().length < 3) {
       setState((s) => ({ ...s, error: 'Sababni yozing (kamida 3 belgi).' }))
       return
@@ -64,8 +74,9 @@ export default function SellerApplicationModal({ id, official: officialProp = fa
 
   const footer = d ? (
     <div className="flex flex-wrap items-center gap-2">
+      {can.approve && confirmNoDocs && <p role="alert" data-testid="no-docs-warning" className="basis-full rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[13px] font-semibold text-[#92400E]">{docsNote(0)} Baribir tasdiqlansinmi?</p>}
       {can.approve && <button type="button" disabled={!!busy} onClick={() => act('approve')} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-[14px] font-semibold text-white disabled:opacity-60">
-        <Check className="size-4" /> Tasdiqlash
+        <Check className="size-4" /> {confirmNoDocs ? 'Baribir tasdiqlash' : 'Tasdiqlash'}
       </button>}
       {can.reject && <button type="button" disabled={!!busy} onClick={() => act('reject')} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1F2A3C] px-5 text-[14px] font-semibold text-white disabled:opacity-60">
         <X className="size-4" /> Rad etish
@@ -120,8 +131,8 @@ export default function SellerApplicationModal({ id, official: officialProp = fa
             </div>
 
             <div>
-              <h4 className="mb-2 text-[14px] font-bold text-[#10283F]">Yuborilgan hujjatlar</h4>
-              {!docs.length && <p className="rounded-xl border border-dashed border-[#E6EEF0] px-3 py-4 text-center text-[13px] text-[#8A9AA8]">Hujjat yuklanmagan</p>}
+              <h4 className="mb-2 text-[14px] font-bold text-[#10283F]">Yuborilgan hujjatlar ({docs.length} ta)</h4>
+              {!docs.length && <p className="rounded-xl border border-dashed border-[#FDE68A] bg-[#FFFBEB] px-3 py-4 text-center text-[13px] font-semibold text-[#92400E]">Hujjat yuklanmagan</p>}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {docs.map((doc, i) => (
                   <button
@@ -131,11 +142,7 @@ export default function SellerApplicationModal({ id, official: officialProp = fa
                     className="group relative overflow-hidden rounded-xl border border-[#E6EEF0] bg-[#F8FBFC] p-3 text-center hover:border-[#0F766E]/40"
                   >
                     <div className="relative mx-auto grid size-16 place-items-center overflow-hidden rounded-lg bg-white text-[#0F766E] shadow-sm">
-                      {doc.url ? (
-                        <img src={doc.url} alt="" className="size-full object-cover" />
-                      ) : (
-                        <FileText className="size-7" />
-                      )}
+                      <SafeImg src={doc.url} className="size-full object-cover" fallback={<FileText className="size-7" />} />
                       <span className="absolute inset-0 grid place-items-center bg-black/0 transition group-hover:bg-black/35">
                         <Search className="size-5 text-white opacity-0 transition group-hover:opacity-100" />
                       </span>

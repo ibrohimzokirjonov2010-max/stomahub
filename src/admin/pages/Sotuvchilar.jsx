@@ -1,8 +1,7 @@
-import { friendlyError } from '../../lib/friendlyError'
 import { useMemo, useState } from 'react'
 import { Ban, CheckCircle2, Eye, Plus, Store } from 'lucide-react'
 import { listSellers, reviewSeller, useAdminList } from '../api'
-import { dmyhm, maskPhone, num } from '../format'
+import { docsNote, dmyhm, maskPhone, num } from '../format'
 import Modal from '../components/Modal'
 import SellerApplicationModal from '../components/dashboard/SellerApplicationModal'
 import {
@@ -26,9 +25,9 @@ export default function Sotuvchilar() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [sellerId, setSellerId] = useState(null)
-  const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const [blockRow, setBlockRow] = useState(null)
+  const [approveRow, setApproveRow] = useState(null)
 
   const { loading, error, needsMigration, rows, total, counts, reload } = useAdminList(
     () => listSellers({ tab, q, page, pageSize }),
@@ -43,17 +42,6 @@ export default function Sotuvchilar() {
     { id: 'rejected', label: 'Rad etilgan', count: counts.rejected },
     { id: 'blocked', label: 'Bloklangan', count: counts.blocked },
   ], [counts])
-
-  async function act(id, action, reason = '') {
-    setBusy(id)
-    try {
-      await reviewSeller(id, action, reason)
-      setMsg(action === 'approve' ? 'Tasdiqlandi.' : action === 'reject' ? 'Rad etildi.' : 'Bloklandi.')
-      setSellerId(null)
-      reload()
-    } catch (e) { setMsg(friendlyError(e)) }
-    finally { setBusy('') }
-  }
 
   return (
     <div>
@@ -77,7 +65,7 @@ export default function Sotuvchilar() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable head={['#', 'Do‘kon nomi', 'Sotuvchi', 'Shahar', 'Tasdiqlash holati', 'Hujjatlar', 'Mahsulotlar', 'Telefon raqam', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Do‘kon nomi', 'Sotuvchi', 'Shahar', 'Tasdiqlash holati', 'Hujjatlar', 'Mahsulotlar', 'Telefon raqam', 'Amallar']}>
           {rows.map((r, i) => (
             <tr key={r.id} className="border-t border-[#EEF3F4]">
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
@@ -90,18 +78,18 @@ export default function Sotuvchilar() {
               </td>
               <td className="px-3 py-3">{r.name}</td>
               <td className="px-3 py-3">{r.city || '—'}</td>
-              <td className="px-3 py-3"><StatusDot tone={STATUS[r.seller_status]?.tone || 'gray'}>{STATUS[r.seller_status || 'none']?.label || r.seller_status}</StatusDot></td>
-              <td className="px-3 py-3">{num(r.docs_count)} ta</td>
+              <td className="whitespace-nowrap px-3 py-3"><StatusDot tone={STATUS[r.seller_status]?.tone || 'gray'}>{STATUS[r.seller_status || 'none']?.label || r.seller_status}</StatusDot></td>
+              <td className={`whitespace-nowrap px-3 py-3 ${Number(r.docs_count) ? '' : 'font-semibold text-[#B45309]'}`}>{Number(r.docs_count) ? `${num(r.docs_count)} ta` : 'Yuklanmagan'}</td>
               <td className="px-3 py-3">{num(r.products_count)}</td>
-              <td className="px-3 py-3">{maskPhone(r.phone)}</td>
+              <td className="whitespace-nowrap px-3 py-3">{maskPhone(r.phone)}</td>
               <td className="px-3 py-3">
                 <RowActions>
                   <Btn onClick={() => setSellerId(r.id)}><Eye className="size-3.5" /> Ko‘rish</Btn>
                   {!r.official && r.seller_status === 'pending' && (
-                    <Btn tone="primary" disabled={busy === r.id} onClick={() => act(r.id, 'approve')}><CheckCircle2 className="size-3.5" /> Tasdiqlash</Btn>
+                    <Btn tone="primary" onClick={() => setApproveRow(r)}><CheckCircle2 className="size-3.5" /> Tasdiqlash</Btn>
                   )}
                   {!r.official && r.seller_status !== 'blocked' && (
-                    <Btn tone="ghost" disabled={busy === r.id} onClick={() => setBlockRow(r)}><Ban className="size-3.5" /> Bloklash</Btn>
+                    <Btn tone="ghost" onClick={() => setBlockRow(r)}><Ban className="size-3.5" /> Bloklash</Btn>
                   )}
                 </RowActions>
               </td>
@@ -112,6 +100,11 @@ export default function Sotuvchilar() {
       </TableCard>
       <Pagination page={page} pageSize={pageSize} total={total} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} />
 
+      <ConfirmReason open={!!approveRow} title="Sotuvchini tasdiqlash" confirmLabel="Tasdiqlash" needReason={false}
+        text={approveRow ? `“${approveRow.shop_name || approveRow.name}” tasdiqlanadi va mahsulotlari vitrinada ko‘rinadi. ${Number(approveRow.docs_count) ? docsNote(approveRow.docs_count) : ''}` : ''}
+        warning={approveRow && !Number(approveRow.docs_count) ? docsNote(0) : ''}
+        onClose={() => setApproveRow(null)}
+        onConfirm={async () => { await reviewSeller(approveRow.id, 'approve'); setMsg('Tasdiqlandi.'); reload() }} />
       <ConfirmReason open={!!blockRow} title="Sotuvchini bloklash" danger confirmLabel="Bloklash" reasonLabel="Bloklash sababi"
         text={blockRow ? `“${blockRow.shop_name || blockRow.name}” bloklanadi: mahsulotlari ommaga ko‘rinmaydi va buyurtma qabul qilinmaydi.` : ''}
         onClose={() => setBlockRow(null)}
