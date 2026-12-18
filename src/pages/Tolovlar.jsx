@@ -105,24 +105,7 @@ export default function Tolovlar() {
   return (
     <ShopLayout active="tolov" placeholder="Bemor, telefon, ID yoki xizmat nomi bo‘yicha qidiring..." onQuery={setHeaderQ}>
       <div className="pb-4 pt-4" onClick={() => { setMenu(null); setRangeOpen(false) }}>
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          <div className="flex gap-2">
-            <div className="relative">
-              <button type="button" onClick={(e) => { e.stopPropagation(); setRangeOpen((v) => !v) }} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">
-                <Calendar className="size-4 text-muted" /> Barcha to‘lovlar <ChevronDown className="size-3.5 text-muted" />
-              </button>
-              {rangeOpen && (
-                <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-white p-3 text-[12px] shadow-card" onClick={(e) => e.stopPropagation()}>
-                  <p className="font-semibold text-ink">Hisobot davri</p>
-                  <p className="mt-1 text-muted">Filtr tanlanmagan — barcha saqlangan to‘lovlar</p>
-                </div>
-              )}
-            </div>
-            <button type="button" onClick={() => openNew('Naqd')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Yangi to‘lov</button>
-          </div>
-        </div>
-
-        <div className="tolov-stats mt-4">
+        <div className="tolov-stats">
           {KPI_META.map((k, index) => (
             <article key={k.label} className="flex items-center gap-3 rounded-2xl border border-line px-3 py-3 shadow-card" style={{ background: k.card || '#fff' }}>
               <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: k.tint, color: k.color }}><k.icon className="size-5" /></span>
@@ -159,6 +142,18 @@ export default function Tolovlar() {
                 <button type="button" onClick={(e) => { e.stopPropagation(); setFilters((v) => !v) }} className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-semibold ${filters ? 'border-sea bg-sea-50 text-sea' : 'border-line'}`}>
                   <SlidersHorizontal className="size-4" /> Filtrlar
                 </button>
+                <div className="relative">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setRangeOpen((v) => !v) }} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">
+                    <Calendar className="size-4 text-muted" /> Barcha to‘lovlar <ChevronDown className="size-3.5 text-muted" />
+                  </button>
+                  {rangeOpen && (
+                    <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-white p-3 text-[12px] shadow-card" onClick={(e) => e.stopPropagation()}>
+                      <p className="font-semibold text-ink">Hisobot davri</p>
+                      <p className="mt-1 text-muted">Filtr tanlanmagan — barcha saqlangan to‘lovlar</p>
+                    </div>
+                  )}
+                </div>
+                <button type="button" onClick={() => openNew('Naqd')} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Yangi to‘lov</button>
               </div>
               {filters && (
                 <div className="flex flex-wrap gap-2 px-4 pb-3">

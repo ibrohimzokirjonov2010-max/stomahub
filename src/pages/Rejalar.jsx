@@ -111,11 +111,8 @@ export default function Rejalar() {
   return (
     <ShopLayout active="rejalar" search="plain" placeholder="Bemor, telefon, ID yoki xizmat nomi bo‘yicha qidiring..." onQuery={reset(setQ)}>
       <div className="space-y-3 pb-8 pt-3" onClick={() => setMenu(null)}>
-        <div className="flex items-start gap-3">
-          <button type="button" aria-label="Orqaga" onClick={() => navigate(-1)} className="mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-ink hover:bg-white"><ArrowLeft className="size-5" /></button>
-        </div>
-
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-label="Orqaga" onClick={() => navigate(-1)} className="grid size-10 shrink-0 place-items-center rounded-xl text-ink hover:bg-white"><ArrowLeft className="size-5" /></button>
           <IconSelect icon={Activity} prefix="Holat" value={status} onChange={reset(setStatus)} options={[['all', 'Barchasi'], ...Object.entries(PLAN_STATUS).map(([k, s]) => [k, s.label])]} />
           <IconSelect icon={UserRound} prefix="Shifokor" value={doctor} onChange={reset(setDoctor)} options={[['all', 'Barchasi'], ...DOCTORS.map((d) => [d.id, d.name])]} />
           <IconSelect icon={Calendar} prefix="Sana" value={date} onChange={reset(setDate)} options={DATES} />

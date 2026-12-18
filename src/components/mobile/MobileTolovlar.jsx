@@ -130,11 +130,9 @@ export default function MobileTolovlar() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef8f7_0%,#f6faf9_40%,#f6faf9_100%)] pb-[150px]">
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast('Yangi bildirishnomalar yo‘q')} />
-        <div className="mt-3 flex items-center justify-end gap-2">
-          <button type="button" onClick={() => setSheet('month')} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
-            <CalendarDays className="size-4 text-sea" /> {MON[m - 1]} {y} <ChevronDown className="size-3.5 text-muted" />
-          </button>
-        </div>
+        <button type="button" onClick={() => setSheet('month')} className="mt-3 flex h-11 w-full items-center gap-2 rounded-xl border border-line/70 bg-white px-3 text-[13px] font-semibold text-ink">
+          <CalendarDays className="size-4 text-sea" /> {MON[m - 1]} {y} <ChevronDown className="ml-auto size-4 text-muted" />
+        </button>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           {KPI.map((k) => (

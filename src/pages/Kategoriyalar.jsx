@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Armchair, ChevronRight, Crown, Gem, Scissors, Wrench } from 'lucide-react'
+import { Armchair, ChevronRight, Crown, Scissors, Wrench } from 'lucide-react'
 import ShopLayout from '../components/market/ShopLayout'
 import { useMarket, katCount, katLink } from '../buyerApi'
 
@@ -22,22 +22,11 @@ export default function Kategoriyalar() {
   const market = useMarket()
   // Marketplace bilan bir xil manba: faqat faol seller_products (useMarket) va bir xil cat xaritasi.
   const products = market.products || []
-  const total = products.length
   const live = cats.map((c) => ({ ...c, count: katCount(products, c.id) }))
   return (
     <ShopLayout active="cats" search="plain" placeholder="Mahsulot, brend yoki kategoriya qidiring...">
       <div className="pb-8 pt-3">
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
-            <Gem className="size-5 text-sea" />
-            <span>
-              <span className="block text-[12px] font-bold text-ink">9 ta kategoriya</span>
-              <span className="block text-[11px] text-sea">{n(total)} mahsulot</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="kat-grid mt-3">
+        <div className="kat-grid">
           {live.map((c) => {
             const Icon = c.icon
             return (

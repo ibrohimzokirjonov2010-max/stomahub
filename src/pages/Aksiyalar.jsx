@@ -57,7 +57,7 @@ export default function Aksiyalar() {
   return (
     <ShopLayout active="aksiya" search="plain" placeholder="Aksiyalarda qidiring..." onQuery={setQ}>
       <div className="pb-[max(12px,env(safe-area-inset-bottom))] pt-4">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Desktopda qidiruv eng tepada (Header); bu maydon faqat telefonda */}
           <label className="flex h-10 md:hidden min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-lg border border-line bg-white px-3">
             <Search className="size-4 shrink-0 text-muted" />

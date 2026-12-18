@@ -80,9 +80,9 @@ function Education({ headerQuery, mobile }) {
   return (
     <div className="grid gap-4 pb-8 pt-3 xl:grid-cols-[minmax(0,1fr)_250px]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          <div className="flex items-center gap-2 max-md:w-full">
-            <label className="flex h-9 w-[250px] max-md:w-auto max-md:flex-1 items-center rounded-full bg-white px-3 shadow-card">
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="flex w-full items-center gap-2">
+            <label className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-white px-3 shadow-card">
               <Search className="size-3.5 text-muted" />
               <input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Dars yoki kurs qidiring..." className="h-full flex-1 bg-transparent px-2 text-[11px] outline-none placeholder:text-[#8a94a3]" />
             </label>

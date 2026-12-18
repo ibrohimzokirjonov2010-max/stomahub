@@ -52,13 +52,7 @@ function Channels({ query }) {
   return (
     <div className="grid gap-4 pb-8 pt-3 xl:grid-cols-[minmax(0,1fr)_250px]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          <button onClick={() => { setAsk(true); setSent(false) }} className="flex h-[34px] items-center gap-1.5 rounded-full bg-sea px-4 text-[12px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(11_138_149/0.7)] hover:bg-sea-600">
-            <Plus className="size-4" /> Kanal taklif qilish
-          </button>
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {platforms.map(({ key, label }) => {
             const Icon = platformIcon[key]
             const on = platform === key
@@ -68,6 +62,9 @@ function Channels({ query }) {
               </button>
             )
           })}
+          <button onClick={() => { setAsk(true); setSent(false) }} className="ml-auto flex h-[34px] items-center gap-1.5 rounded-full bg-sea px-4 text-[12px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(11_138_149/0.7)] hover:bg-sea-600">
+            <Plus className="size-4" /> Kanal taklif qilish
+          </button>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">

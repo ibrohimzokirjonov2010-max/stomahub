@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  AlertTriangle, ArrowDownToLine, BarChart3, Box, CalendarDays, Check, ChevronRight, Filter, Minus, MoreVertical, PackageCheck, PackageMinus, PackagePlus, PencilLine, Plus, ScanLine, Search, ShoppingCart, Trash2, Truck, X,
+  AlertTriangle, ArrowDownToLine, BarChart3, Box, CalendarDays, Check, ChevronRight, Minus, MoreVertical, PackageCheck, PackageMinus, PackagePlus, PencilLine, Plus, ScanLine, Search, ShoppingCart, Trash2, Truck, X,
 } from 'lucide-react'
 import { SUPPLIERS, addOmbor, patchOmbor, removeOmbor, useOmbor } from '../../omborData'
 import { parts, todayIso } from '../../uchrashuvData'
@@ -71,7 +71,6 @@ export default function MobileOmbor() {
     return out
   }, [base, group, f.sort])
   const lowCount = rows.filter(isLow).length
-  const active = (f.stock ? 1 : 0) + (f.expiring ? 1 : 0) + f.suppliers.length + (f.sort !== 'default' ? 1 : 0)
   const reset = (fn) => (v) => { fn(v); setShown(PAGE) }
 
   const remove = (r) => {
@@ -86,20 +85,14 @@ export default function MobileOmbor() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef8f7_0%,#f6faf9_40%,#f6faf9_100%)] pb-[150px]">
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast(lowCount ? `${lowCount} ta mahsulot kam qoldi` : 'Yangi bildirishnomalar yo‘q')} />
-        <div className="mt-3 flex items-start justify-end gap-2">
-          <button type="button" onClick={() => setSheet('scan')} className="mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
-            <ScanLine className="size-4 text-sea" /> Skaner
-          </button>
-        </div>
         <div className="mt-3 flex gap-2">
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line/70 bg-white px-3">
             <Search className="size-[18px] shrink-0 text-sea" />
             <input type="search" value={q} onChange={(e) => reset(setQ)(e.target.value)} placeholder="Mahsulot nomi, kategoriya yoki SKU..." className="min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted" />
             {q && <button type="button" onClick={() => setQ('')} aria-label="Tozalash" className="text-muted"><X className="size-4" /></button>}
           </label>
-          <button type="button" onClick={() => setSheet('filter')} className="relative flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
-            <Filter className="size-4" /> Filtr
-            {active > 0 && <span className="absolute -right-1 -top-1 grid size-[18px] place-items-center rounded-full bg-sea text-[10px] font-bold text-white ring-2 ring-white">{active}</span>}
+          <button type="button" onClick={() => setSheet('scan')} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
+            <ScanLine className="size-4 text-sea" /> Skaner
           </button>
         </div>
       </div>

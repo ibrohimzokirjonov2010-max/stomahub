@@ -102,12 +102,6 @@ export default function MobileUchrashuvlar() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef8f7_0%,#f6faf9_40%,#f6faf9_100%)] pb-[86px]">
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast('Yangi bildirishnomalar yo‘q')} />
-        <div className="mt-3 flex items-start justify-end gap-2">
-          <button type="button" onClick={() => setSheet('calendar')} className="mt-1 flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
-            <CalendarDays className="size-4 text-sea" /> Kalendar
-          </button>
-        </div>
-
         <WeekStrip date={date} onPick={setDate} />
 
         <div className="-mx-3.5 mt-3 flex gap-1.5 overflow-x-auto px-3.5 no-scrollbar">
@@ -121,9 +115,14 @@ export default function MobileUchrashuvlar() {
           })}
         </div>
 
-        <div className="mt-4 flex items-baseline justify-between">
-          <h2 className="text-[16px] font-extrabold text-[#0d2a4a]">{dayTitle(date)}</h2>
-          <span className="text-[12px] font-medium text-[#7d8fa9]">{rows.length} ta uchrashuv</span>
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-[16px] font-extrabold text-[#0d2a4a]">{dayTitle(date)}</h2>
+            <span className="text-[12px] font-medium text-[#7d8fa9]">{rows.length} ta uchrashuv</span>
+          </div>
+          <button type="button" onClick={() => setSheet('calendar')} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line/70 bg-white px-3 text-[12.5px] font-medium text-ink">
+            <CalendarDays className="size-4 text-sea" /> Kalendar
+          </button>
         </div>
       </div>
 

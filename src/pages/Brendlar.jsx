@@ -78,17 +78,7 @@ export default function Brendlar() {
   return (
     <ShopLayout active="brands" search="plain" placeholder="Brend nomi bo‘yicha qidiring..." onQuery={setQ}>
       <div className="pb-8 pt-3">
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          {active.length > 0 && <div className="flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
-            <Tooth className="size-5 text-sea" />
-            <span>
-              <span className="block text-[12px] font-bold text-ink">{active.length} brend</span>
-              <span className="block text-[11px] text-muted">Marketplace’da mahsuloti bor</span>
-            </span>
-          </div>}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label className="relative">
             <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 appearance-none rounded-xl border border-[#e6eef3] bg-white pl-3 pr-8 text-[12px] font-medium">
               <option value="all">Barcha davlatlar</option>
@@ -96,6 +86,13 @@ export default function Brendlar() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-2 top-2.5 size-4 text-muted" />
           </label>
+          {active.length > 0 && <div className="ml-auto flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
+            <Tooth className="size-5 text-sea" />
+            <span>
+              <span className="block text-[12px] font-bold text-ink">{active.length} brend</span>
+              <span className="block text-[11px] text-muted">Marketplace’da mahsuloti bor</span>
+            </span>
+          </div>}
         </div>
 
         <div className="mt-3 flex gap-1 overflow-x-auto no-scrollbar">

@@ -65,7 +65,7 @@ function Board() {
 
   return (
     <div className="pb-8 pt-3">
-      <div className="flex flex-wrap items-start justify-end gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <div className="flex divide-x divide-[#d7ebe8] rounded-2xl bg-[#eef9f7] px-1 py-2">
           <Stat icon={Award} value={stats.count} label="ta sertifikat" />
           <Stat icon={Star} value={stats.cme} label="CME ballari" />

@@ -80,31 +80,11 @@ export default function Ombor() {
   return (
     <ShopLayout active="ombor" placeholder="Mahsulot nomi, brend, kategoriya yoki SKU qidiring..." onQuery={setHeaderQ}>
       <div className="pb-4 pt-4" onClick={() => { setMenu(null); setCatsOpen(false) }}>
-        <div className="flex flex-wrap items-start justify-end gap-3">
-          <div className="flex gap-2">
-            <div className="relative">
-              <button type="button" onClick={(e) => { e.stopPropagation(); setCatsOpen((v) => !v) }} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">
-                <LayoutGrid className="size-4 text-muted" /> Kategoriyalar
-              </button>
-              {catsOpen && (
-                <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-white p-1 shadow-card" onClick={(e) => e.stopPropagation()}>
-                  <button type="button" onClick={() => { setCat('all'); setPage(1); setCatsOpen(false) }} className="block w-full rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-[#f4f7fb]">Barcha kategoriyalar</button>
-                  {CATEGORIES.map((c) => (
-                    <button key={c} type="button" onClick={() => { setCat(c); setPage(1); setCatsOpen(false) }} className="block w-full rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-[#f4f7fb]">{c}</button>
-                  ))}
-                  <button type="button" onClick={() => { setCatsOpen(false); setCatsManager(true) }} className="mt-1 block w-full rounded-lg border-t border-line px-2 py-1.5 text-left text-[12.5px] font-semibold text-sea hover:bg-[#f4fbf8]">+ Kategoriyalarni boshqarish</button>
-                </div>
-              )}
-            </div>
-            <Link to="/marketplace" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Buyurtma berish</Link>
-          </div>
-        </div>
-
         {incoming.length > 0 && (
-          <p className="mt-3 rounded-xl bg-[#e7f7f1] px-3 py-2 text-[12.5px] text-[#0f766e]">Xariddan {incoming.length} ta mahsulot ko‘rib chiqilib omborga qo‘shildi. Ular jadval boshida.</p>
+          <p className="mb-3 rounded-xl bg-[#e7f7f1] px-3 py-2 text-[12.5px] text-[#0f766e]">Xariddan {incoming.length} ta mahsulot ko‘rib chiqilib omborga qo‘shildi. Ular jadval boshida.</p>
         )}
 
-        <div className="ombor-layout mt-4">
+        <div className="ombor-layout">
           <div className="min-w-0 space-y-3">
             <div className="ombor-stats">
               <Stat loading={!ready} icon={Package} tint="#e7f7f4" color="#0f9b8e" label="Jami mahsulotlar" value={String(stats.count)} note={stats.count ? 'omboringizdagi pozitsiyalar' : 'Hali mahsulot qo‘shilmagan'} />
@@ -135,6 +115,23 @@ export default function Ombor() {
                 <button type="button" disabled={!q && cat === 'all' && status === 'all' && supplier === 'all'} onClick={() => { setQ(''); setCat('all'); setStatus('all'); setSupplier('all'); setPage(1) }} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-semibold disabled:opacity-40">
                   <SlidersHorizontal className="size-4" /> Filtrlarni tozalash
                 </button>
+                <div className="ml-auto flex gap-2">
+                  <div className="relative">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); setCatsOpen((v) => !v) }} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">
+                      <LayoutGrid className="size-4 text-muted" /> Kategoriyalar
+                    </button>
+                    {catsOpen && (
+                      <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-white p-1 shadow-card" onClick={(e) => e.stopPropagation()}>
+                        <button type="button" onClick={() => { setCat('all'); setPage(1); setCatsOpen(false) }} className="block w-full rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-[#f4f7fb]">Barcha kategoriyalar</button>
+                        {CATEGORIES.map((c) => (
+                          <button key={c} type="button" onClick={() => { setCat(c); setPage(1); setCatsOpen(false) }} className="block w-full rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-[#f4f7fb]">{c}</button>
+                        ))}
+                        <button type="button" onClick={() => { setCatsOpen(false); setCatsManager(true) }} className="mt-1 block w-full rounded-lg border-t border-line px-2 py-1.5 text-left text-[12.5px] font-semibold text-sea hover:bg-[#f4fbf8]">+ Kategoriyalarni boshqarish</button>
+                      </div>
+                    )}
+                  </div>
+                  <Link to="/marketplace" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Plus className="size-4" /> Buyurtma berish</Link>
+                </div>
               </div>
               <div className="bemor-scroll">
                 <table className="bemor-table text-[12.5px]">
