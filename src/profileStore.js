@@ -80,7 +80,8 @@ function read() {
 }
 
 let state = read()
-if (looksLikeDemoName(state.name)) {
+// Faqat eski demo nusxasi (hisobga bog‘lanmagan) tozalanadi: haqiqiy foydalanuvchi ismi demo ismga mos kelsa ham o‘chirilmaydi.
+if (!state.ownerUid && looksLikeDemoName(state.name)) {
   state = { ...state, name: '', avatar: state.avatar?.includes('avatar.jpg') ? '' : state.avatar }
   try { localStorage.setItem(KEY, JSON.stringify({ ...state, avatar: '' })) } catch { /* ignore */ }
 }
@@ -451,7 +452,7 @@ async function hydrateProfile(nextUid, opts = {}) {
     loggedOut: false,
     syncError: '',
     ownerUid: nextUid,
-    name: (() => { const n = (String(profile?.name || '').trim() || String(profile?.full_name || '').trim()); return looksLikeDemoName(n) ? '' : n })(),
+    name: String(profile?.name || '').trim() || String(profile?.full_name || '').trim(),
     role: profile?.specialty || '',
     clinic: profile?.clinic || clinicRow?.name || '',
     city: profile?.city || '',

@@ -58,7 +58,7 @@ export default function MobileHome() {
     const parts = String(rawHello || '').trim().split(/\s+/).filter(Boolean)
     return parts[0] || ''
   })()
-  const hello = !profile.accountLive ? 'mehmon' : (looksLikeDemoName(rawHello) ? 'shifokor' : (helloName || 'shifokor'))
+  const hello = !profile.accountLive ? 'mehmon' : (!profile.ownerUid && looksLikeDemoName(rawHello) ? 'shifokor' : (helloName || 'shifokor'))
   const hub = useHub()
   const live = publicRecords(hub).filter((x) => !x.past && !x.cancelled && x.startIso)
   const todayIso = tashkentToday()

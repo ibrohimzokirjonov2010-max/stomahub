@@ -18,12 +18,26 @@ export function looksLikeDemoName(name) {
   return /Aliyeva Malika|Karimov Akmal|Tursunova Nilufar|Qodirov Bekzod|Dr\. Ibrohim/i.test(n)
 }
 
+/**
+ * Foydalanuvchi o‘zi yaratgan yozuv: id’da vaqt belgisi (6+ raqam) yoki UUID bor.
+ * Eski demo yozuvlarning id’lari esa qisqa slug edi ('karimov-aziz', 'kp-3', 'u12').
+ * Shuning uchun haqiqiy bemor ismi demo ismga mos kelsa ham, u hech qachon o‘chirilmaydi.
+ */
+export function isUserMadeId(id) {
+  const s = String(id ?? '')
+  return /\d{6,}/.test(s) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
+}
+
+const rowName = (row) => row?.name || row?.patient?.name || row?.who
+const isDemoRow = (row) => !isUserMadeId(row?.id) && looksLikeDemoName(rowName(row))
+
 export function scrubDemoList(list) {
   if (!Array.isArray(list) || !list.length) return []
-  const hit = list.filter((row) => looksLikeDemoName(row?.name || row?.patient?.name || row?.who))
-  // If ≥3 known demo names (or ≥40% of rows), treat whole payload as seed dump.
-  if (hit.length >= 3 || (list.length >= 5 && hit.length / list.length >= 0.4)) return []
-  return list.filter((row) => !looksLikeDemoName(row?.name || row?.patient?.name || row?.who))
+  const hit = list.filter(isDemoRow)
+  if (!hit.length) return list
+  // Faqat demo yozuvlar (demo id + demo ism) ko‘p bo‘lsa — bu eski seed nusxasi: demo bo‘lmagan, foydalanuvchi yaratgan qatorlar saqlanadi.
+  if (hit.length >= 3 || (list.length >= 5 && hit.length / list.length >= 0.4)) return list.filter((row) => isUserMadeId(row?.id))
+  return list.filter((row) => !isDemoRow(row))
 }
 
 export function scrubClinicBoard(payload) {
