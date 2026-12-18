@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { isTestEvent } from '../../lib/testSeed'
+import SafeImg from '../SafeImg'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, Award, CalendarDays, Check, ChevronRight, GraduationCap, Heart, MapPin, SlidersHorizontal, UserRound, Users, X,
@@ -267,7 +268,7 @@ function HeroSlide({ s, desktop }) {
         </Link>
       </div>
       <div className={`flex h-full min-w-0 flex-1 items-center justify-center ${desktop ? 'p-4 pr-6' : 'py-3 pr-2.5'}`}>
-        {s.image && <img src={s.image} alt="" className="max-h-full max-w-full rounded-xl object-contain shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]" />}
+        <SafeImg src={s.image} alt="" className="max-h-full max-w-full rounded-xl object-contain shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)]" />
       </div>
     </div>
   )
@@ -282,7 +283,7 @@ function SeminarRow({ s, saved, onSave, desktop }) {
   return (
     <article data-testid="seminar-card" className="relative flex gap-3 rounded-[20px] bg-white p-2.5 shadow-[0_8px_24px_-18px_rgb(16_42_58/0.45)]">
       <Link to={`/seminarlar/${s.id}`} className={`relative grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#e7f3f4] ${desktop ? 'h-[168px] w-[156px]' : 'h-[148px] w-[118px]'}`}>
-        {s.image ? <img src={s.image} alt="" className="max-h-full max-w-full object-contain" /> : null}
+        <SafeImg src={s.image} alt="" className="max-h-full max-w-full object-contain" fallback={<CalendarDays className="size-8 text-[#9fc3c6]" aria-hidden="true" />} />
         {badge && <span className={`absolute left-1.5 top-1.5 max-w-[calc(100%-12px)] truncate rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold text-white ${badge.className}`}>{badge.label}</span>}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col py-0.5 pr-1">

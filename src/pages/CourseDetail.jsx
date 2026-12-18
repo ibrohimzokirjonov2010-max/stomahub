@@ -7,6 +7,7 @@ import { courseError, enrollCourse, loadPlayer, loadPublicExtras, mergeCourseExt
 import { courseDurationSeconds, formatDuration, groupLessons, hoursNumber, lessonTakeaways, nextWatchLesson } from '../courseRules'
 import { directions, formats, levels, money } from '../educationData'
 import { isTestEvent, isTestSeedId, TEST_ORDER_TEXT } from '../lib/testSeed'
+import SafeImg from '../components/SafeImg'
 import { loginHref } from '../requireAuth'
 import { certFromRow } from '../sertifikatData'
 import { useSession } from '../sessionStore'
@@ -157,11 +158,7 @@ export function CourseDetailView({ course, lessons, message, enrolling, testSeed
       <div className="mt-2 grid items-start gap-6 lg:mt-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.9fr)] lg:gap-10">
         <div className="min-w-0">
           <div className="-mx-4 overflow-hidden bg-[#0d3b3a] lg:mx-0 lg:rounded-2xl lg:shadow-[0_18px_40px_rgb(11_31_58/0.12)]">
-            {course.cover ? (
-              <img src={course.cover} alt={course.title} className="aspect-video w-full object-cover" />
-            ) : (
-              <div className="aspect-video w-full bg-[linear-gradient(135deg,#0b6d73,#143044)]" />
-            )}
+            <SafeImg src={course.cover} alt={course.title} className="aspect-video w-full object-cover" fallback={<div className="aspect-video w-full bg-[linear-gradient(135deg,#0b6d73,#143044)]" />} />
           </div>
 
           <div className="mt-4 lg:hidden">
@@ -214,7 +211,7 @@ export function CourseDetailView({ course, lessons, message, enrolling, testSeed
 }
 
 function detailCta({ access, paid, progressing, testSeed, unpaid }) {
-  if (testSeed) return { key: 'blocked', label: 'Batafsil', disabled: true }
+  if (testSeed) return { key: 'blocked', label: 'Namuna kurs · sotib olib bo‘lmaydi', disabled: true }
   if (access) return { key: 'watch', label: progressing ? 'Davom ettirish' : 'Tomosha qilish' }
   if (unpaid) return { key: 'unpaid', label: 'Sotib olish', disabled: true }
   if (paid) return { key: 'buy', label: 'Sotib olish' }

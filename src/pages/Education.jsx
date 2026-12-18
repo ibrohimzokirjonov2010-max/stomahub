@@ -8,6 +8,8 @@ import { useProfile } from '../profileStore'
 import { Link, useNavigate } from 'react-router-dom'
 import { directions, levels, formats, prices, sorts, why, money } from '../educationData'
 import { useCourseCatalog, useMyCourses } from '../courseApi'
+import PageLoading from '../components/PageLoading'
+import SafeImg from '../components/SafeImg'
 import { catalogCtaLabel, formatDuration, toCatalogCard } from '../courseRules'
 import { profileStore } from '../profileStore'
 import { isTestEvent, isTestSeedId } from '../lib/testSeed'
@@ -107,7 +109,7 @@ function Education({ headerQuery, mobile }) {
             {continuing.map((c) => (
               <article key={c.id} className="flex gap-2 rounded-xl bg-white p-2 shadow-card">
                 <div className="relative shrink-0 overflow-hidden rounded-lg bg-[linear-gradient(135deg,#0b6d73,#143044)]" style={{ width: 92, height: 68 }}>
-                  {c.cover ? <img src={c.cover} alt="" className="size-full object-cover" /> : null}
+                  <SafeImg src={c.cover} alt="" className="size-full object-cover" />
                   <span className="absolute bottom-1 left-1 rounded bg-black/75 px-1 text-[8px] font-medium text-white">{c.duration}</span>
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -146,7 +148,7 @@ function Education({ headerQuery, mobile }) {
         )}
 
         <div className={`${mobile ? 'mt-3' : 'mt-4'} mb-2 flex items-center justify-between`}>
-          <h2 className="text-[15px] font-bold text-ink">Barcha kurslar <span className="ml-1 text-[11px] font-medium text-muted">{list.length} ta kurs topildi</span></h2>
+          <h2 className="text-[15px] font-bold text-ink">Barcha kurslar {catalog.status !== 'loading' && <span className="ml-1 text-[11px] font-medium text-muted">{list.length} ta kurs topildi</span>}</h2>
           <div className="flex overflow-hidden rounded-lg bg-white shadow-card">
             <button aria-label="Kartochkalar" onClick={() => setView('grid')} className={`grid size-7 place-items-center ${view === 'grid' ? 'bg-sea text-white' : 'text-ink-2'}`}><LayoutGrid className="size-3.5" /></button>
             <button aria-label="Ro‘yxat" onClick={() => setView('list')} className={`grid size-7 place-items-center ${view === 'list' ? 'bg-sea text-white' : 'text-ink-2'}`}><LayoutList className="size-3.5" /></button>
@@ -154,8 +156,10 @@ function Education({ headerQuery, mobile }) {
         </div>
 
         {catalog.status === 'error' && <p className="mb-2 rounded-xl bg-[#fff4f4] px-3 py-2 text-[12px] text-[#b42318]">{catalog.error}</p>}
-        {list.length === 0 ? (
-          <div className="grid h-[160px] place-items-center rounded-xl bg-white text-[12px] text-muted shadow-card">{catalog.status === 'loading' ? 'Yuklanmoqda…' : courses.length ? 'Kurs topilmadi' : 'Hali kurslar qo‘shilmagan'}</div>
+        {list.length === 0 && catalog.status === 'loading' ? (
+          <PageLoading className="h-[160px] rounded-xl bg-white shadow-card" />
+        ) : list.length === 0 ? (
+          <div className="grid h-[160px] place-items-center rounded-xl bg-white text-[12px] text-muted shadow-card">{courses.length ? 'Kurs topilmadi' : 'Hali kurslar qo‘shilmagan'}</div>
         ) : view === 'grid' ? (
           <div className="grid grid-cols-2 gap-2.5 min-[768px]:grid-cols-3 min-[1280px]:grid-cols-4 min-[1600px]:grid-cols-5 min-[2200px]:grid-cols-6">
       {list.map((c) => <CourseCard key={c.id} c={c} saved={saved.has(c.id)} onSave={() => toggle(c.id)} enrollment={mineById[c.id]} />)}
@@ -297,7 +301,7 @@ function CourseRow({ c, saved, onSave, enrollment }) {
     <article className="relative flex gap-3 rounded-xl bg-white p-2 shadow-card transition hover:shadow-[0_8px_24px_rgb(11_31_58/0.08)]">
       <Link to={`/talim/${c.id}`} className="absolute inset-0 z-0" aria-label={c.title} />
       <div className="relative shrink-0 overflow-hidden rounded-lg bg-[linear-gradient(135deg,#0b6d73,#143044)]" style={{ width: 168, height: 96 }}>
-        {c.cover ? <img src={c.cover} alt="" className="size-full object-cover" /> : null}
+        <SafeImg src={c.cover} alt="" className="size-full object-cover" />
         <Badge c={c} />
         <span className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1 text-[8px] text-white">{c.duration}</span>
       </div>
@@ -323,7 +327,7 @@ function Cover({ c, saved, onSave, to }) {
   return (
     <div className="relative z-10 aspect-[16/9] min-h-[108px] overflow-hidden bg-[linear-gradient(135deg,#0b6d73,#143044)]">
       {to ? <Link to={to} className="absolute inset-0 z-0" aria-hidden tabIndex={-1} /> : null}
-      {c.cover ? <img src={c.cover} alt="" className="pointer-events-none size-full object-cover" /> : null}
+      <SafeImg src={c.cover} alt="" className="pointer-events-none size-full object-cover" />
       <Badge c={c} />
       <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave() }} aria-label="Saqlash" className="absolute right-2 top-2 z-10 grid size-6 place-items-center rounded-full bg-white/90">
         <Heart className={`size-3.5 ${saved ? 'fill-sale text-sale' : 'text-ink-2'}`} />
@@ -334,6 +338,7 @@ function Cover({ c, saved, onSave, to }) {
 }
 
 function Badge({ c }) {
+  if (isTestSeedId(c.id) || isTestEvent(c)) return <span title="Sinov uchun namuna kurs — sotib olib bo‘lmaydi" className="absolute left-2 top-2 rounded-full bg-[#5c6e7c] px-1.5 py-0.5 text-[8px] font-bold text-white">Namuna</span>
   if (c.price === 0) return <span className="absolute left-2 top-2 rounded-full bg-sea px-1.5 py-0.5 text-[8px] font-bold text-white">Bepul</span>
   if (c.off) return <span className="absolute left-2 top-2 rounded-full bg-sale px-1.5 py-0.5 text-[8px] font-bold text-white">-{c.off}%</span>
   if (c.fresh) return <span className="absolute left-2 top-2 rounded-full bg-[#1a73e8] px-1.5 py-0.5 text-[8px] font-bold text-white">Yangi</span>
