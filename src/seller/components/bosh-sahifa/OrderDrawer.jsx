@@ -104,7 +104,7 @@ export default function OrderDrawer({ orderId, onClose }) {
                     <div className="min-w-0"><div className="truncate text-[13.5px] font-semibold">{it.name}</div>{it.variant && <div className="text-[11.5px] text-[#6B7A88]">{itemVariantText(it, products)}</div>}{it.note && <div className="text-[11.5px] font-semibold text-[#B45309]">{it.note}</div>}{it.logo_path && <OrderLogo compact path={it.logo_path} code={order.code} />}
                       <div className="text-[13px] font-semibold md:hidden">{som(it.price)} <span className="ml-3 font-normal text-[#6B7A88]">{it.qty} dona</span></div></div>
                   </div>
-                  <span className="hidden text-[12.5px] md:block">{it.qty} ta</span>
+                  <span className="hidden text-[12.5px] md:block">{it.qty} dona</span>
                   <span className="hidden text-right text-[12.5px] md:block">{num(it.price)}</span>
                   <span className="text-right text-[13px] font-semibold md:text-[12.5px]">{num(Number(it.qty) * Number(it.price))}<span className="md:hidden"> so‘m</span></span>
                 </div>
