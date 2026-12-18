@@ -15,11 +15,13 @@ export const MOD_KINDS = [
 ]
 
 // Muallif maydoni ba'zan JSON obyekt ({"name","avatar"}) yoki uning matni bo‘lib keladi
+// Bo‘sh qiymat ('' / '—' / null) — muallif yo‘q: "Muallif noma’lum" ko‘rsatiladi.
 export function ownerInfo(owner) {
   let o = owner
   if (typeof o === 'string' && /^\s*\{/.test(o)) { try { o = JSON.parse(o) } catch { /* oddiy matn */ } }
-  if (o && typeof o === 'object') return { name: String(o.name || o.full_name || (o.email ? String(o.email).split('@')[0] : '') || o.title || '—'), avatar: typeof o.avatar === 'string' ? o.avatar : '' }
-  return { name: o == null || o === '' ? '—' : String(o), avatar: '' }
+  const clean = (v) => { const t = String(v ?? '').trim(); return t === '—' || t === '-' ? '' : t }
+  if (o && typeof o === 'object') return { name: clean(o.name || o.full_name || (o.email ? String(o.email).split('@')[0] : '') || o.title), avatar: typeof o.avatar === 'string' ? o.avatar : '' }
+  return { name: clean(o), avatar: '' }
 }
 
 function Owner({ value, avatar: extra }) {
@@ -29,7 +31,7 @@ function Owner({ value, avatar: extra }) {
   return (
     <span className="inline-flex items-center gap-2">
       {avatar && <img src={avatar} alt="" className="size-6 rounded-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
-      <span>{name}</span>
+      {name ? <span>{name}</span> : <span className="text-[#8A9AA8]">Muallif noma’lum</span>}
     </span>
   )
 }
@@ -99,7 +101,7 @@ export default function Moderatsiya() {
         </div>
       )} />
       <TableCard className="hidden lg:block">
-        <DataTable head={['#', 'Sarlavha', 'Muallif', 'Sana', 'Holat', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Sarlavha', 'Muallif', 'Sana', 'Holat', 'Amallar']}>
           {rows.map((r, i) => (
             <tr key={`${r._kind}:${r.id}`} className="border-t border-[#EEF3F4]">
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>

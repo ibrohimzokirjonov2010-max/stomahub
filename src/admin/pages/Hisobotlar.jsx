@@ -15,18 +15,22 @@ export default function Hisobotlar() {
   const [noTest, setNoTest] = useState(false)
 
   useEffect(() => {
+    // oy/filtr tez almashsa eski javob yangisini bosib ketmasin; avvalgi ma’lumot yangilanguncha ko‘rinib turadi
+    let live = true
     setLoading(true)
     const { from, to } = monthBounds(month)
     fetchReports(from, to, noTest)
-      .then((d) => { setData(d); setError(''); setNeeds(false) })
+      .then((d) => { if (live) { setData(d); setError(''); setNeeds(false) } })
       .catch((e) => {
+        if (!live) return
         const rawmsg = e?.message || String(e)
         const msg = friendlyError(e)
         setError(msg)
         setNeeds(/admin_reports|Could not find|PGRST/i.test(rawmsg))
         setData(null)
       })
-      .finally(() => setLoading(false))
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
   }, [month, noTest])
 
   const n = daysInMonth(month)
@@ -42,7 +46,8 @@ export default function Hisobotlar() {
         actions={<div className="flex flex-wrap gap-2"><TestToggle value={noTest} onChange={setNoTest} /><MonthPicker value={month} onChange={setMonth} /></div>}
       />
       <MigrateBanner show={needsMigration} />
-      {loading && <p className="mt-6 text-[#5C6E80]">Yuklanmoqda…</p>}
+      {loading && !data && <p className="mt-6 text-[#5C6E80]">Yuklanmoqda…</p>}
+      {loading && data && <p role="status" className="mt-3 text-[12.5px] text-[#8A9AA8]">Yangilanmoqda…</p>}
       {error && !needsMigration && <p role="alert" className="mt-6 text-[#b42318]">{error}</p>}
 
       <KpiStrip items={[
