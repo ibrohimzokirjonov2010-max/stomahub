@@ -1,23 +1,25 @@
 import { Navigate, Route } from 'react-router-dom'
 import AdminGate from './AdminGate'
 import AdminLayout from './AdminLayout'
-import Dashboard from './pages/Dashboard'
-import Foydalanuvchilar from './pages/Foydalanuvchilar'
-import Sotuvchilar from './pages/Sotuvchilar'
-import Tashkilotchilar from './pages/Tashkilotchilar'
-import Elonlar from './pages/Elonlar'
-import Buyurtmalar from './pages/Buyurtmalar'
-import Escrow from './pages/Escrow'
-import SotuvchigaTolov from './pages/SotuvchigaTolov'
-import Tasdiqlashlar from './pages/Tasdiqlashlar'
-import Moliya from './pages/Moliya'
-import Shikoyatlar from './pages/Shikoyatlar'
-import Hisobotlar from './pages/Hisobotlar'
-import Sozlamalar from './pages/Sozlamalar'
-import Mahsulotlar from './pages/Mahsulotlar'
-import Moderatsiya from './pages/Moderatsiya'
-import Qiziqishlar from './pages/Qiziqishlar'
-import KursModeratsiya from './pages/KursModeratsiya'
+import { lazy } from 'react'
+
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Foydalanuvchilar = lazy(() => import('./pages/Foydalanuvchilar'))
+const Sotuvchilar = lazy(() => import('./pages/Sotuvchilar'))
+const Tashkilotchilar = lazy(() => import('./pages/Tashkilotchilar'))
+const Elonlar = lazy(() => import('./pages/Elonlar'))
+const Buyurtmalar = lazy(() => import('./pages/Buyurtmalar'))
+const Escrow = lazy(() => import('./pages/Escrow'))
+const SotuvchigaTolov = lazy(() => import('./pages/SotuvchigaTolov'))
+const Tasdiqlashlar = lazy(() => import('./pages/Tasdiqlashlar'))
+const Moliya = lazy(() => import('./pages/Moliya'))
+const Shikoyatlar = lazy(() => import('./pages/Shikoyatlar'))
+const Hisobotlar = lazy(() => import('./pages/Hisobotlar'))
+const Sozlamalar = lazy(() => import('./pages/Sozlamalar'))
+const Mahsulotlar = lazy(() => import('./pages/Mahsulotlar'))
+const Moderatsiya = lazy(() => import('./pages/Moderatsiya'))
+const Qiziqishlar = lazy(() => import('./pages/Qiziqishlar'))
+const KursModeratsiya = lazy(() => import('./pages/KursModeratsiya'))
 
 export const adminRoutes = (
   <Route path="/admin" element={<AdminGate><AdminLayout /></AdminGate>}>

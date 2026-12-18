@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import PageLoading from '../components/PageLoading'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, ChevronDown, Search, Store, House, Package, FileText, UserRound, Ellipsis, LogOut, Lock, ShieldCheck } from 'lucide-react'
@@ -82,7 +84,7 @@ export default function SellerLayout() {
         <main className="min-w-0 px-4 pb-28 md:px-6 md:pt-6 lg:pb-10">
           {!verified && <UnverifiedBanner status={session.profile?.seller_status} />}
           {verified && <ApprovalNotice uid={session.user?.id} />}
-          <Outlet context={ctx} />
+          <Suspense fallback={<PageLoading />}><Outlet context={ctx} /></Suspense>
         </main>
       </div>
 
