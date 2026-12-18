@@ -86,11 +86,14 @@ export default function Buyurtmalar() {
           )} />
 
           <TableCard className="hidden lg:block">
-            <DataTable stickyLast head={['#', 'Buyurtma', 'Xaridor', 'Mahsulot', 'Sotuvchi', 'Viloyat', 'Summa', 'Sana', 'Holat', 'Amallar']}>
+            <DataTable stickyLast head={['#', 'Buyurtma', 'Xaridor', 'Mahsulot', 'Sotuvchi', 'Summa', 'Holat', 'Amallar']}>
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-[#EEF3F4] [&>td]:whitespace-nowrap">
                   <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
-                  <td className="px-3 py-3 font-semibold text-[#0F766E]">#{r.code}</td>
+                  <td className="px-3 py-3">
+                    <div className="font-semibold text-[#0F766E]">#{r.code}</div>
+                    <div className="text-[11.5px] text-[#8A9AA8]">{dmyhm(r.created_at)}</div>
+                  </td>
                   <td className="px-3 py-3">
                     <div className="font-semibold">{r.customer_name || '—'}</div>
                     <div className="text-[11.5px] text-[#8A9AA8]">{maskPhone(r.customer_phone)}</div>
@@ -99,22 +102,23 @@ export default function Buyurtmalar() {
                     <div className="flex items-center gap-2">
                       <SafeImg src={r.first_item?.image_url} className="size-9 shrink-0 rounded-lg object-cover"
                         fallback={<span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><ShoppingBag className="size-4 text-[#0F766E]/70" /></span>} />
-                      <span className="block max-w-[160px] truncate" title={r.first_item?.name || ''}>{r.first_item?.name || '—'}</span>
+                      <span className="block max-w-[150px] truncate" title={r.first_item?.name || ''}>{r.first_item?.name || '—'}</span>
                       {r.items_count > 1 && <span className="text-[11.5px] text-[#8A9AA8]">+{r.items_count - 1}</span>}
                     </div>
                   </td>
-                  <td className="px-3 py-3">{r.shop_name}</td>
-                  <td className="px-3 py-3">{r.city || '—'}</td>
+                  <td className="px-3 py-3">
+                    <div>{r.shop_name}</div>
+                    <div className="text-[11.5px] text-[#8A9AA8]">{r.city || '—'}</div>
+                  </td>
                   <td className="px-3 py-3 font-bold text-[#0F766E]">{som(r.subtotal)}</td>
-                  <td className="px-3 py-3">{dmyhm(r.created_at)}</td>
                   <td className="px-3 py-3">
                     <StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label || r.status}</StatusDot>
-                    {r.stale && <span className="ml-1.5 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]" title="Holati 48 soatdan beri o‘zgarmagan (yangi / tasdiqlangan / tayyorlanmoqda)">Kechikkan</span>}
+                    {r.stale && <span className="mt-1 block w-fit rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]" title="Holati 48 soatdan beri o‘zgarmagan (yangi / tasdiqlangan / tayyorlanmoqda)">Kechikkan</span>}
                   </td>
                   <td className="px-3 py-3"><Btn onClick={() => open(r.id)}><Eye className="size-3.5" /> Ko‘rish</Btn></td>
                 </tr>
               ))}
-              {!loading && !rows.length && <tr><td colSpan={10}><Empty /></td></tr>}
+              {!loading && !rows.length && <tr><td colSpan={8}><Empty /></td></tr>}
             </DataTable>
           </TableCard>
           <Pagination page={page} pageSize={pageSize} total={total} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} />

@@ -325,7 +325,11 @@ begin
     'escrow', m->'escrow', 'cash_pending', m->'cash_pending', 'orders_count', m->'orders_count',
     'users_count', public.admin_users_total(), 'pending', public.admin_pending_counts(),
     'seminar_revenue', m->'seminar_revenue', 'seminar_commission', m->'seminar_commission',
-    'commission_pct', m->'commission_pct', 'by_method', m->'by_method');
+    'commission_pct', m->'commission_pct', 'by_method', m->'by_method',
+    -- Foydalanuvchilar sahifasidagi kabi admin akkauntlari sanalmaydi
+    'new_users', coalesce(b->'new_users', '{}'::jsonb) || jsonb_build_object('total', coalesce((
+      select count(*) from public.profiles
+       where created_at >= p_from and created_at <= p_to and coalesce(role, '') <> 'admin'), 0)));
 end $$;
 revoke all on function public.admin_dashboard(timestamptz, timestamptz) from public, anon;
 grant execute on function public.admin_dashboard(timestamptz, timestamptz) to authenticated;
