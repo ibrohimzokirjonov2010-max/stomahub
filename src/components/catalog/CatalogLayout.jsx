@@ -399,7 +399,7 @@ export function CatalogPage({ section }) {
     return ads.length ? [...ads.map(({ ad, item }) => ({ id: `ad-${ad.campaign_id}`, ad, item })), ...baseSlides] : baseSlides
   }, [adOn, adBanner, section.items, baseSlides])
 
-  const search = <CatalogSearch value={q} onChange={setQ} placeholder={section.placeholder} onFilter={() => setAllSheet(true)} active={active} inputRef={searchRef} desktop={desktop} compact={desktop} onImage={section.imageSearch ? () => setImgOpen(true) : undefined} />
+  const search = <CatalogSearch value={q} onChange={setQ} placeholder={section.placeholder} onFilter={() => setAllSheet(true)} active={active} inputRef={searchRef} desktop={desktop} compact={desktop} onImage={section.imageSearch ? () => { if (ensureLogin()) setImgOpen(true) } : undefined} />
   const body = (
     <>
       <CatalogHeader desktop={desktop} action={section.action?.label} onAction={() => { if (ensureLogin()) setPosting(true) }} secondary={section.secondaryAction?.label} onSecondary={() => { if (ensureLogin()) setMineOpen(true) }} />
@@ -455,7 +455,7 @@ export function CatalogPage({ section }) {
             {vis.name && <p className="mt-1 text-[12.5px] text-ink-2">Aniqlangan mahsulot: <b className="font-semibold text-[#0d2a4a]">{vis.name}</b></p>}
             <p className="mt-1 text-[12px] text-muted">So‘zlarni tahrirlang yoki boshqa rasm bilan urinib ko‘ring</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={() => setImgOpen(true)} className="h-9 rounded-xl bg-[#0F766E] px-4 text-[12.5px] font-semibold text-white">Boshqa rasm</button>
+              <button type="button" onClick={() => { if (ensureLogin()) setImgOpen(true) }} className="h-9 rounded-xl bg-[#0F766E] px-4 text-[12.5px] font-semibold text-white">Boshqa rasm</button>
               {vis.name && <button type="button" onClick={() => { setQ(''); setCat('all'); setValues({}); setVis(null); setQ(vis.name) }} className="h-9 rounded-xl bg-sea-50 px-4 text-[12.5px] font-semibold text-sea">Nom bo‘yicha qidirish</button>}
             </div>
           </div>

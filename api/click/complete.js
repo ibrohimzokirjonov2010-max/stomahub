@@ -29,6 +29,8 @@ export default async function handler(req, res) {
       .eq('provider', 'click').eq('seq', seq).maybeSingle()
     if (error) throw error
     if (!tx || tx.merchant_trans_id !== String(body.merchant_trans_id)) return reply(-6, 'Transaction does not exist')
+    // Prepare'da yozilgan Click tranzaksiyasi bilan bir xil bo'lishi shart
+    if (tx.provider_trans_id && tx.provider_trans_id !== String(body.click_trans_id)) return reply(-6, 'Transaction does not exist')
     if (tx.state === 'paid') return reply(-4, 'Already paid', { merchant_confirm_id: Number(tx.seq) })
     if (['cancelled', 'refunded', 'failed'].includes(tx.state)) return reply(-9, 'Transaction cancelled')
 

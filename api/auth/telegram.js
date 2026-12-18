@@ -1,4 +1,4 @@
-import { readJson, requirePost, send } from '../_lib/http.js'
+import { readJson, requirePost, send, sendError } from '../_lib/http.js'
 import { issueSession } from '../_lib/session.js'
 import { telegramEmail, verifyTelegramLogin } from '../_lib/telegram.js'
 
@@ -29,6 +29,6 @@ export default async function handler(req, res) {
     })
     send(res, 200, { ok: true, ...session })
   } catch (error) {
-    send(res, error.status || 500, { ok: false, error: error.message || 'Telegram orqali kirib bo‘lmadi' })
+    sendError(res, error, 'Telegram orqali kirib bo‘lmadi')
   }
 }

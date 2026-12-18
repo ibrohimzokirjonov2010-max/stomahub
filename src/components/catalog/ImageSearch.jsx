@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, ImagePlus, X, Search, RotateCcw, Loader2, ScanSearch, Pencil, Plus } from 'lucide-react'
+import { supabase } from '../../supabaseClient'
 
 /* ---------- image helpers (client-side only; nothing is stored) ---------- */
 
@@ -164,7 +165,9 @@ export function ImageSearchDialog({ onClose, onResult, desktop }) {
     setBusy(true); setErr('')
     try {
       const image = cropToJpeg(pic.img, crop)
-      const r = await fetch('/api/image-search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }) })
+      const { data: sess } = supabase ? await supabase.auth.getSession() : { data: {} }
+      const token = sess?.session?.access_token
+      const r = await fetch('/api/image-search', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ image }) })
       let j = null
       try { j = await r.json() } catch { /* non-JSON */ }
       if (!r.ok || !j?.ok) throw new Error(j?.error || (r.status === 404 ? 'Rasm qidiruvi hali sozlanmagan' : 'Rasmni tahlil qilib bo‘lmadi. Qayta urinib ko‘ring.'))

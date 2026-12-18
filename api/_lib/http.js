@@ -37,3 +37,10 @@ export function requirePost(req, res) {
   send(res, 405, { ok: false, error: 'Faqat POST' })
   return false
 }
+
+/** 4xx — o‘zimiz yozgan xabar; 5xx — ichki tafsilot (Supabase/Telegram xatosi) foydalanuvchiga chiqmaydi, faqat logga. */
+export function sendError(res, error, fallback = 'Server xatosi') {
+  const status = Number(error?.status) >= 400 && Number(error?.status) < 500 ? Number(error.status) : 500
+  if (status >= 500) console.error(error)
+  send(res, status, { ok: false, error: status < 500 ? (error?.message || fallback) : fallback })
+}

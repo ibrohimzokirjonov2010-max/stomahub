@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { adminClient } from '../../_lib/supabaseAdmin.js'
-import { clientIp, readJson, requirePost, send } from '../../_lib/http.js'
+import { clientIp, readJson, requirePost, send, sendError } from '../../_lib/http.js'
 import { hashOtp, normalizePhone } from '../../_lib/phone.js'
 import { sendTelegram } from '../../_lib/telegram.js'
 
@@ -56,6 +56,6 @@ export default async function handler(req, res) {
     await sendTelegram(contact.data.chat_id, `StomaHub kirish kodi: ${code}\nKod 5 daqiqa amal qiladi. Hech kimga yubormang.`)
     send(res, 200, { ok: true })
   } catch (error) {
-    send(res, error.status || 500, { ok: false, error: error.message || 'Kod yuborilmadi' })
+    sendError(res, error, 'Kod yuborilmadi')
   }
 }
