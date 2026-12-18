@@ -128,6 +128,7 @@ function FormaView({ id }) {
     <div className="min-h-screen bg-[#f6f9fb] pb-[150px]">
       <DetailHero
         testId="forma-hero"
+        fit="cover"
         images={gallery}
         index={shot}
         onIndex={setShot}
@@ -143,7 +144,7 @@ function FormaView({ id }) {
         <div className="grid grid-cols-4 gap-2 bg-white px-3.5 pt-2">
           {gallery.map((src, i) => (
             <button key={src + i} type="button" onClick={() => setShot(i)} aria-label={`Rasm ${i + 1}`} className={`h-[70px] overflow-hidden rounded-xl bg-[#eef3f6] ${i === shot ? 'ring-2 ring-sea' : 'ring-1 ring-line'}`}>
-              <img src={src} alt="" className="size-full object-contain p-1" />
+              <img src={src} alt="" className="size-full object-cover object-[50%_20%]" />
             </button>
           ))}
         </div>

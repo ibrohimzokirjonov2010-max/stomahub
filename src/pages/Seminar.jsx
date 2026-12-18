@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isTestEvent } from '../lib/testSeed'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CONTACT_PHONE, CONTACT_PHONE_TEL } from '../config/contact'
 import {
@@ -167,6 +168,8 @@ export function SeminarView({ d, similar = null, preview = false }) {
   if (similar) v.similar = similar
   if (preview) v.similar = []
   const cancelled = !!d.cancelled || !!v.regClosed
+  // Sinov (namuna) seminari: ro‘yxat server tomonida ham yopiq (0075) — tugma o‘rniga aniq belgi
+  const sample = isTestEvent(d)
   const left = v.seats - v.taken
   const session = useSession()
   const uid = session.user?.id || session.profile?.id || ''
@@ -221,6 +224,8 @@ export function SeminarView({ d, similar = null, preview = false }) {
           <Link to={participantsTo} className={`flex items-center justify-center gap-1.5 rounded-xl bg-sea font-semibold text-white ${className}`}>Ishtirokchilarni ko‘rish <Users className="size-4" /></Link>
           <Link to={editTo} className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-sea-50 text-[13px] font-semibold text-sea">Tahrirlash</Link>
         </div>
+    : sample
+      ? <span data-testid="seminar-sample" title="Bu namuna seminar, unga joy band qilib bo‘lmaydi" className={`flex items-center justify-center rounded-xl bg-[#eef2f5] font-semibold text-ink-2 ${className}`}>Namuna seminar · ro‘yxat yopiq</span>
     : cancelled
       ? <span className={`flex items-center justify-center rounded-xl bg-[#fde8e8] font-semibold text-[#dc2626] ${className}`}>Ro‘yxat yopiq</span>
       : <Link to={regTo} className={`flex items-center justify-center gap-1.5 rounded-xl bg-sea font-semibold text-white ${className}`}>Ro‘yxatdan o‘tish <ArrowRight className="size-4" /></Link>)

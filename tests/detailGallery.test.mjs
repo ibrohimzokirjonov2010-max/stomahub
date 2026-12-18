@@ -4,14 +4,16 @@ import { readFileSync } from 'node:fs'
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('detail hero is a square, near edge-to-edge, object-contain frame', () => {
+test('detail hero: square object-contain by default, 4:5 cover for forma', () => {
   const hero = read('src/components/DetailHero.jsx')
-  assert.match(hero, /aspect-square w-full/)
+  assert.match(hero, /fit = 'contain'/)
+  assert.match(hero, /aspect-\[4\/5\]' : 'aspect-square'/)
+  assert.match(read('src/components/mobile/MobileFormaItem.jsx'), /testId="forma-hero"\n\s+fit="cover"/)
   assert.match(hero, /object-contain p-1/)
   assert.match(hero, /safe-overlay-top/)
   assert.match(hero, /Rasmni kattalashtirish/)
   assert.match(hero, /Lightbox/)
-  assert.doesNotMatch(hero, /h-\[260px\]|h-\[330px\]|h-\[262px\]|px-4 pb-3|object-cover/)
+  assert.doesNotMatch(hero, /h-\[260px\]|h-\[330px\]|h-\[262px\]|px-4 pb-3/)
 })
 
 test('mobile product, forma and surplus details share the square hero', () => {
@@ -41,8 +43,9 @@ test('desktop product, forma and surplus galleries are square and not cropped', 
   assert.doesNotMatch(product, /aspect-\[380\/244\]|object-contain p-4/)
 
   const forma = read('src/pages/FormaItem.jsx')
-  assert.match(forma, /aspect-square overflow-hidden rounded-2xl/)
-  assert.match(forma, /object-contain p-1/)
+  // Forma: kiyim surati ramkani to‘liq egallaydi (4:5, object-cover)
+  assert.match(forma, /aspect-\[4\/5\] overflow-hidden rounded-2xl/)
+  assert.match(forma, /object-cover object-\[50%_20%\]/)
   assert.match(forma, /Lightbox/)
   assert.doesNotMatch(forma, /height: 360|minmax\(200px, 320px\)/)
 

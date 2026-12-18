@@ -174,11 +174,7 @@ function Board({ query }) {
   return (
     <div className="pb-8 pt-3">
       {zoom && <Lightbox images={zoom.images} labels={zoom.labels} index={zoom.i} onClose={() => setZoom(null)} />}
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-ink">Hamjamiyat</h1>
-          <p className="text-[13px] text-muted">Stomatologlar uchun professional bilim, tajriba va muhokama maydoni.</p>
-        </div>
+      <div className="mb-3 flex flex-wrap items-end justify-end gap-3">
         <button type="button" onClick={() => openComposer('keys')} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white">
           <Plus className="size-4" /> Post yozish
         </button>

@@ -27,11 +27,7 @@ export default function Kategoriyalar() {
   return (
     <ShopLayout active="cats" search="plain" placeholder="Mahsulot, brend yoki kategoriya qidiring...">
       <div className="pb-8 pt-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-extrabold text-ink">Kategoriyalar</h1>
-            <p className="mt-0.5 text-[12px] text-muted">Stomatologiya mahsulotlarini kategoriya bo‘yicha tanlang</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <div className="flex items-center gap-2 rounded-xl border border-[#e6eef3] bg-white px-3 py-2 shadow-card">
             <Gem className="size-5 text-sea" />
             <span>

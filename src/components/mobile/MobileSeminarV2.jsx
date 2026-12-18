@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isTestEvent } from '../../lib/testSeed'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ChevronLeft, ChevronRight, ChevronDown, Bookmark, Share2, CalendarDays, MapPin, Wallet, ArrowRight, Check, CircleCheck, Ticket,
@@ -144,7 +145,9 @@ function Page({ id }) {
       else { await navigator.clipboard?.writeText(url); setToast('Havola nusxalandi') }
     } catch { /* bekor qilindi */ }
   }
-  const register = () => navigate(isOwner ? participantsTo : `/seminarlar/${rec.id}/royxat`)
+  // Sinov (namuna) seminari: ro‘yxat yopiq — bo‘sh sahifaga olib bormaymiz
+  const sample = isTestEvent(rec)
+  const register = () => { if (!isOwner && sample) { setToast('Bu namuna seminar, unga ro‘yxatdan o‘tib bo‘lmaydi'); return } navigate(isOwner ? participantsTo : `/seminarlar/${rec.id}/royxat`) }
   const sec = (key) => (el) => { refs.current[key] = el }
 
   return (
@@ -187,7 +190,7 @@ function Page({ id }) {
           </div>
         ) : reg ? (
           <p className="mt-3.5 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#CCFBF1] text-[15px] font-semibold text-[#0F766E]"><CircleCheck className="size-5" /> Ro‘yxatdan o‘tgansiz</p>
-        ) : !v.regClosed ? (
+        ) : !v.regClosed && !sample ? (
           <button type="button" onClick={register} className="mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] text-[16px] font-semibold text-white">Ro‘yxatdan o‘tish <ArrowRight className="size-5" /></button>
         ) : null}
       </section>
@@ -351,12 +354,12 @@ function Page({ id }) {
           <>
             <div className="flex items-center gap-3">
               <p className="min-w-0 flex-1 whitespace-nowrap text-[19px] font-extrabold text-[#115E59]">{v.price ? som(v.price) : 'Bepul'}</p>
-              <button type="button" disabled={v.regClosed} onClick={register} className="flex h-12 items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-[16px] font-semibold text-white disabled:bg-[#115E59]/40">
-                {v.regClosed ? 'Ro‘yxat yopilgan' : <>Ro‘yxatdan o‘tish <ArrowRight className="size-5" /></>}
+              <button type="button" disabled={v.regClosed || sample} onClick={register} className="flex h-12 items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-[16px] font-semibold text-white disabled:bg-[#115E59]/40">
+                {sample ? 'Namuna · ro‘yxat yopiq' : v.regClosed ? 'Ro‘yxat yopilgan' : <>Ro‘yxatdan o‘tish <ArrowRight className="size-5" /></>}
               </button>
             </div>
             {/* Haqiqiy ro‘yxatdan o‘tish bosqichlari (MobileSeminarReg): Ma’lumotlar → To‘lov → Tasdiqlandi */}
-            {!v.regClosed && (
+            {!v.regClosed && !sample && (
               <ol className="mt-1.5 flex items-center justify-center gap-1.5 text-[13px] text-[#115E59]/80">
                 <li className="flex items-center gap-1"><FileText className="size-3.5 text-[#0F766E]" />Ma’lumotlar</li>
                 <li aria-hidden>→</li>

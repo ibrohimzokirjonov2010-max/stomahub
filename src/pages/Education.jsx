@@ -80,11 +80,7 @@ function Education({ headerQuery, mobile }) {
   return (
     <div className="grid gap-4 pb-8 pt-3 xl:grid-cols-[minmax(0,1fr)_250px]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[24px] font-extrabold tracking-tight text-ink">Ta’lim</h1>
-            <p className="mt-0.5 text-[12px] text-ink-2">Bilimingizni oshiring. Klinik ko‘nikmalar, protokollar va sertifikatli kurslar.</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <div className="flex items-center gap-2 max-md:w-full">
             <label className="flex h-9 w-[250px] max-md:w-auto max-md:flex-1 items-center rounded-full bg-white px-3 shadow-card">
               <Search className="size-3.5 text-muted" />

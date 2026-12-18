@@ -65,10 +65,10 @@ export function termsFrom(r) {
 
 /* ---------- camera button ---------- */
 
-export function ImageSearchButton({ onClick, desktop }) {
+export function ImageSearchButton({ onClick, desktop, compact }) {
   return (
     <button type="button" onClick={onClick} aria-label="Rasm orqali qidirish" title="Rasm orqali qidirish" data-testid="image-search-btn"
-      className={`grid ${desktop ? 'size-12' : 'size-11'} shrink-0 place-items-center rounded-2xl border border-line/70 bg-white text-[#0F766E] active:scale-95`}>
+      className={`grid ${compact ? 'size-[34px] !rounded-full' : desktop ? 'size-12' : 'size-11'} shrink-0 place-items-center rounded-2xl border border-line/70 bg-white text-[#0F766E] active:scale-95`}>
       <Camera className="size-[19px]" />
     </button>
   )

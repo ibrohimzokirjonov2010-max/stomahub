@@ -46,8 +46,29 @@ export default function MobileSeminarReg() {
   if (!seminar) return <div className="px-4 py-16 text-center text-[15px] font-bold">Seminar topilmadi</div>
   if (seminar.cancelled) return <div className="px-4 py-16 text-center text-[15px] font-bold">Seminar bekor qilingan</div>
   if (rec.regClosed || rec.past) return <div className="px-4 py-16 text-center"><p className="text-[15px] font-bold">Seminar yakunlangan</p><p className="mt-1 text-[13px] text-muted">Ro‘yxatdan o‘tish yopiq.</p></div>
-  if (isTestEvent(seminar) || isTestEvent(rec)) return <div className="px-4 py-16 text-center"><p className="text-[15px] font-bold">Ro‘yxatdan o‘tish hozircha yopiq</p><p className="mt-1 text-[13px] text-muted">Bu seminarga hozircha joy band qilib bo‘lmaydi.</p></div>
+  if (isTestEvent(seminar) || isTestEvent(rec)) return <RegClosed id={id} title={seminar.title} />
   return <RegGate id={id} seminar={seminar} />
+}
+
+// Ro‘yxat yopiq: seminar nomi, sababi va orqaga qaytish — bo‘sh sahifa emas
+function RegClosed({ id, title }) {
+  const navigate = useNavigate()
+  return (
+    <div className={`min-h-dvh ${page} px-4 pt-[calc(12px+var(--safe-top,0px))]`}>
+      <button type="button" aria-label="Orqaga" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(`/seminarlar/${id}`))} className="grid size-11 place-items-center rounded-full bg-white text-[#115E59] shadow-[0_1px_6px_rgb(11_31_58/0.08)]">
+        <ChevronLeft className="size-6" />
+      </button>
+      <div className={`${card} mt-6 p-5 text-center`}>
+        {title && <p className="text-[13px] font-semibold text-[#0F766E]">{title}</p>}
+        <p className="mt-1 text-[17px] font-bold text-ink">Ro‘yxatdan o‘tish yopiq</p>
+        <p className="mt-1.5 text-[13.5px] leading-snug text-muted">Bu namuna seminar, unga joy band qilib bo‘lmaydi. Boshqa seminarlarni ko‘ring.</p>
+        <div className="mt-4 flex flex-col gap-2">
+          <button type="button" onClick={() => navigate('/seminarlar')} className="h-11 rounded-xl bg-[#0F766E] text-[14px] font-semibold text-white">Barcha seminarlar</button>
+          <button type="button" onClick={() => navigate(`/seminarlar/${id}`)} className="h-11 rounded-xl bg-[#CCFBF1] text-[14px] font-semibold text-[#0F766E]">Seminar sahifasi</button>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function RegGate({ id, seminar }) {

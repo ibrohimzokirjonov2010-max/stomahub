@@ -55,13 +55,11 @@ export default function Aksiyalar() {
   const shopList = useMemo(() => shops.filter((d) => matchSearch(q, d.title, d.name, d.seller?.name)), [shops, q])
 
   return (
-    <ShopLayout active="aksiya" placeholder="Mahsulot, brend yoki kategoriya qidiring...">
+    <ShopLayout active="aksiya" search="plain" placeholder="Aksiyalarda qidiring..." onQuery={setQ}>
       <div className="pb-[max(12px,env(safe-area-inset-bottom))] pt-4">
-        <h1 className="text-[22px] font-bold leading-none text-ink">Aksiyalar</h1>
-        <p className="mt-1 text-[13px] text-muted">Sotuvchilarning amaldagi aksiyalari va chegirmalari</p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <label className="flex h-10 min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-lg border border-line bg-white px-3">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Desktopda qidiruv eng tepada (Header); bu maydon faqat telefonda */}
+          <label className="flex h-10 md:hidden min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-lg border border-line bg-white px-3">
             <Search className="size-4 shrink-0 text-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aksiyalarda qidiring..."
               className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-muted sm:text-[12.5px]" />

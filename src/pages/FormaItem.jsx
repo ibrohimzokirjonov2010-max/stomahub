@@ -93,13 +93,13 @@ export default function FormaItem() {
             <div className="flex flex-col gap-2">
               {gallery.map((src, i) => (
                 <button key={src + i} onClick={() => setShot(i)} className={`overflow-hidden rounded-lg border ${shot === i ? 'border-sea' : 'border-transparent'}`} style={{ height: 68 }}>
-                  <img src={src} alt="" className="size-full bg-[#f4f7fb] object-contain p-1" />
+                  <img src={src} alt="" className="size-full bg-[#f4f7fb] object-cover object-[50%_20%]" />
                 </button>
               ))}
             </div>
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#f4f7fb]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#f4f7fb] shadow-[0_1px_4px_rgb(11_31_58/0.07)]">
               <button type="button" onClick={() => setZoom(true)} aria-label="Rasmni kattalashtirish" className="block size-full cursor-zoom-in">
-                <img src={gallery[shot] || product.image} alt={product.title} className="size-full object-contain p-1" />
+                <img src={gallery[shot] || product.image} alt={product.title} className="size-full object-cover object-[50%_20%]" />
               </button>
               {gallery.length > 1 && <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11.5px] font-semibold text-white">{shot + 1} / {gallery.length}</span>}
             </div>

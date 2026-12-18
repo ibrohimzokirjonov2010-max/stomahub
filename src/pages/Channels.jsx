@@ -52,11 +52,7 @@ function Channels({ query }) {
   return (
     <div className="grid gap-4 pb-8 pt-3 xl:grid-cols-[minmax(0,1fr)_250px]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[24px] font-extrabold tracking-tight text-ink">Foydali kanallar</h1>
-            <p className="mt-0.5 text-[12px] text-ink-2">Stomatologlar uchun eng yaxshi Telegram, YouTube, Instagram kanallar va podkastlar.</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <button onClick={() => { setAsk(true); setSent(false) }} className="flex h-[34px] items-center gap-1.5 rounded-full bg-sea px-4 text-[12px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(11_138_149/0.7)] hover:bg-sea-600">
             <Plus className="size-4" /> Kanal taklif qilish
           </button>
