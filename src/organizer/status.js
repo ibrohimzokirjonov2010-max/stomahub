@@ -54,7 +54,12 @@ export const grossRevenue = (payments = []) => payments.reduce((n, p) => n + (p.
 
 // ---- promo-kodlar --------------------------------------------------------------------------
 const MON3 = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
-const monthIdx = (w) => { const s = norm(w).replace(/[ʻ'’‘]/g, ''); const i = MON3.findIndex((m, k) => s.startsWith(m) || s.startsWith(MONTHS_UZ[k].slice(0, 3))); return i }
+// iyun / iyul birinchi uch harfi bir xil — avval to‘liq nomning 4 harfi (0085 dagi promo_label_iso bilan bir xil)
+const monthIdx = (w) => {
+  const s = norm(w).replace(/[ʻ'’‘]/g, '')
+  const full = s.length >= 4 ? MONTHS_UZ.findIndex((m) => s.startsWith(m.slice(0, 4))) : -1
+  return full >= 0 ? full : MON3.findIndex((m, k) => s.startsWith(m) || s.startsWith(MONTHS_UZ[k].slice(0, 3)))
+}
 const pad = (n) => String(n).padStart(2, '0')
 /** Promo sanasi yorlig‘i ("24-noy 2026", "24-noy", "2026-11-24") → ISO yoki ''. */
 export function promoLabelIso(label, fallbackYear) {
