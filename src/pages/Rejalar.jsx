@@ -113,10 +113,6 @@ export default function Rejalar() {
       <div className="space-y-3 pb-8 pt-3" onClick={() => setMenu(null)}>
         <div className="flex items-start gap-3">
           <button type="button" aria-label="Orqaga" onClick={() => navigate(-1)} className="mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-ink hover:bg-white"><ArrowLeft className="size-5" /></button>
-          <div>
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink">Davolash rejalari — bemorlar ro‘yxati</h1>
-            <p className="text-[12.5px] text-muted">Bemorlarning davolash rejalari va bajarilish holati</p>
-          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

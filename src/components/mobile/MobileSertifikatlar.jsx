@@ -70,8 +70,6 @@ export default function MobileSertifikatlar() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef8f7_0%,#f6faf9_40%,#f6faf9_100%)] pb-[86px]">
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast('Yangi bildirishnomalar yo‘q')} />
-        <h1 className="mt-3 text-[27px] font-extrabold leading-tight tracking-tight text-[#0d2a4a]">Sertifikatlar</h1>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-[#7d8fa9]">Seminarlar, onlayn darslar va kurslar bo‘yicha sertifikatlaringiz</p>
 
         <section className="mt-3.5 flex items-center rounded-2xl bg-white p-3.5 shadow-[0_1px_4px_rgb(11_31_58/0.06)]">
           <span className="grid size-[54px] shrink-0 place-items-center rounded-full bg-[#dff3f0] text-[#0b8a95]"><Award className="size-7" strokeWidth={1.6} /></span>

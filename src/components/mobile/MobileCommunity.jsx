@@ -279,8 +279,6 @@ export default function MobileCommunity() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef6fb_0%,#f6f9fb_35%)] pb-[86px]">
       <div className="px-3.5 pt-3">
         <MobileTopBar onSearch={() => searchRef.current?.focus()} onBell={() => say('Yangi bildirishnomalar yo‘q')} />
-        <h1 className="mt-2.5 text-[27px] font-extrabold leading-tight tracking-tight text-[#0d2a4a]">Hamjamiyat</h1>
-        <p className="text-[12.5px] text-[#7d8fa9]">Stomatologlar tajribasi, savollari va klinik holatlar</p>
 
         <div className="mt-3 flex gap-2">
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-line/70 bg-white px-3.5">

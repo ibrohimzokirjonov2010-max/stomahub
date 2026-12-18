@@ -89,8 +89,6 @@ export default function MobileKategoriyalar() {
       <div className="px-3.5 pt-3">
         <HubTopBar onBell={() => setToast('Yangi bildirishnomalar yo‘q')} />
 
-        <h1 className="mt-3 text-[26px] font-extrabold leading-tight tracking-tight text-[#0d2a4a]">Kategoriyalar</h1>
-        <p className="mt-0.5 text-[13px] text-[#7d8fa9]">Sizga kerakli stomatologik mahsulot va xizmatlar</p>
 
         <label className="mt-3 flex h-12 items-center gap-2.5 rounded-2xl border border-[#d8ece9] bg-white px-3.5 shadow-[0_1px_3px_rgb(11_31_58/0.04)]">
           <Search className="size-[18px] shrink-0 text-sea" />

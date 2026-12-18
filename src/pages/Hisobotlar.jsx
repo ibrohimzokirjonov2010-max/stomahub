@@ -113,11 +113,7 @@ export default function Hisobotlar() {
   return (
     <ShopLayout active="hisobot">
       <div className="pb-6 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[24px] font-extrabold">Hisobotlar</h1>
-            <p className="text-[13px] text-muted">Klinikangiz faoliyati bo‘yicha statistika — faqat sizning ma’lumotlaringiz</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <button type="button" onClick={exportCsv} disabled={empty} className="inline-flex h-10 items-center gap-2 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white disabled:opacity-50"><Download className="size-4" /> Excel (CSV) eksport</button>
         </div>
 

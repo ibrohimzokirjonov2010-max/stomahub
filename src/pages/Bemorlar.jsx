@@ -96,12 +96,7 @@ export default function Bemorlar() {
   return (
     <ShopLayout active="bemorlar" placeholder="Bemor qidiring (ism, telefon, ID)...">
       <div className="pb-6 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#0F766E]">Klinika CRM</p>
-            <h1 className="mt-0.5 text-[24px] font-extrabold leading-none text-ink">Bemorlar</h1>
-            <p className="mt-1.5 text-[13px] text-muted">Bemorlaringiz, qabullar va qarzdorlikni bir joyda boshqaring</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d7ebe6] bg-white px-3.5 text-[12.5px] font-semibold text-[#0F766E] hover:bg-[#f2faf8]">
               <Upload className="size-4" /> Import

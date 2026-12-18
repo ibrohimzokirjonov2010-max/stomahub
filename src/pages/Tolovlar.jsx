@@ -105,11 +105,7 @@ export default function Tolovlar() {
   return (
     <ShopLayout active="tolov" placeholder="Bemor, telefon, ID yoki xizmat nomi bo‘yicha qidiring..." onQuery={setHeaderQ}>
       <div className="pb-4 pt-4" onClick={() => { setMenu(null); setRangeOpen(false) }}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-bold leading-none text-ink">To‘lovlar</h1>
-            <p className="mt-1 text-[13px] text-muted">Moliyaviy operatsiyalar va bemor to‘lovlari</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <div className="flex gap-2">
             <div className="relative">
               <button type="button" onClick={(e) => { e.stopPropagation(); setRangeOpen((v) => !v) }} className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">

@@ -153,11 +153,7 @@ export default function Xizmatlar() {
   return (
     <ShopLayout active="xizmatlar" search="plain" placeholder="Xizmat qidirish (masalan: implant, plomba, CSR)..." onQuery={resetPage(setQ)}>
       <div className="space-y-3 pb-8 pt-3" onClick={() => { setMenu(null); setFilterOpen(false); setIoOpen(false) }}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink">Xizmatlar</h1>
-            <p className="text-[12px] text-muted">Klinikangizda ko‘rsatiladigan barcha tibbiy xizmatlar va narxlar</p>
-          </div>
+        <div className="flex flex-wrap items-start justify-end gap-3">
           <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
               <button type="button" onClick={() => setIoOpen(!ioOpen)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-sea bg-white px-4 text-[12.5px] font-semibold text-sea">
