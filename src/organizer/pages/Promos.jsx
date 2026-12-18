@@ -451,14 +451,14 @@ function Desktop() {
               <col className="w-[18%]" />
               <col className="w-[72px]" />
               <col className="w-[104px]" />
-              <col className="w-[132px]" />
-              <col className="w-[148px]" />
+              <col className="w-[112px]" />
+              <col className="w-[124px]" />
               <col />
               <col className="w-9" />
             </colgroup>
             <thead>
               <tr className="border-b border-[#f0f5f4] text-[11px] font-medium text-[#8aa0a4]">
-                {['#', 'Promo-kod', 'Turi', 'Chegirma', 'Foydalanilgan / Limit', 'Amal muddati', 'Holat', 'Amallar'].map((h) => (
+                {['#', 'Promo-kod', 'Turi', 'Chegirma', 'Ishlatilgan', 'Amal muddati', 'Holat', ''].map((h) => (
                   <th key={h} className="whitespace-nowrap px-1.5 py-1.5 font-medium">{h}</th>
                 ))}
               </tr>
@@ -486,7 +486,7 @@ function Desktop() {
                       <p className="text-[12px] leading-none text-[#1c4a5a]">{p.used} / {p.limit}</p>
                       <div className="mt-1 h-1 w-[72px] overflow-hidden rounded-full bg-[#e7f1ef]"><div className="h-full rounded-full bg-[#14a394]" style={{ width: `${pct}%` }} /></div>
                     </td>
-                    <td className="whitespace-nowrap px-1.5 py-1 text-[11.5px] text-[#5e787e]">{promoPeriodText(p)}</td>
+                    <td className="px-1.5 py-1 text-[11.5px] leading-tight text-[#5e787e]">{String(promoPeriodText(p)).split(' – ').map((part, k, all) => <span key={k} className="block whitespace-nowrap">{part}{k < all.length - 1 ? ' –' : ''}</span>)}</td>
                     <td className="px-1.5 py-1">
                       <span className={`inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full px-2 text-[11px] font-semibold ${tone[0]} ${tone[1]}`}>
                         <span className={`size-1.5 rounded-full ${tone[2]}`} /> {STATUS[p.status]}

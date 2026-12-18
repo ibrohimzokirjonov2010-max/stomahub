@@ -282,7 +282,7 @@ function Desktop() {
 
       <section className="mt-2 grid gap-3 min-[1180px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_276px]">
         <Panel title="Ishtirokchilar dinamikasi" extra={<MiniSelect label={metric} value={metric} options={['Ishtirokchilar soni', 'Sotilgan chipta']} onChange={setMetric} />}>
-          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title.slice(0, 3))} /> : <EmptyNote>Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.</EmptyNote>}
+          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title.slice(0, 3))} /> : <EmptyNote>{hub.seminars.length ? 'Hali ishtirokchi yo‘q. Seminar havolasini ulashing.' : 'Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.'}</EmptyNote>}
         </Panel>
         <Panel title="Tushumlar" extra={<MiniSelect label={unit} value={unit} options={['So‘mda', 'Ming so‘m', 'Dollar']} onChange={setUnit} />}>
           <p className="mb-1 text-[20px] font-bold leading-none tracking-tight text-[#143044]">
@@ -313,7 +313,7 @@ function Desktop() {
           >
             <ul className="divide-y divide-[#eef4f3]">
               {list.map((s) => <SeminarRow key={s.id} s={s} navigate={navigate} />)}
-              {list.length === 0 && <li className="py-8 text-center text-[13px] text-[#7e9398]">Hali seminar yo‘q. Birinchi seminaringizni yarating.</li>}
+              {list.length === 0 && <li className="py-8 text-center text-[13px] text-[#7e9398]">{hub.seminars.length ? 'Yaqin kunlarda seminar yo‘q. Yangi sana qo‘shing.' : 'Hali seminar yo‘q. Birinchi seminaringizni yarating.'}</li>}
             </ul>
           </Panel>
           {banner && (
