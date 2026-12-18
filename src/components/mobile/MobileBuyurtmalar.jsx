@@ -151,8 +151,12 @@ export default function MobileBuyurtmalar() {
   )
 }
 
-function StatusBadge({ status }) {
-  const [Icon, label] = BADGE[status] || BADGE.processing
+// Haqiqiy buyurtmada belgi DB holatiga mos: "yangi" buyurtma "Tayyorlanmoqda" bo‘lib ko‘rinmaydi
+const LIVE_LABEL = { yangi: 'Qabul qilindi', tasdiqlandi: 'Tasdiqlandi', tayyorlanmoqda: 'Tayyorlanmoqda', yetkazilmoqda: 'Yo‘lda', yetkazildi: 'Yetkazildi' }
+
+function StatusBadge({ status, order }) {
+  const [Icon, base] = BADGE[status] || BADGE.processing
+  const label = (order?.live && LIVE_LABEL[order.dbStatus]) || base
   const bad = status === 'cancelled'
   return (
     <span className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-medium ${bad ? 'bg-[#fdecec] text-sale' : `bg-[#e3f4f1] ${teal}`}`}>
@@ -179,7 +183,7 @@ function Stepper({ order }) {
               </span>
             )}
             {s.state === 'todo' && <span className="size-7 rounded-full border-2 border-[#c9d3d8] bg-white" />}
-            <span className={`mt-1 text-[10.5px] leading-tight tracking-[-0.01em] ${lit ? `${teal} font-medium` : 'text-[#8796a5]'}`}>{s.label}</span>
+            <span className={`mt-1 text-[10.5px] leading-tight tracking-[-0.01em] ${lit ? `${teal} font-medium` : 'text-[#8796a5]'}`}>{s.label.replace('Tayyorlanmoqda', 'Tayyor\u00adlanmoqda')}</span>
             {s.time && <span className="mt-0.5 text-[10px] text-[#8796a5]">{s.time}</span>}
           </li>
         )
@@ -224,7 +228,7 @@ function OrderCard({ order, reviews, onTrack, onRepeat, onDetail }) {
           <p className="text-[12px] text-[#7a8a9c]">{order.at.replace(/^(\d+ \S+), (\d{4}) /, '$1 $2, ')}</p>
           <p className="truncate text-[12px] font-semibold text-[#0b6d73]">{orderShopSummary(order)}</p>
         </div>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} order={order} />
       </div>
 
       {order.status === 'cancelled' ? (
@@ -286,7 +290,7 @@ export function DetailSheet({ order, canCancel, onCancel, onTrack, onRepeat, onC
     >
       <div className="mt-1 flex items-center justify-between gap-2">
         <span className="text-[12px] text-muted">{order.at} · {qty} dona</span>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} order={order} />
       </div>
       <div className="mt-2"><PayStatusPill order={order} /></div>
       <CourierCard order={order} className="mt-2.5" />

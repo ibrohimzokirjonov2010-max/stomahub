@@ -314,6 +314,8 @@ function StatusCard({ order }) {
   const [Icon, title, text] = status === 'cancelled' ? [CircleX, 'Bekor qilindi', 'Buyurtma bekor qilingan.']
     : status === 'delivered' ? [pickup ? Store : House, pickup ? 'Olib ketildi' : 'Yetkazildi', 'Xaridingiz uchun rahmat!']
       : status === 'shipping' ? (pickup ? [Store, 'Olib ketishga tayyor', 'Do‘kon manzili va vaqtini sotuvchidan aniqlang.'] : [Truck, 'Yo‘lda', 'Kuryer ma’lumotlari yuqorida.'])
+        : order.live && order.dbStatus === 'yangi' ? [Store, 'Sotuvchi tasdiqlashi kutilmoqda', 'Sotuvchi buyurtmani ko‘rib chiqib, yetkazish vaqtini siz bilan kelishadi.']
+        : order.live && order.dbStatus === 'tasdiqlandi' ? [Store, 'Tasdiqlandi', 'Sotuvchi buyurtmani qabul qildi va tayyorlashni boshlaydi.']
         : [Store, 'Tayyorlanmoqda', pickup ? 'Tayyor bo‘lgach, sotuvchi xabar beradi.' : 'Yetkazish vaqtini sotuvchi siz bilan kelishadi.']
   return (
     <section className={`${card} mt-2.5 flex items-start gap-3 p-3`} aria-label="Yetkazish holati">
