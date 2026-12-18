@@ -8,7 +8,7 @@ import ShopLayout from '../components/market/ShopLayout'
 import PersonAvatar from '../components/PersonAvatar'
 import RejaDialog from '../components/RejaDialog'
 import ToothChart from '../components/ToothChart'
-import { kindFromText } from '../teeth/toothArt'
+import { planToothKind, planToothLabel, planToothState, planToothTint } from '../teeth/planChart'
 import { getBemor, useBemorlar } from '../bemorData'
 import PaymentForm from '../components/crm/PaymentForm'
 import { savePatientPayment } from '../components/crm/syncPatientRecords'
@@ -21,11 +21,8 @@ import {
   doctorOf, money, dmy, totalOf, debtOf, progressOf,
 } from '../rejaData'
 
-const ART_RANK = ['implant', 'missing', 'post', 'endo', 'crown', 'filling']
-// Bir tishda bir nechta ish bo'lsa, rasm shu tartibda tanlanadi.
-const KIND_RANK = ['protez-implant', 'implant', 'protez-babochka', 'protez-syomniy', 'missing', 'metal-keramika', 'sirkon', 'breket', 'shtift', 'endo', 'plomba', 'caries']
+// Tish rasmi — bemorning hozirgi holati; rejadagi ish faqat rangli chiziq (src/teeth/planChart.js)
 const LEGEND = [
-  ['Reja tishlari', '#0b8a95'],
   ['Bajarilgan', STAGE_STATUS.bajarildi.tint],
   ['Jarayonda', STAGE_STATUS.jarayonda.tint],
   ['Rejalashtirilgan', STAGE_STATUS.rejada.tint],
@@ -76,21 +73,13 @@ export default function Reja() {
   const payer = hasProfile || { ...plan.patient, payments: [] }
 
   const stagesOf = (n) => plan.stages.filter((s) => s.teeth.includes(n))
-  const tintOf = (n) => {
-    const list = stagesOf(n)
-    if (!list.length) return undefined
-    if (list.some((s) => s.status === 'jarayonda')) return STAGE_STATUS.jarayonda.tint
-    if (list.some((s) => s.status === 'rejada')) return STAGE_STATUS.rejada.tint
-    return STAGE_STATUS.bajarildi.tint
-  }
-  const artOfTooth = (n) => {
-    const arts = stagesOf(n).map((s) => s.art).filter(Boolean)
-    return ART_RANK.find((a) => arts.includes(a))
-  }
-  const kindOfTooth = (n) => {
-    const kinds = stagesOf(n).map((s) => kindFromText(s.title) || kindFromText(s.desc)).filter(Boolean)
-    return KIND_RANK.find((k) => kinds.includes(k))
-  }
+  // Asos — bemorning hozirgi tish holati; rejalashtirilgan ish "bajarilgan" bo‘lib ko‘rinmaydi
+  const baseTeeth = (hasProfile && hasProfile.teeth) || {}
+  const TINTS = { jarayonda: STAGE_STATUS.jarayonda.tint, rejada: STAGE_STATUS.rejada.tint, bajarildi: STAGE_STATUS.bajarildi.tint }
+  const tintOf = (n) => planToothTint(plan.stages, n, TINTS)
+  const artOfTooth = (n) => planToothState(plan.stages, baseTeeth, n)
+  const kindOfTooth = (n) => planToothKind(plan.stages, n)
+  const labelOfTooth = (n) => planToothLabel(plan.stages, baseTeeth, n)
 
   const setStage = (sid, status) => {
     patchPlan(plan.id, (p) => ({
@@ -264,6 +253,7 @@ export default function Reja() {
                 tintOf={tintOf}
                 stateOf={artOfTooth}
                 kindOf={kindOfTooth}
+                labelOf={labelOfTooth}
                 dimOthers
                 selected={tooth}
                 onPick={(n) => setTooth(tooth === n ? null : n)}
@@ -272,7 +262,7 @@ export default function Reja() {
                 {tooth ? (
                   <>
                     <b className="text-ink">{tooth}-tish:</b>{' '}
-                    {stagesOf(tooth).length ? stagesOf(tooth).map((s) => `${s.title} (${STAGE_STATUS[s.status].label.toLowerCase()})`).join(', ') : 'bu rejada ish yo‘q'}
+                    {labelOfTooth(tooth)}{stagesOf(tooth).length ? '' : ' · bu rejada ish yo‘q'}
                     <button type="button" onClick={() => setTooth(null)} className="ml-2 text-sea">Tozalash</button>
                   </>
                 ) : (

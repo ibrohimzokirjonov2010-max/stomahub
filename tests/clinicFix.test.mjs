@@ -102,3 +102,24 @@ test('ombor: Kirim / Chiqim, zaxira 0 dan pastga tushmaydi; muddat o‘zbekcha',
   assert.equal(expiryUz('31.12.2027'), '31-dekabr, 2027')
   assert.equal(expiryUz(''), '—')
 })
+
+import { planToothKind, planToothLabel, planToothState, planToothTint } from '../src/teeth/planChart.js'
+
+test('reja tish kartasi: asos — bemor holati, rejadagi ish "bajarilgan" ko‘rinmaydi', () => {
+  const base = { 36: 'caries', 11: 'filling' }
+  const stages = [
+    { title: 'Implant', teeth: [36], status: 'rejada', art: 'implant' },
+    { title: 'Plomba', teeth: [46], status: 'bajarildi', art: 'filling' },
+    { title: 'Krona', teeth: [21], status: 'bekor', art: 'crown' },
+  ]
+  assert.equal(planToothState(stages, base, 36), 'caries')
+  assert.equal(planToothKind(stages, 36), undefined)
+  assert.equal(planToothState(stages, base, 46), 'filling')
+  assert.equal(planToothKind(stages, 46), 'plomba')
+  assert.equal(planToothState(stages, base, 11), 'filling')
+  assert.equal(planToothState(stages, base, 21), undefined)
+  assert.equal(planToothLabel(stages, base, 36), 'Karies · rejalashtirilgan: Implant')
+  const T = { jarayonda: 'j', rejada: 'r', bajarildi: 'b' }
+  assert.equal(planToothTint(stages, 36, T), 'r')
+  assert.equal(planToothTint(stages, 21, T), undefined)
+})
