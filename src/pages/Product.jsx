@@ -6,8 +6,12 @@ import { goBuyNow } from '../checkoutUtils'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ChevronLeft, ChevronRight, Star, BadgeCheck, PackageOpen, CalendarDays, Barcode, Boxes, MapPinned, Truck, FileText,
-  ShoppingCart, RefreshCw, MapPin, Package, ArrowRight, CircleCheck,
+  ShoppingCart, RefreshCw, MapPin, Package, ArrowRight, CircleCheck, MessageCircle, Phone,
 } from 'lucide-react'
+import { QtyStepper } from '../components/market/CartPanel'
+import { useSellerContact } from '../lib/useSellerContact'
+import { productQuestionText, sellerAskHref } from '../lib/sellerAsk'
+import { openExternal } from '../ustaContact'
 import { marketProducts, productById, similarTo, som } from '../marketData'
 import { fetchProductReviews, useMarket } from '../buyerApi'
 import { BirgaOlishadi, useTrackView } from '../personal/PersonalBlocks'
@@ -90,8 +94,16 @@ function ProductBody({ p }) {
   const { add } = useCart()
   const navigate = useNavigate()
   const n = p.images.length
+  // Miqdor tanlash (telefondagi kabi): minimal buyurtmadan ombordagi songacha.
+  const maxQty = Math.max(minQty, Math.min(99, Number(p.stock) || 0))
+  const [qty, setQty] = useState(minQty)
+  const pickQty = (q) => setQty(Math.min(maxQty, Math.max(minQty, q)))
+  // Sotuvchiga yozish — sotuvchining ochiq aloqasi (Telegram yoki telefon) bo‘lsa.
+  const contact = useSellerContact(p.sellerId || null)
+  const askHref = sellerAskHref(contact, productQuestionText({ name: p.name, url: typeof window !== 'undefined' ? window.location.href : '' }))
+  const askSeller = () => { if (!askHref) return; if (askHref.startsWith('tel:')) window.location.href = askHref; else openExternal(askHref) }
 
-  useEffect(() => { setImg(0); setTab(0) }, [id, minQty])
+  useEffect(() => { setImg(0); setTab(0); setQty(minQty) }, [id, minQty])
 
   const facts = [
     { icon: PackageOpen, label: 'Holati', value: 'Yangi (yopiq)' },
@@ -108,11 +120,8 @@ function ProductBody({ p }) {
       <div className="min-w-0">
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
-        {['Marketplace', p.category || 'Mahsulot'].map((c) => (
-          <span key={c} className="flex items-center gap-1.5">
-            <Link to="/marketplace" className="hover:text-sea">{c}</Link> <ChevronRight className="size-3" />
-          </span>
-        ))}
+        <Link to="/marketplace" className="hover:text-sea">Marketplace</Link> <ChevronRight className="size-3" />
+        {p.category && <><Link to={`/marketplace?cat=${encodeURIComponent(p.category)}`} className="hover:text-sea">{p.category}</Link> <ChevronRight className="size-3" /></>}
         <span className="font-medium text-ink">{p.name}</span>
       </nav>
 
@@ -211,16 +220,27 @@ function ProductBody({ p }) {
           <p className="mt-3 text-[10px] text-muted">{p.stock > 0 ? `${p.stock} ${p.uom || 'dona'} mavjud` : 'Tugagan'}</p>
 
           {rxBlocked ? <RestrictedNotice className="mt-2.5" /> : (block?.code === 'own' || block?.code === 'test') ? <BlockNotice className="mt-2.5" text={block.text} /> : <>
+          {p.stock > 0 && (
+            <div className="mt-2.5 flex items-center justify-between">
+              <span className="text-[10.5px] text-ink-2">Miqdor</span>
+              <QtyStepper size="lg" value={qty} onChange={pickQty} />
+            </div>
+          )}
           <button
-            disabled={p.stock < 1} onClick={() => add({ ...p, image: p.thumbs[0] }, Math.min(Math.max(1, minQty), Math.max(p.stock, 1)))}
+            disabled={p.stock < 1} onClick={() => add({ ...p, image: p.thumbs[0] }, qty)}
             className="mt-2.5 flex h-[33px] w-full items-center justify-center gap-2.5 rounded-lg bg-sea text-[11.5px] font-semibold text-white transition hover:bg-sea-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ShoppingCart className="size-4" /> {p.stock < 1 ? 'Tugagan' : 'Savatga qo‘shish'}
           </button>
-          <button disabled={p.stock < 1} onClick={() => goBuyNow(navigate, { ...p, image: p.thumbs[0] }, Math.min(Math.max(1, minQty), Math.max(p.stock, 1)), 'market')} className="mt-2 h-[32px] w-full rounded-lg border border-sea-100 bg-sea-50 text-[11px] font-semibold text-sea-600 transition hover:bg-sea-100">
+          <button disabled={p.stock < 1} onClick={() => goBuyNow(navigate, { ...p, image: p.thumbs[0] }, qty, 'market')} className="mt-2 h-[32px] w-full rounded-lg border border-sea-100 bg-sea-50 text-[11px] font-semibold text-sea-600 transition hover:bg-sea-100">
             Hozir xarid qilish
           </button>
           </>}
+          {askHref && (
+            <button type="button" onClick={askSeller} className="mt-2 flex h-[32px] w-full items-center justify-center gap-1.5 rounded-lg border border-sea/60 text-[11px] font-semibold text-sea transition hover:bg-sea-50">
+              {askHref.startsWith('tel:') ? <><Phone className="size-3.5" /> Sotuvchiga qo‘ng‘iroq</> : <><MessageCircle className="size-3.5" /> Sotuvchiga yozish</>}
+            </button>
+          )}
 
           <Link to={p.sellerId ? `/dokon/${p.sellerId}` : '/marketplace'} className="mt-3 flex gap-3 rounded-lg border-t border-line pt-3 hover:bg-[#f6faf9]">
             <div className="grid size-[48px] shrink-0 place-items-center rounded-full bg-white shadow-card ring-1 ring-line">
@@ -310,13 +330,14 @@ function ProductBody({ p }) {
       </div>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {similarProducts.map((s) => (
-          <div key={s.id} className="relative flex gap-2 rounded-xl bg-white p-2.5 shadow-card">
+          <div key={s.id} className="relative flex gap-2 rounded-xl bg-white p-2.5 shadow-card transition hover:shadow-md">
+            <Link to={`/product/${s.id}`} aria-label={s.name} className="absolute inset-0 z-[1] rounded-xl" />
             <SaleBadge badge={s.badge} className="absolute left-2 top-2 z-10" />
             <img src={s.image} alt={s.name} className="h-[88px] w-[38%] shrink-0 object-contain" />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between">
                 <p className="truncate text-[10px] font-bold text-ink">{s.name}</p>
-                <LikeButton productId={s.id} name={s.name} image={s.image} className="-mr-1 -mt-1" />
+                <LikeButton productId={s.id} name={s.name} image={s.image} className="relative z-[2] -mr-1 -mt-1" />
               </div>
               <p className="text-[9.5px] text-ink-2">{s.type}</p>
               <p className="text-[8.5px] text-muted">{s.brand}</p>
@@ -326,7 +347,7 @@ function ProductBody({ p }) {
                   {s.oldPrice && <p className="text-[8.5px] text-muted line-through">{som(s.oldPrice)}</p>}
                   <p className={`whitespace-nowrap text-[11.5px] font-bold ${s.oldPrice ? 'text-sale' : 'text-sea-600'}`}>{som(s.price)}</p>
                 </div>
-                <AddButton product={s} className="w-[34px]" />
+                <span className="relative z-[2]"><AddButton product={s} className="w-[34px]" /></span>
               </div>
             </div>
           </div>

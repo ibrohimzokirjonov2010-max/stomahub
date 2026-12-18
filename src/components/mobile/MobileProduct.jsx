@@ -16,6 +16,9 @@ import { BirgaOlishadi, useTrackView } from '../../personal/PersonalBlocks'
 import MobileTabBar from './MobileTabBar'
 import { MobileToast, QtyStepper, GoCartButton } from './parts'
 import DetailHero from '../DetailHero'
+import { useSellerContact } from '../../lib/useSellerContact'
+import { productQuestionText, sellerAskHref } from '../../lib/sellerAsk'
+import { openExternal } from '../../ustaContact'
 import ReviewList from '../ReviewList'
 
 export default function MobileProduct() {
@@ -62,6 +65,16 @@ function ProductView({ id }) {
   const liked = (profile.favProducts || []).map(String).includes(String(p.id))
   const [moreText, setMoreText] = useState(false)
   const [chat, setChat] = useState(false)
+  // Haqiqiy aloqa: sotuvchining ochiq Telegram/telefoni (yo‘q bo‘lsa tugma ko‘rinmaydi)
+  const contact = useSellerContact(p.sellerId || null)
+  const canAsk = !!(contact?.telegram || contact?.phone)
+  const sendAsk = (text) => {
+    const href = sellerAskHref(contact, productQuestionText({ name: p.name, url: window.location.href, question: text }))
+    setChat(false)
+    if (!href) return
+    if (href.startsWith('tel:')) window.location.href = href
+    else openExternal(href)
+  }
   const [toast, setToast] = useState('')
   const closeToast = useCallback(() => setToast(''), [])
 
@@ -242,9 +255,11 @@ function ProductView({ id }) {
             </p>
           </div>
           </Link>
-          <button type="button" onClick={() => setChat(true)} className="flex h-10 shrink-0 items-center gap-1 rounded-xl border border-sea/70 px-2.5 text-[11.5px] font-semibold text-sea active:bg-sea-50">
-            <MessageCircle className="size-4" /> Sotuvchiga yozish
-          </button>
+          {canAsk && (
+            <button type="button" onClick={() => (contact?.telegram ? setChat(true) : sendAsk(''))} className="flex h-10 shrink-0 items-center gap-1 rounded-xl border border-sea/70 px-2.5 text-[11.5px] font-semibold text-sea active:bg-sea-50">
+              <MessageCircle className="size-4" /> {contact?.telegram ? 'Sotuvchiga yozish' : 'Qo‘ng‘iroq qilish'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -273,7 +288,7 @@ function ProductView({ id }) {
         )}
       </div>
 
-      {chat && <SellerChat seller={seller} product={p} onClose={() => setChat(false)} onSent={() => { setChat(false); setToast('Xabar sotuvchiga yuborildi') }} />}
+      {chat && <SellerChat seller={seller} product={p} reply="" onClose={() => setChat(false)} onSent={sendAsk} />}
 
       <MobileToast
         warn={/^Omborda faqat/.test(toast)}
@@ -301,7 +316,7 @@ export function SellerChat({ seller, product, onClose, onSent, quick = SHOP_QUIC
           )}
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-bold text-ink">{seller.name}</p>
-            <p className="text-[11.5px] text-ok">Odatda {reply} javob beradi</p>
+            <p className="text-[11.5px] text-ok">{reply ? `Odatda ${reply} javob beradi` : 'Xabar Telegram’da ochiladi'}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Yopish" className="grid size-8 place-items-center rounded-full bg-page text-ink"><X className="size-4" /></button>
         </div>
@@ -312,7 +327,7 @@ export function SellerChat({ seller, product, onClose, onSent, quick = SHOP_QUIC
         </div>
         <div className="mt-3 flex items-end gap-2">
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} className="min-h-[80px] flex-1 resize-none rounded-xl border border-line px-3 py-2.5 text-[13.5px] text-ink outline-none focus:border-sea" />
-          <button type="button" disabled={!text.trim()} onClick={onSent} aria-label="Yuborish" className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea text-white disabled:opacity-40">
+          <button type="button" disabled={!text.trim()} onClick={() => onSent(text)} aria-label="Yuborish" className="grid size-12 shrink-0 place-items-center rounded-xl bg-sea text-white disabled:opacity-40">
             <Send className="size-5" />
           </button>
         </div>
