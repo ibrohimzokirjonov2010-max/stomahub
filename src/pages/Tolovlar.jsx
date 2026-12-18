@@ -4,7 +4,7 @@ import {
   Banknote, Calendar, ChevronDown, ChevronLeft, ChevronRight, CreditCard, Download, MoreHorizontal, Pencil, Plus, Printer, Search, SlidersHorizontal, Wallet, X,
 } from 'lucide-react'
 import ShopLayout from '../components/market/ShopLayout'
-import { computeCrmStats } from '../crmStats'
+import { computeCrmStats, useDebtSummary } from '../crmStats'
 import { useBemorlar } from '../bemorData'
 import {
   METHODS, STATUSES, detailOf, methodOf, replaceClinicPayments, som, useClinicPayments,
@@ -30,6 +30,7 @@ const QUICK = [
 export default function Tolovlar() {
   const patients = useBemorlar()
   const rows = useClinicPayments()
+  const debts = useDebtSummary()
   const setRows = replaceClinicPayments
   const [headerQ, setHeaderQ] = useState('')
   const [q, setQ] = useState('')
@@ -94,10 +95,14 @@ export default function Tolovlar() {
   const liveTotal = computeCrmStats({ payments: filtered }).revenueTotal
   const cashTotal = filtered.filter((r) => r.method === 'Naqd' && r.status !== 'Qaytarilgan').reduce((s, r) => s + r.amount, 0)
   const cardTotal = filtered.filter((r) => r.method === 'Karta' && r.status !== 'Qaytarilgan').reduce((s, r) => s + r.amount, 0)
-  const debtTotal = filtered.filter((r) => r.status === 'Qisman').reduce((s, r) => s + Math.round(r.amount * 0.35), 0)
+  // Qarz — yagona hisob (reja/hisob summasi − to‘langan), Hisobotlar, Klinika va telefon ko‘rinishi bilan bir xil
+  const debtTotal = debts.debt
+  const debtOfRow = (r) => (r.patientId ? debts.byId.get(r.patientId)?.debt : debts.rows.find((x) => x.name === r.name)?.debt) || 0
   const kpiValues = [som(liveTotal), som(cashTotal), som(cardTotal), som(debtTotal)]
+  const kpiNotes = ['joriy ro‘yxat bo‘yicha', 'joriy ro‘yxat bo‘yicha', 'joriy ro‘yxat bo‘yicha', debts.debtors.length ? `${debts.debtors.length} ta bemorda` : 'qarz yo‘q']
 
-  const donutTotal = som(liveTotal)
+  // Markazdagi raqam: valyuta pastda alohida yoziladi ("so‘m so‘m" bo‘lmasin)
+  const donutTotal = som(liveTotal).replace(' so‘m', '')
   const paidSum = filtered.filter((r) => r.status === 'Tolandi').reduce((s, r) => s + r.amount, 0)
   const allSum = filtered.reduce((s, r) => s + r.amount, 0) || 1
   const progress = filtered.length ? Math.min(100, Math.round((paidSum / allSum) * 100)) : 0
@@ -112,7 +117,7 @@ export default function Tolovlar() {
               <div className="min-w-0">
                 <p className="text-[12px] text-muted">{k.label}</p>
                 <p className="truncate text-[15px] font-bold text-ink">{kpiValues[index]}</p>
-                <p className="text-[11px] text-muted">joriy ro‘yxat bo‘yicha</p>
+                <p className="text-[11px] text-muted">{kpiNotes[index]}</p>
               </div>
             </article>
           ))}
@@ -301,7 +306,7 @@ export default function Tolovlar() {
           onSave={save}
         />
       )}
-      {openRow && <Drawer row={openRow} onClose={() => setDetail(null)} onEdit={() => { setEdit(openRow); setPreset(openRow.method); setDetail(null); setOpen(true) }} onRefund={() => { refund(openRow.id); setDetail(null) }} />}
+      {openRow && <Drawer row={openRow} debt={debtOfRow(openRow)} onClose={() => setDetail(null)} onEdit={() => { setEdit(openRow); setPreset(openRow.method); setDetail(null); setOpen(true) }} onRefund={() => { refund(openRow.id); setDetail(null) }} />}
     </ShopLayout>
   )
 }
@@ -403,8 +408,8 @@ function downloadReport(rows) {
   URL.revokeObjectURL(url)
 }
 
-function Drawer({ row, onClose, onEdit, onRefund }) {
-  const d = detailOf(row)
+function Drawer({ row, debt = 0, onClose, onEdit, onRefund }) {
+  const d = { ...detailOf(row), debt }
   const st = STATUSES[row.status]
   const paidLabel = row.status === 'Tolandi' ? 'To‘langan' : st.label
   const linesSum = d.lines.reduce((s, l) => s + l.sum, 0)
@@ -483,7 +488,7 @@ function Drawer({ row, onClose, onEdit, onRefund }) {
                 <Line k="Oraliq jami:" v={som(linesSum)} />
                 <Line k="Chegirma:" v={som(d.discount)} />
                 <Line k="Jami to‘langan:" v={som(d.total)} strong />
-                <Line k="Qarzdorlik:" v={som(d.debt)} tone={d.debt ? '#e11d48' : '#17803d'} />
+                <Line k="Bemor qarzi:" v={som(d.debt)} tone={d.debt ? '#e11d48' : '#17803d'} />
               </div>
             </div>
           </section>

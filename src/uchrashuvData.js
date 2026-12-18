@@ -2,7 +2,7 @@ import { tashkentToday } from './tashkentDate'
 import { useSyncExternalStore } from 'react'
 import { bindBlob, touchBlob } from './recordSync'
 import { syncVisitPlans } from './visitPlanSync'
-import { VISIT_TONES, normVisits } from './visitStatus'
+import { VISIT_TONES, guardFutureStatuses, normVisits } from './visitStatus'
 
 export const ANCHOR = '2026-10-20'
 export const FOCUS = '2026-10-22'
@@ -48,7 +48,8 @@ export function useVisits() {
 
 export function setVisits(next) {
   const prev = visits
-  visits = normVisits(typeof next === 'function' ? next(visits) : next)
+  // Kelajakdagi qabul "Keldi / Qabulda / Yakunlangan / Kelmadi" bo‘lib qolmasin (UI tugmalari ham o‘chirilgan)
+  visits = guardFutureStatuses(prev, normVisits(typeof next === 'function' ? next(visits) : next), tashkentToday())
   listeners.forEach((fn) => fn())
   touchBlob('visits')
   // Qabuldagi xizmatlar -> bemorning davolash rejasi (barcha kirish nuqtalari uchun)

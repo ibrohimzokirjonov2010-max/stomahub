@@ -5,7 +5,7 @@ import VisitCompleteDialog from './VisitCompleteDialog'
 import { usePlans, planForVisit } from '../../rejaData'
 import PersonAvatar from '../PersonAvatar'
 import { clockRange, longDate, setVisits, tones } from '../../uchrashuvData'
-import { normStatus } from '../../visitStatus'
+import { normStatus, statusLockReason } from '../../visitStatus'
 import { useBemorlar } from '../../bemorData'
 import { tashkentToday } from '../../tashkentDate'
 import { useMobile } from '../../useMobile'
@@ -108,7 +108,11 @@ export default function VisitDetails({ visit, anchor, onClose, onPay, onBook }) 
   const done = status === 'yakun'
   const inChair = status === 'qabulda'
 
+  // Kelajakdagi qabulga "Keldi / Qabulda / Kelmadi / Tugatish" qo‘yib bo‘lmaydi
+  const futureLock = statusLockReason('qabulda', visit.date, tashkentToday())
+
   const choose = (id) => {
+    if (futureLock && id !== 'yakun') return
     if (id === 'tugatish') {
       setFinish(true)
       return
@@ -151,7 +155,7 @@ export default function VisitDetails({ visit, anchor, onClose, onPay, onBook }) 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {actions.map((s) => {
           const on = status === s.id || (s.id === 'tugatish' && inChair)
-          const locked = s.id === 'yakun' || (done && s.id !== 'tugatish')
+          const locked = s.id === 'yakun' || (done && s.id !== 'tugatish') || Boolean(futureLock)
           return (
             <button
               key={s.id}
@@ -159,14 +163,16 @@ export default function VisitDetails({ visit, anchor, onClose, onPay, onBook }) 
               data-testid={`btn-${s.id}`}
               aria-pressed={on}
               disabled={locked}
+              title={futureLock || undefined}
               onClick={() => choose(s.id)}
-              className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-[13px] font-semibold ring-1 ring-inset ${s.cls} ${on ? 'ring-2' : 'ring-transparent'} disabled:cursor-default`}
+              className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-[13px] font-semibold ring-1 ring-inset ${s.cls} ${on ? 'ring-2' : 'ring-transparent'} disabled:cursor-default ${futureLock ? 'opacity-50' : ''}`}
             >
               {s.label}
             </button>
           )
         })}
       </div>
+      {futureLock && <p className="mt-2 text-[12px] text-muted" data-testid="status-lock">{futureLock} — holatni qabul kuni o‘zgartirish mumkin.</p>}
 
       {done && (
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">

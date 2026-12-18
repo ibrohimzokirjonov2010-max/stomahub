@@ -81,7 +81,8 @@ export function nextClinicReceipt() {
 
 export function detailOf(row) {
   if (row.detail) return { ...row.detail, total: row.detail.total }
-  const debt = row.status === 'Qisman' ? Math.round(row.amount * 0.35) : 0
+  // Qarz bu yerda taxmin qilinmaydi — haqiqiy qarz src/clinicMoney.js dan (To‘lovlar oynasi o‘zi qo‘yadi)
+  const debt = 0
   const me = profileStore.get?.() || {}
   const doctorName = me.name || ''
   const doctorRole = me.role || ''

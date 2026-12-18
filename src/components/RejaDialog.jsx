@@ -7,6 +7,7 @@ import { ToothIcon } from './icons'
 import PersonAvatar from './PersonAvatar'
 import ToothChart, { Tooth, UPPER, LOWER, BABY_UPPER, BABY_LOWER, CONDITIONS, SURFACES } from './ToothChart'
 import { useBemorlar } from '../bemorData'
+import { bookFirstPlanVisit } from '../planVisitBook'
 import { useXizmatlar } from '../xizmatData'
 import { DOCTORS, PLAN_STATUS, TODAY, money, nextPlanCode, useTemplates, doctorOf } from '../rejaData'
 
@@ -192,7 +193,8 @@ export default function RejaDialog({ initial, onClose, onSave, patient = null })
       }
     })
     const id = form.id || `dr-${Date.now().toString(36)}`
-    const visits = initial ? form.visits : stages.slice(0, 1).map((s) => ({ id: `${id}-v1`, date: form.start, time: '10:00', title: s.teeth.length ? `${s.title} (${s.teeth.join(', ')})` : s.title, status: 'rejada' }))
+    // Yangi reja: soxta "10:00" qabul o‘rniga birinchi qabul kalendarga eng yaqin bo‘sh vaqtga yoziladi (bookFirstPlanVisit)
+    const visits = initial ? form.visits : []
     const plan = {
       ...form,
       id,
@@ -204,6 +206,7 @@ export default function RejaDialog({ initial, onClose, onSave, patient = null })
       visits,
     }
     onSave(plan, asTemplate)
+    if (!initial) { try { bookFirstPlanVisit(plan) } catch (error) { if (import.meta.env.DEV) console.error('plan visit', error) } }
   }
 
   const upper = dent === 'doimiy' ? UPPER : BABY_UPPER

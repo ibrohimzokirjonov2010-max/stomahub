@@ -10,15 +10,18 @@ import ShopLayout from '../components/market/ShopLayout'
 import AppointmentForm from '../components/crm/AppointmentForm'
 import PatientForm from '../components/crm/PatientForm'
 import { STAFF_ROLES, setClinicSettings } from '../clinicSettings'
+import { daySlots, isDayOff, slotIssue, tashkentMinutesNow } from '../clinicHours'
+import { setVisits as setCalendarVisits, useVisits } from '../uchrashuvData'
+import { VISIT_STATUS_ORDER, VISIT_TONES, normStatus, statusLockReason } from '../visitStatus'
 import { ToothIcon } from '../components/icons'
-import { patchBemor, useBemorlar } from '../bemorData'
+import { useBemorlar } from '../bemorData'
 import { useOmbor, patchOmbor } from '../omborData'
 import { currentUid, isDemoUser, loadBlob, onAccount, saveBlob } from '../recordSync'
 import { supabase } from '../supabaseClient'
 import { profileStore } from '../profileStore'
-import { useCrmStats } from '../crmStats'
+import { useCrmStats, useDebtSummary } from '../crmStats'
 import {
-  TODAY, DEFAULT_CHAIRS, SLOTS, SERVICES, CITY_LIST, STATUS, MONTHS_CAP, WD, WD_LONG,
+  TODAY, SERVICES, CITY_LIST, MONTHS_CAP, WD, WD_LONG,
   chairsFromSettings, shiftIso, weekday, label, avatarOf,
 } from '../klinikaData'
 import { scrubClinicBoard } from '../demoPurge'
@@ -109,14 +112,12 @@ export default function Klinika() {
   const [visits, setVisits] = useState([])
   // Bemorlar — /bemorlar sahifasi bilan YAGONA manba (user_blobs 'patients'); avval clinic_board ichidagi alohida nusxa edi.
   const bemorlar = useBemorlar()
+  // Qarz — yagona hisob (src/clinicMoney.js): rejalar summasi − to‘langan; To‘lovlar va Hisobotlar bilan bir xil
+  const debts = useDebtSummary()
   const patients = useMemo(() => bemorlar.map((p) => {
     const female = p.female ?? p.gender === 'Ayol'
-    return { ...p, female, debt: Number(p.debt) || 0, last: p.last || '', next: p.next || '', status: p.status || 'Yangi', avatar: p.avatar || avatarOf(p.name || '', female) }
-  }), [bemorlar])
-  const setPatients = (fn) => {
-    const next = typeof fn === 'function' ? fn(patients) : fn
-    next.forEach((p) => { const old = patients.find((x) => x.id === p.id); if (old && old.debt !== p.debt && !p.debt) patchBemor(p.id, { paid: Number(old.total) || 0, total: Number(old.total) || 0 }) })
-  }
+    return { ...p, female, debt: debts.byId.get(p.id)?.debt || 0, last: p.last || '', next: p.next || '', status: p.status || 'Yangi', avatar: p.avatar || avatarOf(p.name || '', female) }
+  }), [bemorlar, debts])
   const crm = useCrmStats()
   const [boardReady, setBoardReady] = useState(false)
   const [date, setDate] = useState(TODAY)
@@ -177,23 +178,33 @@ export default function Klinika() {
   const clinicIncome = crm.revenueTotal
   const chairList = chairsFromSettings(settings)
   const chairs = chairList.length ? chairList : []
-  const totalSlots = Math.max(1, (chairs.length || 0) * SLOTS.length)
+  const totalSlots = Math.max(1, (chairs.length || 0) * daySlots(settings, TODAY).length)
   const load = chairs.length ? Math.min(100, Math.round((todayCount / totalSlots) * 100)) : 0
-  const dayVisits = visits.filter((x) => x.date === date)
+  // Kun jadvali — Uchrashuvlar kalendari bilan YAGONA manba (uchrashuvData 'visits'); avval clinic_board nusxasi edi,
+  // shuning uchun kalendarda yoki avtomatik yozilgan qabullar bu yerda ko‘rinmasdi.
+  const calendar = useVisits()
+  const boardVisits = useMemo(() => calendar.map((v) => ({
+    id: v.id, date: v.date, chair: Math.max(0, chairList.indexOf(v.room)), time: v.start, name: v.name, service: v.service,
+    status: normStatus(v.status), phone: v.phone || '', avatar: v.photo || avatarOf(v.name, false), patientId: v.patientId,
+  })), [calendar, chairList.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dayVisits = boardVisits.filter((x) => x.date === date && x.status !== 'bekor')
+  const dayOff = isDayOff(settings, date)
+  const rowsOfDay = daySlots(settings, date, dayVisits.map((x) => x.time))
 
   const setStatus = (id, status) => {
-    setVisits((list) => list.map((x) => (x.id === id ? { ...x, status } : x)))
+    const v = calendar.find((x) => x.id === id)
+    const lock = v && statusLockReason(status, v.date, TODAY)
     setMenu(null)
+    if (lock) return flash(`${lock} — holatni o‘zgartirib bo‘lmaydi`)
+    setCalendarVisits((list) => list.map((x) => (x.id === id ? { ...x, status } : x)))
   }
   const cancelVisit = (id) => {
-    setVisits((list) => list.filter((x) => x.id !== id))
+    setCalendarVisits((list) => list.map((x) => (x.id === id ? { ...x, status: 'bekor' } : x)))
     setMenu(null)
     flash('Qabul bekor qilindi')
   }
   const saveVisit = (v) => {
-    // Bosh sahifa jadvali uchun nusxa (kreslo indeksi bo‘yicha); asosiy yozuv uchrashuvData 'visits' da.
-    const chair = Math.max(0, chairList.indexOf(v.room))
-    setVisits((list) => [...list, { id: v.id, date: v.date, chair, time: v.start, name: v.name, service: v.service, status: 'tasdiq', female: false, phone: v.phone, avatar: avatarOf(v.name, false), patientId: v.patientId }])
+    // AppointmentForm qabulni uchrashuvData 'visits' ga yozadi — jadval shu yerdan o‘qiydi
     setDate(v.date)
     setView('day')
     setBooking(null)
@@ -277,8 +288,8 @@ export default function Klinika() {
             </div>
 
             {view === 'day' && (
-              weekday(date) === 6 ? (
-                <div className="mt-3 grid h-[300px] place-items-center rounded-xl bg-[#f7fafc] text-[13px] text-muted">Yakshanba — dam olish kuni</div>
+              dayOff && !dayVisits.length ? (
+                <div className="mt-3 grid h-[300px] place-items-center rounded-xl bg-[#f7fafc] text-[13px] text-muted">{WD_LONG[weekday(date)]} — dam olish kuni</div>
               ) : !boardReady ? (
                 <div className="mt-3 grid h-[300px] place-items-center rounded-xl bg-[#f7fafc] text-[13px] text-muted">Yuklanmoqda…</div>
               ) : !chairs.length ? (
@@ -303,11 +314,14 @@ export default function Klinika() {
                         chair={chair}
                         index={ci}
                         visits={[]}
+                        rows={rowsOfDay}
+                        date={date}
+                        settings={settings}
                         menu={menu}
                         setMenu={setMenu}
                         onStatus={setStatus}
                         onCancel={cancelVisit}
-                        onBook={(time) => setBooking({ chair: ci, time, date })}
+                        onBook={(time) => setBooking({ room: chair, start: time, date })}
                       />
                     ))}
                   </div>
@@ -320,23 +334,26 @@ export default function Klinika() {
                       chair={chair}
                       index={ci}
                       visits={dayVisits.filter((x) => x.chair === ci)}
+                      rows={rowsOfDay}
+                      date={date}
+                      settings={settings}
                       menu={menu}
                       setMenu={setMenu}
                       onStatus={setStatus}
                       onCancel={cancelVisit}
-                      onBook={(time) => setBooking({ chair: ci, time, date })}
+                      onBook={(time) => setBooking({ room: chair, start: time, date })}
                     />
                   ))}
                 </div>
               )
             )}
-            {view !== 'day' && <Overview visits={visits} date={date} mode={view} onPick={(iso) => { setDate(iso); setView('day') }} />}
+            {view !== 'day' && <Overview visits={boardVisits.filter((x) => x.status !== 'bekor')} settings={settings} chairs={chairs} date={date} mode={view} onPick={(iso) => { setDate(iso); setView('day') }} />}
           </section>
 
         </div>
 
         <div className={lowStock.length ? 'klk-bottom' : ''}>
-          <PatientsCard patients={patients} setPatients={setPatients} menu={menu} setMenu={setMenu} onBook={(p) => setBooking({ name: p.name, phone: p.phone, female: p.female })} flash={flash} />
+          <PatientsCard patients={patients} menu={menu} setMenu={setMenu} onBook={(p) => setBooking({ patient: p })} />
           {lowStock.length > 0 && <section className="min-w-0 rounded-2xl border border-[#e3eeec] bg-white p-4">
             <CardHead title="Ombor ogohlantirishlari" onMore={() => navigate('/ombor')} />
             <ul className="mt-1 space-y-2">
@@ -418,16 +435,16 @@ function Ring({ value }) {
   )
 }
 
-function ChairColumn({ chair, index, visits, menu, setMenu, onStatus, onCancel, onBook }) {
+function ChairColumn({ chair, index, visits, rows, date, settings, menu, setMenu, onStatus, onCancel, onBook }) {
   const busy = visits.some((x) => x.status === 'qabulda')
-  const rows = SLOTS
+  const nowMin = tashkentMinutesNow()
   return (
     <div className="min-w-0 rounded-xl border border-line p-2">
       <div className="mb-1.5 flex items-center gap-1.5 px-1">
         <Armchair className="size-4 text-sea" />
         <b className="flex-1 text-[13px]">{chair}</b>
         <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${busy ? 'bg-[#e3f6ee] text-[#15803d]' : 'bg-[#eef1f5] text-muted'}`}><span className={`size-1.5 rounded-full ${busy ? 'bg-[#16a34a]' : 'bg-muted'}`} />{busy ? 'Band' : 'Bo‘sh'}</span>
-        <span className="text-[11px] text-muted">{visits.length}/{SLOTS.length}</span>
+        <span className="text-[11px] text-muted">{visits.length}/{rows.length}</span>
       </div>
       <div className="space-y-1.5">
         {rows.map((time) => {
@@ -443,22 +460,30 @@ function ChairColumn({ chair, index, visits, menu, setMenu, onStatus, onCancel, 
                     <b className="block truncate pr-4 text-[11.5px]" title={x.name}>{x.name}</b>
                     <span className="mt-0.5 flex min-w-0 items-center gap-1">
                       <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted" title={x.service}>{x.service}</span>
-                      <span className="shrink-0 rounded-md px-1.5 py-px text-[9.5px] font-semibold" style={{ background: STATUS[x.status].bg, color: STATUS[x.status].color }}>{STATUS[x.status].label}</span>
+                      <span className="shrink-0 rounded-md px-1.5 py-px text-[9.5px] font-semibold" style={{ background: VISIT_TONES[x.status].bg, color: VISIT_TONES[x.status].text }}>{VISIT_TONES[x.status].label}</span>
                     </span>
                   </span>
                   <button type="button" aria-label="Amallar" onClick={(e) => { e.stopPropagation(); setMenu(menu === key ? null : key) }} className="absolute right-0.5 top-1 grid size-5 place-items-center text-muted"><MoreVertical className="size-3.5" /></button>
                   {menu === key && (
                     <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-line bg-white p-1 shadow-lg" onClick={(e) => e.stopPropagation()}>
-                      {Object.entries(STATUS).map(([k, s]) => (
-                        <button key={k} type="button" onClick={() => onStatus(x.id, k)} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12px] hover:bg-[#f4f8fb]">
-                          {s.label} {x.status === k && <Check className="size-3.5 text-sea" />}
-                        </button>
-                      ))}
+                      {/* "Yakunlangan" — Uchrashuvlardagi "Tugatish" orqali (bajarilgan xizmatlar va tish kartasi) */}
+                      {VISIT_STATUS_ORDER.filter((k) => k !== 'yakun' && k !== 'bekor').map((k) => {
+                        const lock = statusLockReason(k, x.date, TODAY)
+                        return (
+                          <button key={k} type="button" disabled={Boolean(lock)} title={lock || undefined} onClick={() => onStatus(x.id, k)} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12px] hover:bg-[#f4f8fb] disabled:cursor-not-allowed disabled:opacity-40">
+                            {VISIT_TONES[k].label} {x.status === k && <Check className="size-3.5 text-sea" />}
+                          </button>
+                        )
+                      })}
+                      {statusLockReason('qabulda', x.date, TODAY) && <p className="px-2 py-1 text-[10.5px] text-muted">Qabul kuni hali kelmagan</p>}
                       {x.phone && <a href={`tel:${x.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] hover:bg-[#f4f8fb]"><Phone className="size-3.5" /> Qo‘ng‘iroq</a>}
                       <button type="button" onClick={() => onCancel(x.id)} className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] text-[#dc2626] hover:bg-[#fdf0f0]">Bekor qilish</button>
                     </div>
                   )}
                 </div>
+              ) : slotIssue(settings, date, time, { today: TODAY, nowMin }) ? (
+                // O‘tgan vaqt / tushlik / ish vaqtidan tashqari — yozib bo‘lmaydi
+                <span className="flex h-9 items-center justify-center rounded-lg bg-[#f5f7fa] text-[11px] text-muted">{slotIssue(settings, date, time, { today: TODAY, nowMin })}</span>
               ) : (
                 <button type="button" onClick={() => onBook(time)} className="flex h-9 items-center justify-center gap-1 rounded-lg border border-dashed border-[#cbd5e1] text-[11.5px] text-ink-2 hover:border-sea hover:text-sea">
                   <Plus className="size-3.5" /> Bemor qabul qilish
@@ -472,7 +497,7 @@ function ChairColumn({ chair, index, visits, menu, setMenu, onStatus, onCancel, 
   )
 }
 
-function Overview({ visits, date, mode, onPick }) {
+function Overview({ visits, settings, chairs, date, mode, onPick }) {
   const days = useMemo(() => {
     if (mode === 'week') {
       const start = shiftIso(date, -weekday(date))
@@ -490,8 +515,9 @@ function Overview({ visits, date, mode, onPick }) {
         {Array.from({ length: lead }, (_, i) => <span key={`e${i}`} />)}
         {days.map((iso) => {
           const list = visits.filter((x) => x.date === iso)
-          const pct = Math.round((list.length / Math.max(1, DEFAULT_CHAIRS.length * SLOTS.length)) * 100)
-          const off = weekday(iso) === 6
+          const per = daySlots(settings, iso).length
+          const pct = Math.min(100, Math.round((list.length / Math.max(1, Math.max(1, chairs.length) * per)) * 100))
+          const off = isDayOff(settings, iso)
           return (
             <button key={iso} type="button" onClick={() => onPick(iso)} className={`rounded-xl border p-2 text-left transition hover:border-sea ${iso === TODAY ? 'border-sea bg-sea-50' : 'border-line'} ${mode === 'week' ? 'min-h-[180px]' : ''}`}>
               <span className="flex items-center justify-between text-[11px] text-muted">
@@ -502,8 +528,8 @@ function Overview({ visits, date, mode, onPick }) {
                 <>
                   <span className="mt-2 block text-[12px] font-semibold">{list.length} qabul</span>
                   <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#e7eef5]"><span className="block h-full rounded-full bg-sea" style={{ width: `${pct}%` }} /></span>
-                  {mode === 'week' && DEFAULT_CHAIRS.map((c, ci) => (
-                    <span key={c} className="mt-1.5 flex justify-between text-[11px] text-ink-2"><span>{c}</span><span>{list.filter((x) => x.chair === ci).length}/{SLOTS.length}</span></span>
+                  {mode === 'week' && chairs.map((c, ci) => (
+                    <span key={c} className="mt-1.5 flex justify-between text-[11px] text-ink-2"><span>{c}</span><span>{list.filter((x) => x.chair === ci).length}/{per}</span></span>
                   ))}
                 </>
               )}
@@ -586,7 +612,7 @@ function CardHead({ title, to, onMore }) {
   )
 }
 
-function PatientsCard({ patients, setPatients, menu, setMenu, onBook, flash }) {
+function PatientsCard({ patients, menu, setMenu, onBook }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')
   const [filterOpen, setFilterOpen] = useState(false)
@@ -642,7 +668,8 @@ function PatientsCard({ patients, setPatients, menu, setMenu, onBook, flash }) {
                         <button type="button" onClick={() => { setMenu(null); onBook(p) }} className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] hover:bg-[#f4f8fb]"><CalendarPlus className="size-3.5" /> Qabulga yozish</button>
                         <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] hover:bg-[#f4f8fb]"><Phone className="size-3.5" /> Qo‘ng‘iroq</a>
                         {p.debt > 0 && (
-                          <button type="button" onClick={() => { setPatients((all) => all.map((x) => (x.id === p.id ? { ...x, debt: 0 } : x))); setMenu(null); flash(`${p.name}: qarz yopildi`) }} className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] hover:bg-[#f4f8fb]"><CircleDollarSign className="size-3.5" /> Qarzni yopish</button>
+                          // Qarz faqat haqiqiy to‘lov bilan yopiladi — bemorning To‘lovlar bo‘limiga o‘tadi
+                          <Link to={`/bemorlar/${p.id}?tab=tolov`} onClick={() => setMenu(null)} className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] hover:bg-[#f4f8fb]"><CircleDollarSign className="size-3.5" /> To‘lov qabul qilish</Link>
                         )}
                       </div>
                     )}

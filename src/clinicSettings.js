@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { supabase } from './supabaseClient'
 import { loadBlob, onAccount } from './recordSync'
 import { tashkentToday } from './tashkentDate'
+import { freeSlotsAt, isDayOff, tashkentMinutesNow } from './clinicHours.js'
 
 export const DEFAULT_CLINIC = {
   open: '09:00', close: '18:00', chair_count: 0, lunch_start: '13:00', lunch_end: '14:00', lunch: true, days_off: [6], staff: [],
@@ -45,19 +46,13 @@ export function useClinicSettings() {
 }
 export const clinicLoaded = () => loaded
 
-export const toMin = (hhmm) => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0) }
-export const toHHMM = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
-/** 0=Dushanba … 6=Yakshanba */
-export const weekdayOf = (iso) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
+export { toMin, toHHMM, weekdayOf, slotIssue, nextFreeSlot } from './clinicHours.js'
+
+export const getClinicSettings = () => state
 
 export function chairNames(settings) {
   const n = Math.max(0, Math.min(12, Number(settings?.chair_count) || 0))
   return Array.from({ length: n }, (_, i) => `Kreslo ${i + 1}`)
-}
-
-function tashkentMinutesNow() {
-  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
-  return toMin(p)
 }
 
 /**
@@ -65,21 +60,7 @@ function tashkentMinutesNow() {
  * band slotlar bilan kesishmaydi. busy: [{start:'10:00', dur:30}]
  */
 export function freeSlots(settings, iso, { dur = 30, step = 30, busy = [] } = {}) {
-  if (!iso) return []
-  if ((settings.days_off || []).includes(weekdayOf(iso))) return []
-  const today = tashkentToday()
-  if (iso < today) return []
-  const open = toMin(settings.open), close = toMin(settings.close)
-  const ls = settings.lunch ? toMin(settings.lunch_start) : -1, le = settings.lunch ? toMin(settings.lunch_end) : -1
-  const nowMin = iso === today ? tashkentMinutesNow() : -1
-  const out = []
-  for (let t = open; t + dur <= close; t += step) {
-    if (t <= nowMin) continue
-    if (settings.lunch && t < le && t + dur > ls) continue
-    if (busy.some((b) => { const s = toMin(b.start); return t < s + (Number(b.dur) || 30) && t + dur > s })) continue
-    out.push(toHHMM(t))
-  }
-  return out
+  return freeSlotsAt(settings, iso, { dur, step, busy, today: tashkentToday(), nowMin: tashkentMinutesNow() })
 }
 
-export const dayOffReason = (settings, iso) => ((settings.days_off || []).includes(weekdayOf(iso)) ? 'Bu kun — klinikada dam olish kuni.' : '')
+export const dayOffReason = (settings, iso) => (isDayOff(settings, iso) ? 'Bu kun — klinikada dam olish kuni.' : '')

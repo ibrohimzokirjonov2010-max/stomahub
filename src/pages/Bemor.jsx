@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { tabFromUrl } from '../components/crm/patientRecords'
+import { planToPay, tabFromUrl } from '../components/crm/patientRecords'
 import {
   AlertTriangle, Calendar, Camera, ChevronRight, MapPin, Phone, Send,
 } from 'lucide-react'
@@ -129,7 +129,7 @@ function BemorView({ id }) {
         </p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setVisit(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sea px-3 text-[12.5px] font-semibold text-white"><Calendar className="size-3.5" /> Qabul qo‘shish</button>
-          <button onClick={() => setPay(true)} className="h-9 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">To‘lov</button>
+          <button onClick={() => setPay(tab === 'davolash' ? { planId: planToPay(rec.plans, focusPlan) } : true)} className="h-9 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">To‘lov</button>
           <button onClick={() => { setTab('umumiy'); startEdit() }} className="h-9 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold">Tahrirlash</button>
         </div>
       </div>
@@ -239,7 +239,7 @@ function BemorView({ id }) {
         </div>
       )}
 
-      {tab === 'davolash' && <div className="mt-3"><PlansPanel p={p} plans={rec.plans} onToast={flash} highlightId={focusPlan} visitId={focusVisit} /></div>}
+      {tab === 'davolash' && <div className="mt-3"><PlansPanel p={p} plans={rec.plans} onToast={flash} highlightId={focusPlan} visitId={focusVisit} onPay={(plan) => setPay({ planId: plan.id })} /></div>}
       {tab === 'tashrif' && <div className="mt-3"><VisitsPanel p={p} visits={visits} onAdd={() => setVisit(true)} onToast={flash} /></div>}
       {tab === 'tolov' && <div className="mt-3"><PaymentsPanel m={m} onAdd={() => setPay(true)} /></div>}
       {tab === 'hujjat' && <div className="mt-3"><DocsPanel p={p} onUpload={docs.pick} busy={docs.busy} error={docs.error} onToast={flash} /></div>}
@@ -307,6 +307,7 @@ function BemorView({ id }) {
         <PaymentForm
           patients={patients}
           patient={p}
+          planId={pay?.planId || ''}
           lockPatient
           onClose={() => setPay(false)}
           onSave={(row, opts) => { savePatientPayment(row, { ...opts, patient: p }); setPay(false); flash('To‘lov saqlandi') }}

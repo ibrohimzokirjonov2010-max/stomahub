@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Search, X, MoreVertical, Phone, CalendarDays, Plus, Check, UserRound, CalendarPlus, Trash2, Users, UserPlus, CalendarCheck, Wallet } from 'lucide-react'
 import { useBemorStats } from '../../bemorStats'
-import { CITIES, patchBemor, removeBemor, addBemor, useBemorlar, som } from '../../bemorData'
+import { CITIES, patchBemor, removeBemor, addBemor, som } from '../../bemorData'
+import { useBemorlarWithDebt } from '../../crmStats'
 import { MobileToast } from './parts'
 import MobileTabBar from './MobileTabBar'
 import { BottomSheet, ToothIcon } from './MobileSeminars'
@@ -32,7 +33,7 @@ export function tagsOf(p) {
 }
 
 export default function MobileBemorlar() {
-  const all = useBemorlar()
+  const all = useBemorlarWithDebt()
   const stats = useBemorStats()
   const navigate = useNavigate()
   const location = useLocation()
