@@ -320,7 +320,7 @@ export default function App() {
           <Route path="/sertifikatlar" element={<Responsive mobile={<MobileSertifikatlar />}><Sertifikatlar /></Responsive>} />
           <Route path="/klinika" element={<CrmGate><Klinika /></CrmGate>} />
           <Route path="/profil" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
-          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
+          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil section="settings" /></Responsive></RequireAuth>} />
           <Route path="/profil/shifokor" element={<RequireAuth><ShifokorTasdiq /></RequireAuth>} />
           <Route path="/profil/manzillar" element={<RequireAuth><Responsive mobile={<MobileManzillar />}><Profil section="addresses" /></Responsive></RequireAuth>} />
           <Route path="/profil/tolov-usullari" element={<RequireAuth><Responsive mobile={<MobileTolovUsullari />}><Profil section="payments" /></Responsive></RequireAuth>} />

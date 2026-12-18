@@ -24,7 +24,7 @@ import { dateLabel, useMySeminars } from '../components/mobile/MobileSeminarlari
 import { useCourseCatalog, useMyCourses } from '../courseApi'
 import { sumCoursePoints, toCatalogCard } from '../courseRules'
 import { MyCourseCards } from '../components/course/MyCourseCards'
-import PhoneInput, { extractUzLocalDigits, PHONE_INCOMPLETE_MSG, toE164 } from '../components/PhoneInput'
+import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../components/PhoneInput'
 
 import { specialtyOptions } from '../personal/specialtyMap.js'
 const YEARS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '15', '20', '25', '30']
@@ -115,12 +115,12 @@ export default function Profil({ section = 'profile' }) {
   const initial = SECTION_TAB[section] || 'info'
   return (
     <ShopLayout active="profil" search="plain" placeholder="Stomatologiya mahsulotlari...">
-      <Board initial={initial} />
+      <Board initial={initial} focus={section === 'settings' ? 'tizim-sozlamalari' : ''} />
     </ShopLayout>
   )
 }
 
-function Board({ initial }) {
+function Board({ initial, focus = '' }) {
   const profile = useProfile()
   const session = useSession()
   const navigate = useNavigate()
@@ -143,6 +143,12 @@ function Board({ initial }) {
   const unread = useUnreadCount() // qo‘ng‘iroqdagi son bilan bir xil
 
   useEffect(() => { setTab(initial) }, [initial])
+  // /sozlamalar — alohida sahifa yo‘q: profilning "Tizim sozlamalari" bo‘limiga o‘tamiz
+  useEffect(() => {
+    if (!focus) return undefined
+    const t = setTimeout(() => document.getElementById(focus)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    return () => clearTimeout(t)
+  }, [focus])
   useEffect(() => {
     if (toast) {
       const t = setTimeout(() => setToast(''), 2800)
@@ -465,7 +471,7 @@ function Board({ initial }) {
           {tab === 'tickets' && <SeminarsBlock />}
           {tab === 'saved' && <SavedBlock profile={profile} />}
           {tab === 'addresses' && (
-            <AddressesBlock profile={profile} form={addrForm} setForm={setAddrForm} onToast={setToast} onErr={setErr} full />
+            <AddressesBlock profile={profile} sessionPhone={session.profile?.phone} form={addrForm} setForm={setAddrForm} onToast={setToast} onErr={setErr} full />
           )}
           {tab === 'payments' && (
             <PaymentsBlock
@@ -628,7 +634,7 @@ function SettingsCard({ profile }) {
   const setLang = (e) => profileStore.update({ lang: e.target.value })
   const toggle = (key) => () => profileStore.update({ notif: { ...profile.notif, [key]: !profile.notif?.[key] } })
   return (
-    <section className={card}>
+    <section id="tizim-sozlamalari" className={`${card} scroll-mt-24`}>
       <SectionHead title="Tizim sozlamalari" />
       <label className="block text-[12.5px] font-semibold text-[#12263a]">Til
         <select className={field} value={profile.lang || 'uz'} onChange={setLang}>
@@ -722,15 +728,23 @@ function CoursesBlock({ courses }) {
   )
 }
 
-function AddressesBlock({ profile, form, setForm, onToast, onErr, full }) {
+function AddressesBlock({ profile, sessionPhone = '', form, setForm, onToast, onErr, full }) {
   const list = profile.addresses || []
-  const blank = () => ({ id: `a${Date.now().toString(36)}`, kind: 'home', name: profile.name || '', phone: profile.phone || '', city: profile.city || 'Toshkent', district: 'Markaz', street: '', extra: '' })
+  const [fieldErr, setFieldErr] = useState({})
+  // Profil yoki hisob telefoni istalgan ko‘rinishda (+998 90 123-45-67, 998901234567, 0901234567) bo‘lishi mumkin — 9 raqamga keltiramiz
+  const blank = () => ({ id: `a${Date.now().toString(36)}`, kind: 'home', name: profile.name || '', phone: extractUzLocalDigits(profile.phone || sessionPhone || ''), city: profile.city || 'Toshkent', district: 'Markaz', street: '', extra: '' })
+  const open = (f) => { setFieldErr({}); setForm(f) }
   const save = async () => {
-    if (String(form.name || '').trim().length < 3) return onErr('Qabul qiluvchi ismini kiriting')
-    if (String(form.phone || '').replace(/\D/g, '').length < 9) return onErr('Telefon raqamini to‘liq kiriting')
-    if (String(form.street || '').trim().length < 5) return onErr('Ko‘cha va uy raqamini kiriting')
+    const phone = extractUzLocalDigits(form.phone)
+    const errs = {
+      name: String(form.name || '').trim().length < 3 ? 'Qabul qiluvchi ismini kiriting' : '',
+      phone: !isCompleteUzPhone(phone) ? 'Telefon raqamini to‘liq kiriting (9 ta raqam)' : '',
+      street: String(form.street || '').trim().length < 5 ? 'Ko‘cha va uy raqamini kiriting' : '',
+    }
+    setFieldErr(errs)
+    if (Object.values(errs).some(Boolean)) return
     try {
-      const row = addr(form.id, form.kind, form.name, form.phone, form.district, form.street, form.extra, form.city, form.lat ?? null, form.lng ?? null)
+      const row = addr(form.id, form.kind, form.name, phone, form.district, form.street, form.extra, form.city, form.lat ?? null, form.lng ?? null)
       const exists = list.some((x) => x.id === row.id)
       const addresses = exists ? list.map((x) => (x.id === row.id ? row : x)) : [...list, row]
       profileStore.update({ addresses, defaultAddr: profile.defaultAddr || row.id })
@@ -756,7 +770,7 @@ function AddressesBlock({ profile, form, setForm, onToast, onErr, full }) {
               <span className="rounded-lg bg-[#e7f6f4] px-2 py-0.5 text-[11.5px] font-semibold text-[#0F766E]">{a.tag}</span>
               {a.id === profile.defaultAddr && <span className="text-[11px] font-semibold text-[#0F766E]">Asosiy</span>}
               <span className="flex-1" />
-              <button type="button" aria-label="Tahrirlash" onClick={() => setForm({ ...a })} className="text-[#0F766E]"><Pencil className="size-3.5" /></button>
+              <button type="button" aria-label="Tahrirlash" onClick={() => open({ ...a, phone: extractUzLocalDigits(a.phone) })} className="text-[#0F766E]"><Pencil className="size-3.5" /></button>
               <button type="button" aria-label="O‘chirish" onClick={() => remove(a.id)} className="text-[#d14343]"><Trash2 className="size-3.5" /></button>
             </div>
             <p className="mt-2 text-[13.5px] font-bold text-[#12263a]">{a.name}</p>
@@ -769,7 +783,7 @@ function AddressesBlock({ profile, form, setForm, onToast, onErr, full }) {
           </article>
         ))}
         {!form && (
-          <button type="button" onClick={() => setForm(blank())} className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#0F766E]/40 text-[13px] font-semibold text-[#0F766E] hover:bg-[#f0faf8]">
+          <button type="button" onClick={() => open(blank())} className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#0F766E]/40 text-[13px] font-semibold text-[#0F766E] hover:bg-[#f0faf8]">
             <Plus className="size-5" /> Yangi manzil qo‘shish
           </button>
         )}
@@ -779,11 +793,20 @@ function AddressesBlock({ profile, form, setForm, onToast, onErr, full }) {
           <select className={field} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
             {ADDRESS_KINDS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <input className={field} placeholder="Ism" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <PhoneInput className="h-11" placeholder="+998 90 123 45 67" value={form.phone} onChange={(v) => setForm({ ...form, phone: extractUzLocalDigits(v) })} valueMode="local" />
+          <label className="block">
+            <input className={field} placeholder="Ism" aria-invalid={!!fieldErr.name || undefined} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            {fieldErr.name && <span role="alert" className="mt-1 block text-[12px] text-[#d14343]">{fieldErr.name}</span>}
+          </label>
+          <div className="mt-1.5">
+            <PhoneInput className="h-11" invalid={!!fieldErr.phone} value={form.phone} onChange={(v) => { setForm({ ...form, phone: extractUzLocalDigits(v) }); if (fieldErr.phone) setFieldErr((x) => ({ ...x, phone: '' })) }} valueMode="local" />
+            {fieldErr.phone && <span role="alert" className="mt-1 block text-[12px] text-[#d14343]">{fieldErr.phone}</span>}
+          </div>
           <input className={field} placeholder="Shahar" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
           <input className={field} placeholder="Tuman" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
-          <input className={field} placeholder="Ko‘cha, uy" value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} />
+          <label className="block">
+            <input className={field} placeholder="Ko‘cha, uy" aria-invalid={!!fieldErr.street || undefined} value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} />
+            {fieldErr.street && <span role="alert" className="mt-1 block text-[12px] text-[#d14343]">{fieldErr.street}</span>}
+          </label>
           <div className="sm:col-span-2"><MapPicker lat={form.lat} lng={form.lng} height={240} onChange={({ lat, lng, geo }) => setForm((f) => ({ ...f, lat, lng, ...(geo?.city ? { city: geo.city } : {}), ...(geo?.district ? { district: geo.district.replace(/ tumani$/i, '') } : {}), ...(geo?.street ? { street: geo.street } : {}) }))} /></div>
           <div className="flex gap-2 sm:col-span-2">
             <button type="button" onClick={save} className="h-10 rounded-xl bg-[#0F766E] px-4 text-[13px] font-semibold text-white">Saqlash</button>
