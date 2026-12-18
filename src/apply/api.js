@@ -68,7 +68,17 @@ export async function adminListApplications(kind = 'seller', status = '') {
   let { data, error } = await run(APPLICANT)
   if (error) ({ data, error } = await run('*')) // profil bog‘lanishi o‘qilmasa — avvalgidek
   if (error) return { ok: false, error: fail(error), data: [] }
-  const rows = (data || []).map((r) => ({ ...r, app_status: r.status, status: appEffectiveStatus(r) }))
+  let list = data || []
+  // profiles RLS admin'ga boshqa profilni bermasa, applicant bo'sh keladi — holatni admin RPC'dan olamiz
+  const missing = [...new Set(list.filter((r) => r.status === 'pending' && !r.applicant).map((r) => r.user_id).filter(Boolean))]
+  if (missing.length) {
+    const st = await supabase.rpc('admin_applicant_status', { p_ids: missing })
+    if (!st.error && Array.isArray(st.data)) {
+      const by = new Map(st.data.map((p) => [p.user_id, p]))
+      list = list.map((r) => (r.applicant || !by.has(r.user_id) ? r : { ...r, applicant: by.get(r.user_id) }))
+    }
+  }
+  const rows = list.map((r) => ({ ...r, app_status: r.status, status: appEffectiveStatus(r) }))
   const want = status === 'rejected' ? ['rejected', 'blocked'] : status ? [status] : null
   return { ok: true, data: want ? rows.filter((r) => want.includes(r.status)) : rows }
 }

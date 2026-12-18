@@ -575,3 +575,16 @@ begin
 end $$;
 revoke all on function public.admin_reports(timestamptz, timestamptz, boolean) from public, anon;
 grant execute on function public.admin_reports(timestamptz, timestamptz, boolean) to authenticated;
+
+-- Arizachilar profil holati (admin). profiles RLS admin'ga boshqalarning qatorini REST orqali bermaydi,
+-- shuning uchun Tasdiqlashlar navbati haqiqiy holatni shu funksiyadan oladi.
+create or replace function public.admin_applicant_status(p_ids uuid[])
+returns table (user_id uuid, seller_status text, org_status text, blocked boolean)
+language plpgsql security definer set search_path = public stable as $$
+begin
+  if not public.is_admin() then raise exception 'Faqat admin'; end if;
+  return query select p.id, p.seller_status::text, p.org_status::text, coalesce(p.blocked, false)
+    from public.profiles p where p.id = any(p_ids);
+end $$;
+revoke all on function public.admin_applicant_status(uuid[]) from public, anon;
+grant execute on function public.admin_applicant_status(uuid[]) to authenticated;
