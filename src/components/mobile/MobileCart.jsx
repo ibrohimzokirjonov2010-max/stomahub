@@ -9,6 +9,7 @@ import { som } from '../../marketData'
 import { BrandLogo, MobileToast, CountBadge, CartCountBadge } from './parts'
 import MobileTabBar from './MobileTabBar'
 import { BottomSheet } from './MobileSeminars'
+import { cartCountLabel } from '../../lib/cartCount'
 
 export const ORIGIN = {
   market: { label: 'Marketplace', to: '/marketplace' },
@@ -74,7 +75,7 @@ export default function MobileCart() {
             </button>
           )}
         </div>
-        <p className="mt-1 text-[12.5px] text-ink-2">Tanlangan mahsulotlar ro‘yxati ({items.length} ta)</p>
+        <p className="mt-1 text-[12.5px] text-ink-2">Tanlangan mahsulotlar ro‘yxati ({cartCountLabel(items)})</p>
       </div>
 
       {items.length === 0 ? (
@@ -133,7 +134,7 @@ export default function MobileCart() {
           <section className="mt-3 rounded-2xl bg-white p-3.5 shadow-[0_1px_6px_rgb(11_31_58/0.06)]">
             <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#0d2a4a]"><FileText className="size-[18px] text-[#0b6d73]" /> Buyurtma xulosasi</h2>
             <div className="mt-2.5 space-y-1.5 text-[12.5px]">
-              <Row k={`Mahsulotlar (${items.length} ta)`} v={som(goods)} />
+              <Row k={`Mahsulotlar (${cartCountLabel(items)})`} v={som(goods)} />
               <Row k="Yetkazib berish" v="Kelishiladi" />
             </div>
             <div className="mt-2.5 flex items-center justify-between border-t border-line pt-2.5">

@@ -308,6 +308,7 @@ export default function App() {
           <Route path="/ombor" element={<CrmGate><Responsive mobile={<MobileOmbor />}><Ombor /></Responsive></CrmGate>} />
           <Route path="/ombor/yangi" element={<CrmGate><Responsive mobile={<MobileOmborNew />}><Navigate to="/ombor" replace /></Responsive></CrmGate>} />
           <Route path="/savatcha" element={<Responsive mobile={<MobileCart />}><Savatcha /></Responsive>} />
+          <Route path="/savat" element={<Navigate to="/savatcha" replace />} />
           <Route path="/buyurtma" element={<Responsive mobile={<MobileCart />}><Checkout /></Responsive>} />
           <Route path="/buyurtma/rasmiylashtirish" element={<RequireAuth><Responsive mobile={<MobileCheckout />}><Navigate to="/buyurtma" replace /></Responsive></RequireAuth>} />
           <Route path="/mutaxassislar" element={<DoctorsCatalog />} />
