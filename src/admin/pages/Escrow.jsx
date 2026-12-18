@@ -2,7 +2,7 @@ import { friendlyError } from '../../lib/friendlyError'
 import { useEffect, useState } from 'react'
 import { Coins, Eye, Banknote, Undo2, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { clickReversal, fetchEscrow, markRefundedManual, orderDetail, paymentConfig, refundEscrow, releaseEscrow, useAdminList } from '../api'
-import { DISPUTE_STATUS, dmyhm, isCash, maskPhone, num, ORDER_STATUS, payLabel, payStatusLabel, REFUND_METHOD, som } from '../format'
+import { DISPUTE_STATUS, dmyhm, isCash, maskPhone, num, ORDER_STATUS, payLabel, payStatusLabel, payStatusTone, REFUND_METHOD, som } from '../format'
 import Modal from '../components/Modal'
 import {
   Btn, DataTable, Empty, FilterTabs, KpiStrip, MigrateBanner, MobileCards,
@@ -17,12 +17,11 @@ const TABS = [
   { id: 'released', label: 'Sotuvchiga o‘tkazilgan' },
   { id: 'cash', label: 'Naqd' },
 ]
-const PS_TONE = { held: 'blue', paid: 'blue', released: 'teal', refund_pending: 'orange', refunded: 'gray', failed: 'gray', pending: 'gray' }
 
 function PayCell({ r }) {
   return (
     <div>
-      <StatusDot tone={PS_TONE[r.payment_status] || 'gray'}>{payStatusLabel(r.payment_status, r.payment_method)}</StatusDot>
+      <span className="whitespace-nowrap"><StatusDot tone={payStatusTone(r.payment_status, r.payment_method, r.status)}>{payStatusLabel(r.payment_status, r.payment_method, r.status)}</StatusDot></span>
       {r.dispute_status === 'open' && <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C]"><AlertTriangle className="size-3" /> Nizo ochiq</div>}
     </div>
   )
@@ -109,20 +108,20 @@ export default function Escrow() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable head={['#', 'Buyurtma', 'Do‘kon', 'Xaridor', 'Usul', 'Summa', 'Komissiya', 'Sotuvchiga', 'To‘lov holati', 'Buyurtma', 'Avto-chiqarish', '']}>
+        <DataTable stickyLast head={['#', 'Buyurtma', 'Do‘kon', 'Xaridor', 'Usul', 'Summa', 'Komissiya', 'Sotuvchiga', 'To‘lov holati', 'Buyurtma', 'Avto-chiqarish', '']}>
           {rows.map((r, i) => (
             <tr key={r.id} className={`border-t border-[#EEF3F4] ${r.dispute_status === 'open' ? 'bg-[#FEF2F2]/60' : ''}`}>
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
-              <td className="px-3 py-3 font-semibold text-[#0F766E]">#{r.code}<div className="text-[11px] font-normal text-[#8A9AA8]">{dmyhm(r.created_at)}</div></td>
+              <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#0F766E]">#{r.code}<div className="text-[11px] font-normal text-[#8A9AA8]">{dmyhm(r.created_at)}</div></td>
               <td className="px-3 py-3">{r.shop_name}</td>
-              <td className="px-3 py-3">{maskPhone(r.customer_phone)}</td>
-              <td className="px-3 py-3">{payLabel(r.payment_method)}</td>
-              <td className="px-3 py-3">{som(r.amount ?? r.subtotal)}</td>
-              <td className="px-3 py-3">{som(r.commission)}</td>
-              <td className="px-3 py-3 font-bold text-[#0F766E]">{som(r.payout)}</td>
+              <td className="whitespace-nowrap px-3 py-3">{maskPhone(r.customer_phone)}</td>
+              <td className="whitespace-nowrap px-3 py-3">{payLabel(r.payment_method)}</td>
+              <td className="whitespace-nowrap px-3 py-3">{som(r.amount ?? r.subtotal)}</td>
+              <td className="whitespace-nowrap px-3 py-3">{som(r.commission)}</td>
+              <td className="whitespace-nowrap px-3 py-3 font-bold text-[#0F766E]">{som(r.payout)}</td>
               <td className="px-3 py-3"><PayCell r={r} /></td>
-              <td className="px-3 py-3"><StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label}</StatusDot></td>
-              <td className="px-3 py-3 text-[12px]">{r.auto_release_at ? dmyhm(r.auto_release_at) : '—'}</td>
+              <td className="whitespace-nowrap px-3 py-3"><StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label}</StatusDot></td>
+              <td className="whitespace-nowrap px-3 py-3 text-[12px]">{r.auto_release_at ? dmyhm(r.auto_release_at) : '—'}</td>
               <td className="px-3 py-3"><Btn onClick={() => openDetail(r)}><Eye className="size-3.5" /> Ko‘rish</Btn></td>
             </tr>
           ))}

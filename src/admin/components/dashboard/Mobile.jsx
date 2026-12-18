@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { BarChart } from '../Chart'
 import { PayBadge } from './StatusBadge'
-import { daysInMonth, dmyhm, monthTitle, num, som } from '../../format'
+import { daysInMonth, dmyhm, monthTitle, num, som, payMethodsText } from '../../format'
 
 const card = 'rounded-2xl border border-[#E6EEF0] bg-white shadow-[0_1px_2px_rgb(16_40_63/0.04)]'
 
@@ -56,7 +56,7 @@ export function MobileKpis({ data, onOpenSales }) {
       icon: Coins,
       label: 'Umumiy savdo summasi',
       value: som(data.turnover),
-      sub: 'UZCARD / HUMO / Click / Payme',
+      sub: payMethodsText(data.by_method, data.recent_orders),
       clickable: true,
     },
     {

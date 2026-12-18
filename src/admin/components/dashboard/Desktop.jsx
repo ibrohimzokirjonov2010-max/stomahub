@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { BarChart } from '../Chart'
 import StatusBadge from './StatusBadge'
-import { daysInMonth, dmy, maskPhone, monthTitle, num, rangeLabel, som } from '../../format'
+import { daysInMonth, dmy, maskPhone, monthTitle, num, payMethodsText, rangeLabel, som } from '../../format'
 
 const card = 'rounded-2xl border border-[#E6EEF0] bg-white shadow-[0_1px_2px_rgb(16_40_63/0.04)]'
 
@@ -47,7 +47,7 @@ function MonthRange({ month, onPick, label }) {
 
 export function KpiRow({ data }) {
   const items = [
-    { icon: Coins, label: 'Umumiy aylanma', value: som(data.turnover), sub: 'Platformadagi jami savdolar' },
+    { icon: Coins, label: 'Umumiy aylanma', value: som(data.turnover), sub: `To‘lov usullari: ${payMethodsText(data.by_method, data.recent_orders)}` },
     { icon: ShoppingBag, label: 'Escrowdagi mablag‘', value: som(data.escrow), sub: `Karta to‘lovlari · naqd kutilmoqda: ${som(data.cash_pending)}` },
     { icon: Percent, label: 'Komissiya daromadi', value: som(data.commission), sub: 'Faqat yetkazilgan buyurtmalardan' },
   ]
