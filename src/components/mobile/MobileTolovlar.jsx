@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { addClinicPayment, methodOf, METHODS, nextClinicReceipt, patchClinicPayment, useClinicPayments } from '../../tolovData'
 import { debtOf, usePlans } from '../../rejaData'
+import { useDebtSummary } from '../../crmStats'
 import { todayIso, parts } from '../../uchrashuvData'
 import { MobileToast } from './parts'
 import MobileTabBar from './MobileTabBar'
@@ -79,15 +80,18 @@ export default function MobileTolovlar() {
   const paid = inMonth.filter(ok).reduce((s, r) => s + r.amount, 0)
   const prevPaid = past.filter((r) => r.iso.startsWith(prevKey) && ok(r)).reduce((s, r) => s + r.amount, 0)
   const dues = useMemo(() => duesOf(plans), [plans])
+  const debtAll = useDebtSummary()
   const late = dues.filter((d) => d.late > 0).sort((a, b) => b.late - a.late)
   const waiting = dues.filter((d) => d.late === 0)
   const waitSum = waiting.reduce((s, d) => s + d.debt, 0)
   const lateSum = late.reduce((s, d) => s + d.debt, 0)
   const delta = prevPaid ? Math.round(((paid - prevPaid) / prevPaid) * 100) : null
 
+  // Tushum — faqat qabul qilingan to‘lovlar (qarz tushumga qo‘shilmaydi). Qarz — yagona hisob (src/clinicMoney.js),
+  // kompyuterdagi To‘lovlar / Hisobotlar bilan bir xil; Kutilayotgan / Muddati o‘tgan — shu qarzning reja muddati bo‘yicha bo‘linishi.
   const KPI = [
-    { label: 'Jami tushum', value: paid + waitSum + lateSum, icon: Wallet, tint: 'bg-[#e6f4f3] text-[#0b8a95]', note: delta !== null ? [delta >= 0, `${delta >= 0 ? '+' : ''}${delta}%`, 'o‘tgan oyga nisbatan'] : [true, `${inMonth.filter(ok).length + waiting.length + late.length} ta`, 'to‘lov va qarz'] },
-    { label: 'To‘langan', value: paid, icon: CreditCard, tint: 'bg-[#e6f4f3] text-[#0b8a95]', note: delta !== null ? [delta >= 0, `${delta >= 0 ? '+' : ''}${delta}%`, 'o‘tgan oyga nisbatan'] : [true, `${inMonth.filter(ok).length} ta`, 'to‘lov qabul qilingan'] },
+    { label: 'Tushum', value: paid, icon: Wallet, tint: 'bg-[#e6f4f3] text-[#0b8a95]', note: delta !== null ? [delta >= 0, `${delta >= 0 ? '+' : ''}${delta}%`, 'o‘tgan oyga nisbatan'] : [true, `${inMonth.filter(ok).length} ta`, 'to‘lov qabul qilingan'] },
+    { label: 'Jami qarz', value: debtAll.debt, icon: CreditCard, tint: 'bg-[#ffecee] text-[#e0475b]', note: [false, `${debtAll.debtors.length} ta`, 'bemorda qarz'], tone: debtAll.debt ? 'text-[#e0475b]' : undefined },
     { label: 'Kutilayotgan', value: waitSum, icon: Clock, tint: 'bg-[#fff1e6] text-[#e07a2e]', note: [false, `${waiting.length} ta`, 'reja bo‘yicha'], tone: 'text-[#e07a2e]' },
     { label: 'Muddati o‘tgan', value: lateSum, icon: AlertOctagon, tint: 'bg-[#ffecee] text-[#e0475b]', note: [true, `${late.length} ta`, 'bemor kechikmoqda'], tone: 'text-[#e0475b]' },
   ]

@@ -4,7 +4,8 @@ import ShopLayout from '../components/market/ShopLayout'
 import { useClinicPayments, methodOf, som } from '../tolovData'
 import { useVisits } from '../uchrashuvData'
 import { useBemorlar } from '../bemorData'
-import { tashkentToday } from '../tashkentDate'
+import { usePlans } from '../rejaData'
+import { buildReport } from '../reportData'
 
 // Hisobotlar — faqat shifokorning o‘z ma’lumotlari (user_blobs: clinic_payments, visits, patients).
 const PERIODS = [
@@ -14,79 +15,17 @@ const PERIODS = [
   ['year', 'Yil'],
   ['all', 'Barchasi'],
 ]
-const MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek']
-
-export function isoOf(date) {
-  const s = String(date || '')
-  const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})/)
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : s.slice(0, 10)
-}
-const shiftIso = (iso, days) => {
-// Sof sana arifmetikasi (UTC yarim tun) — vaqt zonasiga bog‘liq emas; bugungi sana tashkentToday() dan olinadi
-  const [y, m, d] = iso.split('-').map(Number)
-  const dt = new Date(Date.UTC(y, m - 1, d + days))
-  return dt.toISOString().slice(0, 10)
-}
-export function periodRange(period, today) {
-  if (period === 'today') return [today, today]
-  if (period === 'week') return [shiftIso(today, -6), today]
-  if (period === 'month') return [`${today.slice(0, 7)}-01`, today]
-  if (period === 'year') return [`${today.slice(0, 4)}-01-01`, today]
-  return ['0000-00-00', '9999-12-31']
-}
-
-/** Pure aggregation, unit-testable. */
-export function buildReport({ payments = [], visits = [], patients = [], period = 'month', today = tashkentToday() }) {
-  const [from, to] = periodRange(period, today)
-  const inRange = (d) => { const i = isoOf(d); return i >= from && i <= to }
-  const live = payments.filter((p) => p && p.status !== 'Qaytarilgan' && inRange(p.date))
-  const revenue = live.reduce((s, p) => s + (Number(p.amount) || 0), 0)
-  const byMethod = {}
-  live.forEach((p) => { byMethod[p.method || 'Naqd'] = (byMethod[p.method || 'Naqd'] || 0) + (Number(p.amount) || 0) })
-  const services = {}
-  live.forEach((p) => {
-    const k = (p.service || 'Boshqa').trim() || 'Boshqa'
-    services[k] = services[k] || { name: k, count: 0, sum: 0 }
-    services[k].count += 1
-    services[k].sum += Number(p.amount) || 0
-  })
-  const vis = visits.filter((v) => v && inRange(v.date))
-  const done = vis.filter((v) => /bajar|keldi|done|yakun/i.test(String(v.status || ''))).length
-  const cancelled = vis.filter((v) => /bekor|cancel|kelmadi/i.test(String(v.status || ''))).length
-  const debts = patients
-    .map((p) => ({ id: p.id, name: p.name, phone: p.phone, debt: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) }))
-    .filter((p) => p.debt > 0)
-    .sort((a, b) => b.debt - a.debt)
-  // Daily (<= 31 days) or monthly series
-  const series = []
-  const span = period === 'year' || period === 'all' ? 'month' : 'day'
-  const bucket = {}
-  live.forEach((p) => { const k = span === 'day' ? isoOf(p.date) : isoOf(p.date).slice(0, 7); bucket[k] = (bucket[k] || 0) + (Number(p.amount) || 0) })
-  if (span === 'day') {
-    for (let d = from; d <= to; d = shiftIso(d, 1)) series.push({ k: d, label: `${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`, v: bucket[d] || 0 })
-  } else {
-    Object.keys(bucket).sort().forEach((k) => series.push({ k, label: `${MON[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`, v: bucket[k] }))
-  }
-  return {
-    from, to, revenue, count: live.length, avg: live.length ? Math.round(revenue / live.length) : 0,
-    methods: Object.entries(byMethod).map(([id, sum]) => ({ id, sum })).sort((a, b) => b.sum - a.sum),
-    services: Object.values(services).sort((a, b) => b.sum - a.sum).slice(0, 5),
-    appointments: vis.length, done, cancelled,
-    debts, debtTotal: debts.reduce((s, d) => s + d.debt, 0),
-    series,
-  }
-}
-
 const card = 'rounded-2xl bg-white p-4 shadow-card'
 
 export default function Hisobotlar() {
   const payments = useClinicPayments()
   const visits = useVisits()
   const patients = useBemorlar()
+  const plans = usePlans()
   const [period, setPeriod] = useState('month')
-  const r = useMemo(() => buildReport({ payments, visits, patients, period }), [payments, visits, patients, period])
+  const r = useMemo(() => buildReport({ payments, visits, patients, plans, period }), [payments, visits, patients, plans, period])
   const max = Math.max(1, ...r.series.map((s) => s.v))
-  const empty = !payments.length && !visits.length && !patients.length
+  const empty = !payments.length && !visits.length && !patients.length && !plans.length
 
   const exportCsv = () => {
     const lines = [
