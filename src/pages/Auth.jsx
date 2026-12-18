@@ -464,11 +464,7 @@ function Auth({ mode }) {
     if (!supabase) return setErr(t.errSupabase)
     setBusy(true)
     setPhoneTaken(false)
-    // Optional pre-check (boolean only; ignored if RPC not deployed)
-    try {
-      const pre = await supabase.rpc('phone_registered', { p_phone: e164Reg })
-      if (!pre.error && pre.data === true) { setBusy(false); setPhoneTaken(true); return setErr(t.errPhoneTaken) }
-    } catch {}
+    // 0083/0086: band raqamni oldindan tekshirmaymiz — bu kim ro‘yxatdan o‘tganini oshkor qilardi.
     finishing.current = true
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
