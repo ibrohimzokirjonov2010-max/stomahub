@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {Link, useSearchParams} from 'react-router-dom'
+import {Link, useNavigate, useSearchParams} from 'react-router-dom'
 import {
   Building2, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, CreditCard,
   Download, House, Mail, MapPin, MoreVertical, Plus, QrCode, SlidersHorizontal, Ticket,
@@ -178,6 +178,7 @@ function DesktopParticipants() {
   const { query, notify } = useOrg()
   const hub = useHub()
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const SEMINARS = hub.seminars
   const [seminar, setSeminar] = useState(() => params.get('seminar') || 'all')
   const [semOpen, setSemOpen] = useState(false)
@@ -333,7 +334,7 @@ function DesktopParticipants() {
             items={[
               { label: 'Excel yuklab olish', onClick: () => { downloadText('ishtirokchilar.csv', ['ism,telefon,email,chipta,tolov,keldi', ...filtered.map((p) => `${p.name},${p.phone},${p.email},${p.ticket},${p.pay},${p.arrived ? 'Keldi' : ''}`)].join('\n'), 'text/csv'); notify('Excel yuklab olindi') } },
               { label: 'Email yuborish', onClick: () => setMail(true) },
-              { label: 'QR check-in', onClick: () => { window.location.assign('/tashkilotchi/qr') } },
+              { label: 'QR check-in', onClick: () => navigate('/tashkilotchi/qr') },
             ]}
           />
         </div>
