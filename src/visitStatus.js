@@ -38,3 +38,32 @@ export function normVisits(list) {
   })
   return changed ? out : list
 }
+
+/** Bemor kelganidan keyingina qo‘yiladigan holatlar (kelajakdagi qabulga qo‘yib bo‘lmaydi). */
+export const ARRIVAL_STATUSES = ['keldi', 'qabulda', 'yakun', 'kelmadi']
+
+/**
+ * Holatni qo‘yib bo‘lmasa — qisqa sabab, bo‘lsa ''. Masalan, 21-dekabrdagi qabulni 18-dekabrda
+ * "Qabulda" yoki "Yakunlangan" qilib bo‘lmaydi.
+ */
+export function statusLockReason(status, visitDate, today) {
+  if (!ARRIVAL_STATUSES.includes(normStatus(status))) return ''
+  if (visitDate && today && String(visitDate).slice(0, 10) > today) return 'Qabul kuni hali kelmagan'
+  return ''
+}
+
+/** Kelajakdagi qabullarga "kelgan" holatlarini qo‘yishni bloklaydi (avvalgi holat saqlanadi). Har bir saqlash yo‘li uchun himoya. */
+export function guardFutureStatuses(prev, next, today) {
+  if (!Array.isArray(next) || !today) return next
+  const before = new Map((prev || []).map((v) => [v && v.id, v]))
+  let changed = false
+  const out = next.map((v) => {
+    if (!v || !statusLockReason(v.status, v.date, today)) return v
+    const old = before.get(v.id)
+    if (old && normStatus(old.status) === normStatus(v.status) && old.date === v.date) return v
+    changed = true
+    const keep = old && !statusLockReason(old.status, v.date, today) ? old.status : 'tasdiq'
+    return { ...v, status: keep, ...(v.completedStages && !(old && old.completedStages) ? { completedStages: undefined } : {}) }
+  })
+  return changed ? out : next
+}

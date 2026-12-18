@@ -9,9 +9,15 @@ import PersonAvatar from '../components/PersonAvatar'
 import RejaDialog from '../components/RejaDialog'
 import ToothChart from '../components/ToothChart'
 import { kindFromText } from '../teeth/toothArt'
-import { getBemor } from '../bemorData'
+import { getBemor, useBemorlar } from '../bemorData'
+import PaymentForm from '../components/crm/PaymentForm'
+import { savePatientPayment } from '../components/crm/syncPatientRecords'
+import { markVisitDone } from '../components/crm/patientRecords'
+import { setVisits, useVisits } from '../uchrashuvData'
+import { chairNames, freeSlots, useClinicSettings } from '../clinicSettings'
+import { calendarStatusOf, planCalendarVisit, planRowStatus, planVisitLock, planVisitRow, stageTitle } from '../planVisits'
 import {
-  PLAN_STATUS, STAGE_STATUS, TIMES, PAY_METHODS, TODAY, usePlans, getPlan, patchPlan, savePlan, removePlan, addPayment, saveTemplate,
+  PLAN_STATUS, STAGE_STATUS, TODAY, usePlans, getPlan, patchPlan, savePlan, removePlan, saveTemplate,
   doctorOf, money, dmy, totalOf, debtOf, progressOf,
 } from '../rejaData'
 
@@ -30,6 +36,8 @@ export default function Reja() {
   const { id } = useParams()
   const navigate = useNavigate()
   usePlans()
+  const bemorlar = useBemorlar()
+  const calendar = useVisits()
   const plan = getPlan(id)
   const [menu, setMenu] = useState('')
   const [tooth, setTooth] = useState(null)
@@ -65,6 +73,7 @@ export default function Reja() {
   const debt = debtOf(plan)
   const st = PLAN_STATUS[plan.status]
   const hasProfile = plan.patient.id && getBemor(plan.patient.id)
+  const payer = hasProfile || { ...plan.patient, payments: [] }
 
   const stagesOf = (n) => plan.stages.filter((s) => s.teeth.includes(n))
   const tintOf = (n) => {
@@ -91,9 +100,21 @@ export default function Reja() {
     flash(`Bosqich: ${STAGE_STATUS[status].label}`)
   }
 
+  // Kalendarga bog‘langan qatorning holati kalendardan olinadi (bitta manba)
+  const linkedOf = (v) => (v.visitId ? calendar.find((x) => x.id === v.visitId) : null)
+  const rowStatus = (v) => { const cal = linkedOf(v); return cal ? planRowStatus(cal.status, v.status) : v.status }
   const setVisit = (vid, status) => {
-    patchPlan(plan.id, (p) => ({ visits: p.visits.map((v) => (v.id === vid ? { ...v, status } : v)) }))
+    const row = plan.visits.find((v) => v.id === vid)
+    const lock = row && planVisitLock(status, row.date, TODAY)
     setMenu('')
+    if (lock) return flash(`${lock} — holatni o‘zgartirib bo‘lmaydi`)
+    const cal = row && linkedOf(row)
+    if (cal) {
+      if (status === 'bajarildi') markVisitDone(hasProfile || { id: plan.patient.id }, { id: cal.id, iso: cal.date, date: cal.date }, true)
+      else if (cal.status === 'yakun') { markVisitDone(hasProfile || { id: plan.patient.id }, { id: cal.id, iso: cal.date, date: cal.date }, false); setVisits((list) => list.map((x) => (x.id === cal.id ? { ...x, status: calendarStatusOf(status) } : x))) }
+      else setVisits((list) => list.map((x) => (x.id === cal.id ? { ...x, status: calendarStatusOf(status) } : x)))
+    }
+    patchPlan(plan.id, (p) => ({ visits: p.visits.map((v) => (v.id === vid ? { ...v, status } : v)) }))
   }
 
   const exportPdf = () => {
@@ -341,7 +362,7 @@ export default function Reja() {
               </div>
               <ul className="mt-2 divide-y divide-line/70">
                 {plan.visits.map((v) => {
-                  const vs = STAGE_STATUS[v.status] || STAGE_STATUS.rejada
+                  const vs = STAGE_STATUS[rowStatus(v)] || STAGE_STATUS.rejada
                   return (
                     <li key={v.id} className="flex items-center gap-2 py-2">
                       <CalendarDays className="size-4 shrink-0 text-ink-2" />
@@ -354,9 +375,10 @@ export default function Reja() {
                         <button type="button" aria-label="Uchrashuv amallari" onClick={() => setMenu(menu === v.id ? '' : v.id)} className="grid size-6 place-items-center rounded-md text-ink-2 hover:bg-[#f1f5f9]"><MoreVertical className="size-3.5" /></button>
                         {menu === v.id && (
                           <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-xl border border-line bg-white p-1 shadow-lg">
-                            {Object.entries(STAGE_STATUS).map(([k, x]) => <MenuBtn key={k} onClick={() => setVisit(v.id, k)}><CircleDot className="size-3.5" style={{ color: x.color }} /> {x.label}</MenuBtn>)}
+                            {Object.entries(STAGE_STATUS).map(([k, x]) => { const lock = planVisitLock(k, v.date, TODAY); return <MenuBtn key={k} disabled={Boolean(lock)} title={lock} onClick={() => setVisit(v.id, k)}><CircleDot className="size-3.5" style={{ color: x.color }} /> {x.label}</MenuBtn> })}
+                            {planVisitLock('bajarildi', v.date, TODAY) && <p className="px-2 py-1 text-[10.5px] text-muted">Qabul kuni hali kelmagan</p>}
                             <div className="my-1 border-t border-line" />
-                            <MenuBtn danger onClick={() => { patchPlan(plan.id, (p) => ({ visits: p.visits.filter((x) => x.id !== v.id) })); setMenu(''); flash('Uchrashuv o‘chirildi') }}><Trash2 className="size-3.5" /> O‘chirish</MenuBtn>
+                            <MenuBtn danger onClick={() => { if (v.visitId) setVisits((list) => list.filter((x) => x.id !== v.visitId)); patchPlan(plan.id, (p) => ({ visits: p.visits.filter((x) => x.id !== v.id) })); setMenu(''); flash('Uchrashuv o‘chirildi') }}><Trash2 className="size-3.5" /> O‘chirish</MenuBtn>
                           </div>
                         )}
                       </div>
@@ -389,16 +411,30 @@ export default function Reja() {
       </div>
 
       {dialog === 'pay' && (
-        <PayDialog debt={debt} onClose={() => setDialog('')} onSave={(sum, method) => { addPayment(plan.id, sum, method); setDialog(''); flash(`${money(sum)} so‘m to‘lov qabul qilindi`) }} />
+        // Yagona to‘lov formasi: shu reja tanlangan; to‘lov To‘lovlar bo‘limiga, bemor hisobiga va reja hisobiga bir marta yoziladi
+        <PaymentForm
+          patients={bemorlar}
+          patient={payer}
+          planId={plan.id}
+          lockPatient
+          onClose={() => setDialog('')}
+          onSave={(row, opts) => { savePatientPayment(row, { ...opts, patient: payer }); setDialog(''); flash(`${money(row.amount)} so‘m to‘lov qabul qilindi`) }}
+        />
       )}
       {dialog === 'visit' && (
         <VisitDialog
-          stages={plan.stages}
+          plan={plan}
           onClose={() => setDialog('')}
-          onSave={(v) => {
-            patchPlan(plan.id, (p) => ({ visits: [...p.visits, { ...v, id: `${p.id}-v${Date.now()}` }].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.time.localeCompare(b.time)) }))
+          onSave={({ stage, date, time, room }) => {
+            // Bemor profili bo‘lsa — haqiqiy kalendar qabuli (Uchrashuvlar, Klinika kun jadvali), reja qatori unga bog‘lanadi
+            const id = `n${Date.now()}`
+            const row = plan.patient.id
+              ? planVisitRow(planCalendarVisit(plan, stage, { id, date, start: time, room }), stage)
+              : { id: `${plan.id}-v${Date.now()}`, date, time, title: stageTitle(stage), status: 'rejada' }
+            if (plan.patient.id) setVisits((list) => [...list, planCalendarVisit(plan, stage, { id, date, start: time, room })])
+            patchPlan(plan.id, (p) => ({ visits: [...p.visits, row].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || String(a.time).localeCompare(String(b.time))) }))
             setDialog('')
-            flash(`Uchrashuv belgilandi: ${dmy(v.date)}, ${v.time}`)
+            flash(`Uchrashuv belgilandi: ${dmy(date)}, ${time}`)
           }}
         />
       )}
@@ -421,8 +457,8 @@ function OutlineBtn({ onClick, children }) {
   return <button type="button" onClick={onClick} className="inline-flex h-10 items-center gap-2 rounded-xl border border-sea bg-white px-4 text-[12.5px] font-semibold text-sea hover:bg-[#f2fbfb] max-sm:flex-1 max-sm:justify-center max-sm:px-2.5">{children}</button>
 }
 
-function MenuBtn({ danger, onClick, children }) {
-  return <button type="button" onClick={onClick} className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] ${danger ? 'text-[#dc2626] hover:bg-[#fdf0f0]' : 'hover:bg-[#f4f8fb]'}`}>{children}</button>
+function MenuBtn({ danger, onClick, children, disabled, title }) {
+  return <button type="button" disabled={disabled} title={title || undefined} onClick={onClick} className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] disabled:cursor-not-allowed disabled:opacity-40 ${danger ? 'text-[#dc2626] hover:bg-[#fdf0f0]' : 'hover:bg-[#f4f8fb]'}`}>{children}</button>
 }
 
 function SmallDialog({ title, onClose, children }) {
@@ -446,52 +482,27 @@ function SmallDialog({ title, onClose, children }) {
 
 const input = 'h-10 w-full rounded-xl border border-[#e6ebf2] bg-white px-3 text-[12.5px] outline-none focus:border-sea'
 
-function PayDialog({ debt, onClose, onSave }) {
-  const [sum, setSum] = useState(debt)
-  const [method, setMethod] = useState(PAY_METHODS[0])
-  const [error, setError] = useState('')
-  const submit = (e) => {
-    e.preventDefault()
-    if (!(sum > 0)) return setError('Summani kiriting')
-    if (sum > debt) return setError(`Qarzdan oshmasin (${money(debt)} so‘m)`)
-    onSave(sum, method)
-  }
-  return (
-    <SmallDialog title="To‘lov qo‘shish" onClose={onClose}>
-      <form onSubmit={submit} className="space-y-3">
-        <div>
-          <p className="mb-1 text-[11.5px] font-semibold text-ink">Summa (so‘m)</p>
-          <input autoFocus value={sum ? money(sum) : ''} onChange={(e) => { setSum(Number(e.target.value.replace(/\D/g, '')) || 0); setError('') }} className={input} />
-          <div className="mt-1.5 flex gap-1.5">
-            {[0.25, 0.5, 1].map((k) => <button key={k} type="button" onClick={() => setSum(Math.round(debt * k))} className="h-7 rounded-lg border border-line px-2 text-[11px] hover:border-sea">{k === 1 ? 'To‘liq' : `${k * 100}%`}</button>)}
-          </div>
-        </div>
-        <div>
-          <p className="mb-1 text-[11.5px] font-semibold text-ink">To‘lov usuli</p>
-          <div className="flex flex-wrap gap-1.5">
-            {PAY_METHODS.map((m) => <button key={m} type="button" onClick={() => setMethod(m)} className={`h-8 rounded-lg border px-2.5 text-[11.5px] ${method === m ? 'border-sea bg-sea-50 font-semibold text-sea' : 'border-line'}`}>{m}</button>)}
-          </div>
-        </div>
-        <p className="text-[11.5px] text-muted">Qolgan qarz: <b className="text-ink">{money(debt)} so‘m</b></p>
-        {error && <p className="text-[11.5px] text-[#e5484d]">{error}</p>}
-        <button type="submit" className="h-10 w-full rounded-xl bg-sea text-[12.5px] font-semibold text-white hover:bg-sea-600">To‘lovni qabul qilish</button>
-      </form>
-    </SmallDialog>
-  )
-}
-
-function VisitDialog({ stages, onClose, onSave }) {
-  const next = stages.find((s) => s.status !== 'bajarildi')
+function VisitDialog({ plan, onClose, onSave }) {
+  const stages = plan.stages
+  const next = stages.find((s) => s.status !== 'bajarildi' && s.status !== 'bekor')
+  const settings = useClinicSettings()
+  const calendar = useVisits()
+  const chairs = chairNames(settings)
+  const [room, setRoom] = useState(chairs[0] || 'Kreslo 1')
   const [date, setDate] = useState(TODAY)
-  const [time, setTime] = useState(TIMES[1])
+  const [time, setTime] = useState('')
   const [stage, setStage] = useState(next?.id || '')
   const [error, setError] = useState('')
+  // Bo‘sh vaqtlar — ish kunlari, ish vaqti, tushlik, o‘tgan vaqt va shu kresloning band vaqtlari (Sozlamalar)
+  const busy = calendar.filter((v) => v.date === date && v.room === room && v.status !== 'bekor' && v.status !== 'kelmadi')
+  const slots = date ? freeSlots(settings, date, { busy }) : []
+  const timeNow = slots.includes(time) ? time : slots[0] || ''
   const submit = (e) => {
     e.preventDefault()
     if (!date) return setError('Sanani tanlang')
     if (date < TODAY) return setError('O‘tgan sanaga uchrashuv belgilab bo‘lmaydi')
-    const s = stages.find((x) => x.id === stage)
-    onSave({ date, time, title: s ? (s.teeth.length ? `${s.title} (${s.teeth.join(', ')})` : s.title) : 'Nazorat ko‘rigi', status: 'rejada' })
+    if (!timeNow) return setError('Bu kunda bo‘sh vaqt yo‘q — boshqa kunni tanlang')
+    onSave({ stage: stages.find((x) => x.id === stage) || null, date, time: timeNow, room })
   }
   return (
     <SmallDialog title="Uchrashuv belgilash" onClose={onClose}>
@@ -503,9 +514,17 @@ function VisitDialog({ stages, onClose, onSave }) {
           </div>
           <div>
             <p className="mb-1 text-[11.5px] font-semibold text-ink">Vaqt</p>
-            <select value={time} onChange={(e) => setTime(e.target.value)} className={input}>{TIMES.map((t) => <option key={t}>{t}</option>)}</select>
+            <select value={timeNow} disabled={!slots.length} onChange={(e) => setTime(e.target.value)} className={input}>
+              {slots.length ? slots.map((t) => <option key={t}>{t}</option>) : <option value="">Bo‘sh vaqt yo‘q</option>}
+            </select>
           </div>
         </div>
+        {chairs.length > 1 && (
+          <div>
+            <p className="mb-1 text-[11.5px] font-semibold text-ink">Kreslo</p>
+            <select value={room} onChange={(e) => setRoom(e.target.value)} className={input}>{chairs.map((c) => <option key={c}>{c}</option>)}</select>
+          </div>
+        )}
         <div>
           <p className="mb-1 text-[11.5px] font-semibold text-ink">Bosqich</p>
           <select value={stage} onChange={(e) => setStage(e.target.value)} className={input}>

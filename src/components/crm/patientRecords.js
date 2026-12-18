@@ -9,9 +9,10 @@ import { currentUid } from '../../recordSync'
 import { patchBemor } from '../../bemorData'
 import { setVisits } from '../../uchrashuvData'
 import { nextClinicReceipt, replaceClinicPayments } from '../../tolovData'
-import { addPayment as addPlanPayment, completeVisitStages, getPlans, reopenVisitStages, totalOf } from '../../rejaData'
+import { addPayment as addPlanPayment, completeVisitStages, getPlans, reopenVisitStages } from '../../rejaData'
 import { tashkentToday } from '../../tashkentDate'
-import { VISIT_TONES, isFinal, normStatus } from '../../visitStatus'
+import { patientBalance, planCharge } from '../../clinicMoney'
+import { VISIT_TONES, isFinal, normStatus, statusLockReason } from '../../visitStatus'
 
 export const PATIENT_BUCKET = 'patient-files'
 
@@ -133,6 +134,8 @@ export function removeCalendarVisit(id) {
  */
 export function markVisitDone(p, v, done) {
   const id = v.id
+  // Kelajakdagi qabulni "bajarildi" qilib bo‘lmaydi (statusLockReason)
+  if (done && statusLockReason('yakun', v.iso || v.date, todayIso())) return false
   if (done) {
     const ids = []
     for (const plan of getPlans()) {
@@ -160,14 +163,13 @@ export function patientPayments(p, rows = [], plans = []) {
   if (!p) return { list: [], total: 0, paid: 0, debt: 0 }
   const mine = rows.filter((r) => ownsRow(p, r))
   const ids = new Set(mine.map((r) => r.id))
-  const counted = mine.filter((r) => r.status !== 'Qaytarilgan')
-  const clinicSum = counted.reduce((s, r) => s + (Number(r.amount) || 0), 0)
   const mirror = (x) => Boolean(x.clinic || x.receipt || (x.id && ids.has(x.id)))
   const own = p.payments || []
   const mirroredSum = own.filter(mirror).reduce((s, x) => s + (Number(x.sum) || 0), 0)
   const legacyRows = own.filter((x) => !mirror(x))
   const legacyPaid = Math.max(0, (Number(p.paid) || 0) - mirroredSum)
   const listedLegacy = legacyRows.reduce((s, x) => s + (Number(x.sum) || 0), 0)
+  const b = patientBalance(p, { plans, payments: rows })
   const list = [
     ...mine.map((r) => ({
       key: `c-${r.id}`, id: r.id, source: 'clinic', iso: toIso(r.date), time: r.time || '', sum: Number(r.amount) || 0,
@@ -179,11 +181,13 @@ export function patientPayments(p, rows = [], plans = []) {
     ...(legacyPaid - listedLegacy > 0
       ? [{ key: 'l-rest', source: 'legacy', iso: toIso(p.last), dateText: p.last || '', time: '', sum: legacyPaid - listedLegacy, method: '', note: 'Avvalgi to‘lovlar (umumiy summa)', status: 'Tolandi' }]
       : []),
-  ].sort((a, b) => `${b.iso} ${b.time}`.localeCompare(`${a.iso} ${a.time}`))
-  const paid = clinicSum + legacyPaid
-  const plansTotal = plans.reduce((s, x) => s + totalOf(x), 0)
-  const total = Math.max(Number(p.total) || 0, plansTotal)
-  return { list, total, paid, debt: Math.max(0, total - paid) }
+    // Faqat reja hisobiga yozilgan eski to‘lovlar (To‘lovlar bo‘limida yo‘q) — summaga kiradi, shu yerda ko‘rinadi
+    ...b.planOnlyBy.map(({ plan, sum }) => ({
+      key: `p-${plan.id}`, source: 'legacy', iso: plan.payments?.length ? toIso(plan.payments[plan.payments.length - 1].date) : toIso(plan.start), time: '', sum, method: plan.payments?.[plan.payments.length - 1]?.method || '', note: `${plan.code} rejasiga yozilgan`, status: 'Tolandi',
+    })),
+  ].sort((x, y) => `${y.iso} ${y.time}`.localeCompare(`${x.iso} ${x.time}`))
+  // Umumiy summa / to‘langan / qarz — yagona hisob (src/clinicMoney.js), To‘lovlar va Hisobotlar bilan bir xil
+  return { list, total: b.total, paid: b.paid, debt: b.debt }
 }
 
 /** Yangi to‘lov: clinic_payments ga yoziladi (/tolovlar ko‘radi) + bemor kartasidagi p.paid nusxasi (ro‘yxat sahifasi uchun). */
@@ -205,6 +209,7 @@ export function addClinicPaymentFor(p, { sum, method, date, note = '', planId = 
     status: 'Tolandi',
     chek: true,
     note,
+    ...(planId ? { planId } : {}),
   }
   replaceClinicPayments((list) => [row, ...list])
   patchBemor(p.id, {
@@ -216,6 +221,13 @@ export function addClinicPaymentFor(p, { sum, method, date, note = '', planId = 
 }
 
 /* ---------------- Rejalar ---------------- */
+
+/** To‘lov oynasi rejalar bo‘limidan ochilganda tanlanadigan reja: ajratilgan reja, aks holda qarzi bor yagona reja. */
+export function planToPay(plans = [], focusId = '') {
+  if (focusId && plans.some((x) => x.id === focusId)) return focusId
+  const owing = plans.filter((x) => planCharge(x) - (Number(x.paid) || 0) > 0)
+  return owing.length === 1 ? owing[0].id : ''
+}
 
 export const plansOf = (p, plans = []) => (p ? plans.filter((x) => x.patient?.id === p.id) : [])
 

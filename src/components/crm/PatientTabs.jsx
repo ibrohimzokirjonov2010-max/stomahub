@@ -9,7 +9,8 @@ import { useVisits } from '../../uchrashuvData'
 import { useClinicPayments } from '../../tolovData'
 import { PLAN_STATUS, STAGE_STATUS, money, dmy, totalOf, progressOf, savePlan, saveTemplate, usePlans } from '../../rejaData'
 import { useBlobSaveError } from '../../recordSync'
-import { VISIT_STATUS_ORDER } from '../../visitStatus'
+import { VISIT_STATUS_ORDER, statusLockReason } from '../../visitStatus'
+import { tashkentToday } from '../../tashkentDate'
 import { friendlySupabaseError } from '../../supabaseClient'
 import RejaDialog from '../RejaDialog'
 import { ANAMNEZ, anamnezLabels } from './PatientForm'
@@ -49,7 +50,7 @@ export function Empty({ icon: Icon, title, text, action }) {
 
 /* ================= Davolash rejalari ================= */
 
-export function PlansPanel({ p, plans, onToast, highlightId = '', visitId = '' }) {
+export function PlansPanel({ p, plans, onToast, highlightId = '', visitId = '', onPay }) {
   const [dialog, setDialog] = useState(null)
   // Kalendardagi "Qabulda" havolasi (?tab=reja&plan=…&visit=…): shu reja birinchi va ajratilgan, shu qabul bosqichlari belgilangan.
   const focusId = highlightId || (visitId && plans.find((x) => x.visitId === visitId || (x.stages || []).some((s) => s.visitId === visitId))?.id) || ''
@@ -73,7 +74,7 @@ export function PlansPanel({ p, plans, onToast, highlightId = '', visitId = '' }
       </div>
       {plans.length ? (
         <div className="grid gap-3 xl:grid-cols-2">
-          {ordered.map((plan) => <PlanCard key={plan.id} plan={plan} onEdit={() => setDialog(plan)} focus={plan.id === focusId} visitId={visitId} cardRef={plan.id === focusId ? focusRef : undefined} />)}
+          {ordered.map((plan) => <PlanCard key={plan.id} plan={plan} onEdit={() => setDialog(plan)} onPay={onPay ? () => onPay(plan) : undefined} focus={plan.id === focusId} visitId={visitId} cardRef={plan.id === focusId ? focusRef : undefined} />)}
         </div>
       ) : (
         <section className="rounded-2xl bg-white shadow-card">
@@ -90,7 +91,7 @@ export function PlansPanel({ p, plans, onToast, highlightId = '', visitId = '' }
   )
 }
 
-function PlanCard({ plan, onEdit, focus = false, visitId = '', cardRef }) {
+function PlanCard({ plan, onEdit, onPay, focus = false, visitId = '', cardRef }) {
   const st = PLAN_STATUS[plan.status] || PLAN_STATUS.reja
   const total = totalOf(plan)
   const paid = Number(plan.paid) || 0
@@ -132,6 +133,8 @@ function PlanCard({ plan, onEdit, focus = false, visitId = '', cardRef }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={onEdit} className={`${btn} border border-line bg-white text-ink`}><Pencil className="size-3.5" /> Tahrirlash</button>
+        {/* Shu reja tanlangan holda to‘lov oynasi ochiladi */}
+        {onPay && total - paid > 0 && <button type="button" data-testid="plan-pay" onClick={onPay} className={`${btn} border border-sea bg-white text-sea`}><Wallet className="size-3.5" /> To‘lov</button>}
         <Link to={`/davolash-rejalari/${plan.id}`} className={`${btn} bg-sea-50 text-sea`}>Batafsil</Link>
         <span className="ml-auto self-center text-[11px] text-muted">{pr.n}/{pr.of} bosqich</span>
       </div>
@@ -164,7 +167,7 @@ export function VisitsPanel({ visits, p, onAdd, onToast }) {
                 <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: st.bg, color: st.color }}>{v.readOnly ? `${v.done ? 'Bajarilgan' : 'Rejada'} · eski` : st.label}</span>
                 {!v.readOnly && (
                   <span className="flex shrink-0 items-center gap-1">
-                    <IconBtn label={v.done ? 'Rejaga qaytarish' : 'Bajarildi deb belgilash'} onClick={() => { markVisitDone(p, v, !v.done); onToast?.(v.done ? 'Qabul rejaga qaytarildi' : 'Qabul bajarildi') }}>{v.done ? <RotateCcw className="size-4" /> : <Check className="size-4" />}</IconBtn>
+                    <IconBtn label={v.done ? 'Rejaga qaytarish' : 'Bajarildi deb belgilash'} onClick={() => { if (markVisitDone(p, v, !v.done) === false) return onToast?.('Qabul kuni hali kelmagan — bajarildi deb belgilab bo‘lmaydi'); onToast?.(v.done ? 'Qabul rejaga qaytarildi' : 'Qabul bajarildi') }}>{v.done ? <RotateCcw className="size-4" /> : <Check className="size-4" />}</IconBtn>
                     <IconBtn label="Tahrirlash" onClick={() => setEdit(v)}><Pencil className="size-4" /></IconBtn>
                     {ask === v.key ? (
                       <>
@@ -215,6 +218,8 @@ function VisitEditDialog({ p, v, onClose, onSaved }) {
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const save = () => {
     if (!f.date || !f.start || !f.service.trim()) return setErr('Sana, vaqt va xizmat majburiy.')
+    const lock = f.status !== v.status && statusLockReason(f.status, f.date, tashkentToday())
+    if (lock) return setErr(`${lock} — bu holatni tanlab bo‘lmaydi.`)
     const raw = v.raw || {}
     const renamed = f.service.trim() !== raw.service
     const finishing = f.status === 'yakun' && v.status !== 'yakun'
@@ -234,7 +239,7 @@ function VisitEditDialog({ p, v, onClose, onSaved }) {
       <L t="Xizmat *"><input value={f.service} onChange={set('service')} className={field} /></L>
       <div className="grid grid-cols-2 gap-2">
         <L t="Shifokor"><input value={f.doctor} onChange={set('doctor')} placeholder="Men" className={field} /></L>
-        <L t="Holat"><select value={f.status} onChange={set('status')} className={field}>{VISIT_STATUS_ORDER.map((k) => <option key={k} value={k}>{VISIT_STATUS[k].label}</option>)}</select></L>
+        <L t="Holat"><select value={f.status} onChange={set('status')} className={field}>{VISIT_STATUS_ORDER.map((k) => { const lock = k !== v.status && statusLockReason(k, f.date, tashkentToday()); return <option key={k} value={k} disabled={!!lock} title={lock || undefined}>{VISIT_STATUS[k].label}{lock ? ` — ${lock.toLowerCase()}` : ''}</option> })}</select></L>
       </div>
       <L t="Izoh"><textarea value={f.note} onChange={set('note')} className="h-16 w-full resize-none rounded-xl border border-line px-3 py-2 text-[13px] outline-none focus:border-sea" /></L>
       {err && <p className="text-[12px] text-[#e11d48]">{err}</p>}

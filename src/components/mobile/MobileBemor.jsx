@@ -10,7 +10,7 @@ import { MobileToast } from './parts'
 import { BottomSheet } from './MobileSeminars'
 import { Face, MSTATUS, STATUS_TABS, TOOTH_STATES, TeethChart, Tooth, toothName } from './bemorParts'
 import { DocsPanel, MedicalFields, MedicalView, PlansPanel, SaveErrorToast, medicalForm, saveMedical, useDocUpload, usePatientRecords } from '../crm/PatientTabs'
-import { VISIT_STATUS, addPatientDoc, afterVisitSaved, tabFromUrl, isUpcoming, markVisitDone, methodLabel, niceDate, removeCalendarVisit, setPatientPhoto, usePatientPhoto } from '../crm/patientRecords'
+import { VISIT_STATUS, addPatientDoc, afterVisitSaved, planToPay, tabFromUrl, isUpcoming, markVisitDone, methodLabel, niceDate, removeCalendarVisit, setPatientPhoto, usePatientPhoto } from '../crm/patientRecords'
 import AppointmentForm from '../crm/AppointmentForm'
 import PaymentForm from '../crm/PaymentForm'
 import { savePatientPayment } from '../crm/syncPatientRecords'
@@ -158,8 +158,9 @@ function BemorView({ id }) {
         {(tab === 'umumiy' || tab === 'tolov') && (
           <div className="grid grid-cols-2 gap-2.5">
             <button type="button" onClick={() => setTab('tolov')} className="rounded-2xl bg-white p-3 text-left shadow-[0_1px_4px_rgb(11_31_58/0.06)]">
-              <span className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-xl bg-[#e6f4f3] text-[#0b8a95]"><Wallet className="size-5" /></span><span className="text-[12px] text-muted">Balans</span></span>
-              <b className="mt-1.5 block whitespace-nowrap text-[17px] font-extrabold tracking-tight text-[#0b6d73]">{som(m.debt)}</b>
+              {/* m.debt — qarz (musbat balans emas): qarz bo‘lsa qizil "Qarz", bo‘lmasa yashil */}
+              <span className="flex items-center gap-2"><span className={`grid size-9 place-items-center rounded-xl ${m.debt ? 'bg-[#fdecec] text-[#e0454f]' : 'bg-[#e6f8ec] text-[#1c9a52]'}`}><Wallet className="size-5" /></span><span className="text-[12px] text-muted">{m.debt ? 'Qarz' : 'Qarz yo‘q'}</span></span>
+              <b className={`mt-1.5 block whitespace-nowrap text-[17px] font-extrabold tracking-tight ${m.debt ? 'text-[#e0454f]' : 'text-[#1c9a52]'}`}>{m.debt ? `−${som(m.debt)}` : som(0)}</b>
               <span className="mt-1 block text-[10.5px] text-muted">Umumiy: {som(m.total)}</span>
               <span className="block text-[10.5px] text-muted">To‘langan: {som(m.paid)}</span>
             </button>
@@ -199,7 +200,7 @@ function BemorView({ id }) {
 
         {tab === 'reja' && (
           <>
-            <PlansPanel p={p} plans={rec.plans} onToast={setToast} highlightId={focusPlan} visitId={focusVisit} />
+            <PlansPanel p={p} plans={rec.plans} onToast={setToast} highlightId={focusPlan} visitId={focusVisit} onPay={(plan) => setSheet({ pay: plan.id })} />
             <Card title="Rejalashtirilgan qabullar">
               {planned.length ? <Timeline list={planned} onOpen={(v) => setSheet({ visitInfo: v })} /> : <p className="text-[12px] text-muted">Rejalashtirilgan qabul yo‘q</p>}
             </Card>
@@ -244,10 +245,11 @@ function BemorView({ id }) {
         />
       )}
       {sheet?.visitInfo && <VisitInfo p={p} v={sheet.visitInfo} onClose={() => setSheet(null)} onToast={setToast} />}
-      {sheet === 'pay' && (
+      {(sheet === 'pay' || sheet?.pay) && (
         <PaymentForm
           patients={patients}
           patient={p}
+          planId={sheet?.pay || (tab === 'reja' ? planToPay(rec.plans, focusPlan) : '')}
           lockPatient
           onClose={() => setSheet(null)}
           onSave={(row, opts) => { savePatientPayment(row, { ...opts, patient: p }); setSheet(null); setToast(`${som(row.amount)} qabul qilindi`) }}
@@ -317,7 +319,7 @@ function VisitInfo({ p, v, onClose, onToast }) {
   const [ask, setAsk] = useState(false)
   const st = VISIT_STATUS[v.readOnly ? 'eski' : v.status] || VISIT_STATUS.tasdiq
   const toggle = () => {
-    markVisitDone(p, v, !v.done)
+    if (markVisitDone(p, v, !v.done) === false) return onToast('Qabul kuni hali kelmagan — bajarildi deb belgilab bo‘lmaydi')
     onToast(v.done ? 'Qabul rejaga qaytarildi' : 'Qabul bajarildi deb belgilandi')
     onClose()
   }

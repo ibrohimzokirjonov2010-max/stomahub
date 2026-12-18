@@ -4,21 +4,25 @@ import { Armchair, Bell, ChevronDown, ChevronLeft, ChevronRight, Clock, FileText
 import { patchBemor, useBemorlar } from '../../bemorData'
 import { doctors, minutes, parts, rooms, services, setVisits, shift, todayIso, useVisits } from '../../uchrashuvData'
 import { BottomSheet, ToothIcon } from './MobileSeminars'
+import { slotIssue, toHHMM, toMin, useClinicSettings } from '../../clinicSettings'
 import { DOCTORS, Face, isoToDots } from './bemorParts'
 import { DAY_SHORT, MON_SHORT, dow, nowMinutes, patientOf, shortDate } from './MobileUchrashuvlar'
 
-const SLOTS = Array.from({ length: 18 }, (_, i) => {
-  const m = 9 * 60 + i * 30
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${m % 60 ? '30' : '00'}`
-})
 const DURS = [30, 45, 60, 90]
-const CLOSE = 19 * 60
+/** Klinika ish vaqti bo‘yicha 30 daqiqalik slotlar (Sozlamalar → ish vaqti). */
+const slotsOf = (clinic) => {
+  const out = []
+  for (let t = toMin(clinic?.open || '09:00'); t + 30 <= toMin(clinic?.close || '18:00'); t += 30) out.push(toHHMM(t))
+  return out
+}
 
 export default function MobileUchrashuvNew() {
   const navigate = useNavigate()
   const location = useLocation()
   const patients = useBemorlar()
   const visits = useVisits()
+  const clinic = useClinicSettings()
+  const SLOTS = slotsOf(clinic)
   const formRef = useRef(null)
   const today = todayIso()
   const [edit] = useState(() => visits.find((v) => v.id === location.state?.edit) || null)
@@ -46,8 +50,9 @@ export default function MobileUchrashuvNew() {
   const taken = (s) => {
     const a = minutes(s)
     const b = a + dur
-    if (date === today && a <= now) return true
-    if (b > CLOSE) return true
+    // Dam olish kuni, ish vaqti, tushlik va o‘tgan vaqt — Sozlamalardan
+    if (slotIssue(clinic, date, s, { dur, today, nowMin: now })) return true
+    if (b > toMin(clinic?.close || '18:00')) return true
     return visits.some((o) => o.id !== edit?.id && o.date === date && o.status !== 'bekor' && (o.doctor === doctor || o.room === room) && minutes(o.start) < b && a < minutes(o.start) + o.dur)
   }
   const chosen = time && !taken(time) ? time : ''
