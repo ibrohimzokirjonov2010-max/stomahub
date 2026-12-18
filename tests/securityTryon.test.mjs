@@ -8,7 +8,7 @@ test('try-on: kalit faqat serverda, rasm saqlanmaydi', () => {
   const lib = read('api/_lib/tryon.js')
   assert.match(lib, /requireUser\(req\)/)
   assert.match(lib, /process\.env\.TRYON_API_KEY/)
-  assert.doesNotMatch(lib, /storage|\.from\(|insert\(/)
+  assert.doesNotMatch(lib, /supabase|\.storage\.|\.from\(|\.insert\(/)
   const ui = read('src/components/forma/TryOn.jsx')
   assert.doesNotMatch(ui, /TRYON_API_KEY|VITE_TRYON/)
   assert.match(ui, /\/api\/tryon/)
