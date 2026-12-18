@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Bell, CalendarDays, Check, ChevronRight, CircleX, Headset, House, Menu, MessageCircleMore, MessagesSquare, Phone, ReceiptText,
@@ -30,10 +30,14 @@ const NOTES = [
   'Kuryer buyurtmangizni manzilga olib ketmoqda.',
   'Buyurtma manzilingizga yetkazildi.',
 ]
+const LIVE_NOTES = [
+  'Buyurtmangiz qabul qilindi.',
+  'Sotuvchi buyurtmani tasdiqladi.',
+  'Sotuvchi mahsulotlarni tayyorlamoqda.',
+  'Kuryer buyurtmangizni manzilga olib ketmoqda.',
+  'Buyurtma manzilingizga yetkazildi.',
+]
 const PICKUP_NOTES = ['Buyurtma do‘konda sizni kutmoqda.', 'Buyurtma do‘kondan olib ketildi.']
-const ROUTE = 'M84 140 C 104 150, 122 124, 146 116 S 196 112, 214 100 S 262 76, 292 78 S 322 72, 332 64'
-const START_P = 0.5
-const ETA_MIN = 35
 
 function hero(order) {
   const pickup = order.mode === 'pickup'
@@ -51,7 +55,9 @@ function steps(order) {
       { label: 'Bekor qilindi', state: 'cancel', time: base[0].time, note: 'Buyurtma bekor qilindi, to‘lov qaytariladi.' },
     ]
   }
-  return base.map((s, i) => ({ ...s, note: order.mode === 'pickup' && i >= 2 ? PICKUP_NOTES[i - 2] : NOTES[i] }))
+  const notes = base.length === LIVE_NOTES.length ? LIVE_NOTES : NOTES
+  const pick = base.length - 2 // oxirgi ikki bosqich: tayyor / olib ketildi
+  return base.map((s, i) => ({ ...s, note: order.mode === 'pickup' && i >= pick ? PICKUP_NOTES[i - pick] : notes[i] }))
 }
 
 export default function MobileKuzatish() {
@@ -65,15 +71,7 @@ export default function MobileKuzatish() {
   const [chat, setChat] = useState(null)
   const [toast, setToast] = useState('')
   const closeToast = useCallback(() => setToast(''), [])
-  const [p, setP] = useState(START_P)
-
-  const live = order?.status === 'shipping' && order.mode !== 'pickup'
   useEffect(() => { window.scrollTo(0, 0) }, [id])
-  useEffect(() => {
-    if (!live) return undefined
-    const t = setInterval(() => setP((v) => Math.min(0.96, v + 0.006)), 5000)
-    return () => clearInterval(t)
-  }, [live])
 
   // Real-time-ish: poll seller status / tracking_url every 8s while on this page
   useEffect(() => {
@@ -135,7 +133,6 @@ export default function MobileKuzatish() {
   const [state, text] = hero(order)
   const bad = order.status === 'cancelled'
   const list = steps(order)
-  const minutes = Math.max(2, Math.round((ETA_MIN * (1 - p)) / (1 - START_P)))
   const at = String(order.at || '')
   const date = at.includes(' ') ? at.slice(0, at.lastIndexOf(' ')) : at
   const time = at.split(' ').pop()
@@ -220,8 +217,8 @@ export default function MobileKuzatish() {
 
         <CourierCard order={order} className="mt-2.5" />
 
-        {/* Haqiqiy yo‘ldagi buyurtma: jonli joylashuv faqat kuzatuv linkida — taxminiy animatsion xarita ko‘rsatilmaydi */}
-        {!(order.live && live) && <MapCard order={order} p={order.status === 'delivered' ? 1 : p} minutes={minutes} live={live} />}
+        {/* Kuryerning haqiqiy joylashuvi yo‘q — soxta xarita/vaqt o‘rniga holat va (bo‘lsa) sotuvchi kiritgan taxminiy vaqt */}
+        <StatusCard order={order} />
 
 
         <section className={`${card} mt-2.5 flex items-center gap-2.5 p-3`}>
@@ -297,7 +294,7 @@ export default function MobileKuzatish() {
           <p className="mt-1 text-[13px] text-ink-2">#{order.id} buyurtmasi bekor qilinadi. To‘langan summa 1–3 ish kunida qaytariladi.</p>
         </BottomSheet>
       )}
-      {chat && <ChatSheet contact={chat} minutes={live ? minutes : null} onClose={() => setChat(null)} />}
+      {chat && <ChatSheet contact={chat} minutes={null} onClose={() => setChat(null)} />}
       {menu && <MenuDrawer onClose={() => setMenu(false)} />}
 
       <MobileToast text={toast} onClose={closeToast} />
@@ -306,92 +303,22 @@ export default function MobileKuzatish() {
   )
 }
 
-function MapCard({ order, p, minutes, live }) {
-  const pathRef = useRef(null)
-  const [pt, setPt] = useState({ x: 214, y: 100 })
+function StatusCard({ order }) {
   const pickup = order.mode === 'pickup'
   const status = order.status
-  const moving = !pickup && (status === 'shipping' || status === 'delivered')
-
-  useLayoutEffect(() => {
-    const path = pathRef.current
-    if (!path) return
-    try {
-      // iOS Safari can throw here for p = 1 / unrendered paths; never let the map kill the page
-      const len = path.getTotalLength()
-      const pos = path.getPointAtLength(Math.max(0, Math.min(len, len * p - 0.01)))
-      if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) setPt({ x: pos.x, y: pos.y })
-    } catch { /* keep previous point */ }
-  }, [p])
-
-  const chip = pickup
-    ? [Store, status === 'delivered' ? 'Olib ketildi' : status === 'shipping' ? 'Olib ketishga tayyor' : 'Tayyorlanmoqda', 'Olib ketish joyi', 'Chilonzor filiali']
-    : status === 'shipping' ? [Truck, 'Kuryer yo‘lda', 'Taxminiy vaqt', `${minutes} daqiqa`]
-      : status === 'delivered' ? [House, 'Yetkazildi', 'Yetkazilgan vaqt', (timeline(order)[3]?.time || '').split(', ').pop() || '—']
-        : status === 'cancelled' ? [CircleX, 'Bekor qilindi', 'Yetkazish', 'To‘xtatildi']
-          : [Store, 'Tayyorlanmoqda', 'Kuryerga topshirish', '~1 soat']
-  const [ChipIcon, chipTitle, chipSub, chipValue] = chip
-
+  // Kuryer kartasi (yo‘lda) taxminiy vaqtni o‘zi ko‘rsatadi — takrorlamaymiz
+  const eta = status !== 'delivered' && status !== 'cancelled' && !(status === 'shipping' && !pickup) ? order.deliveryEta : ''
+  const [Icon, title, text] = status === 'cancelled' ? [CircleX, 'Bekor qilindi', 'Buyurtma bekor qilingan.']
+    : status === 'delivered' ? [pickup ? Store : House, pickup ? 'Olib ketildi' : 'Yetkazildi', 'Xaridingiz uchun rahmat!']
+      : status === 'shipping' ? (pickup ? [Store, 'Olib ketishga tayyor', 'Do‘kon manzili va vaqtini sotuvchidan aniqlang.'] : [Truck, 'Yo‘lda', 'Kuryer ma’lumotlari yuqorida.'])
+        : [Store, 'Tayyorlanmoqda', pickup ? 'Tayyor bo‘lgach, sotuvchi xabar beradi.' : 'Yetkazish vaqtini sotuvchi siz bilan kelishadi.']
   return (
-    <section className={`${card} relative mt-2.5 h-[178px] overflow-hidden`} aria-label="Yetkazish xaritasi">
-      <svg viewBox="0 0 360 178" preserveAspectRatio="xMidYMid slice" className={`absolute inset-0 size-full ${status === 'cancelled' ? 'grayscale' : ''}`} aria-hidden="true">
-        <rect width="360" height="178" fill="#eaf0ef" />
-        <path d="M150 -5 L205 -5 L190 60 L140 64 Z" fill="#e2eae8" />
-        <path d="M250 110 L330 102 L350 178 L262 178 Z" fill="#e2eae8" />
-        <path d="M10 20 C 40 10, 70 30, 60 60 C 40 70, 15 55, 10 20 Z" fill="#d7ecdc" />
-        <path d="M268 8 C 300 2, 330 14, 322 34 C 300 44, 272 34, 268 8 Z" fill="#d7ecdc" />
-        <g fill="none" stroke="#ffffff" strokeLinecap="round">
-          <path d="M-10 42 C 70 30, 160 58, 370 26" strokeWidth="9" />
-          <path d="M-10 102 C 90 96, 170 88, 370 92" strokeWidth="5" />
-          <path d="M126 -10 C 116 60, 96 120, 70 190" strokeWidth="6" />
-          <path d="M226 -10 C 222 60, 232 120, 246 190" strokeWidth="8" />
-          <path d="M296 -10 C 300 60, 312 120, 340 190" strokeWidth="5" />
-          <path d="M40 190 L 360 112" strokeWidth="11" />
-          <path d="M-10 150 C 40 140, 90 160, 130 176" strokeWidth="4" />
-          <path d="M170 -10 L 182 190" strokeWidth="3" />
-          <path d="M-10 74 L 120 70" strokeWidth="3" />
-          <path d="M240 60 L 370 54" strokeWidth="3" />
-        </g>
-        <text x="206" y="48" fontSize="10" fill="#8a9aa4">Yunusobod</text>
-        <text x="314" y="150" fontSize="10" fill="#8a9aa4">Minor</text>
-        <text x="150" y="168" fontSize="8.5" fill="#8a9aa4" transform="rotate(-13.7 150 168)">Amir Temur ko‘chasi</text>
-
-        {!pickup && (
-          <>
-            <path d={ROUTE} fill="none" stroke="#0b6d73" strokeOpacity={moving ? 0.25 : 0.5} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={moving ? undefined : '6 6'} />
-            {moving && <path ref={pathRef} d={ROUTE} fill="none" stroke="#0b6d73" strokeWidth="3.5" strokeLinecap="round" pathLength="1" strokeDasharray={`${p} 1`} />}
-            {!moving && <path ref={pathRef} d={ROUTE} fill="none" stroke="none" />}
-          </>
-        )}
-
-        <circle cx={pickup ? 180 : 84} cy={pickup ? 118 : 140} r="5" fill="#0b6d73" stroke="#fff" strokeWidth="2" />
-        <circle cx={pickup ? 180 : 84} cy={pickup ? 92 : 116} r="14" fill="#fff" stroke="#cfe3e0" strokeWidth="1.5" />
-        <Store x={(pickup ? 180 : 84) - 8} y={(pickup ? 92 : 116) - 8} width="16" height="16" color="#0b6d73" strokeWidth={2} />
-
-        {!pickup && (
-          <>
-            <circle cx="332" cy="64" r="5" fill="#0b6d73" stroke="#fff" strokeWidth="2" />
-            <circle cx="332" cy="38" r="15" fill="#fff" stroke="#0b6d73" strokeWidth="2" />
-            <House x="324" y="30" width="16" height="16" color="#0b6d73" strokeWidth={2} />
-          </>
-        )}
-
-        {moving && status !== 'delivered' && (
-          <g style={{ transition: 'transform 1.2s ease' }} transform={`translate(${pt.x} ${pt.y})`}>
-            {live && <circle r="18" fill="#0b6d73" opacity="0.15"><animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite" /></circle>}
-            <rect x="-14" y="-14" width="28" height="28" rx="8" fill="#0b6d73" stroke="#fff" strokeWidth="2" />
-            <Truck x="-8" y="-8" width="16" height="16" color="#fff" strokeWidth={2.2} />
-          </g>
-        )}
-      </svg>
-
-      <div className="absolute left-2.5 top-2.5 flex max-w-[62%] items-center gap-2.5 rounded-xl bg-white/95 px-3 py-2 shadow-[0_4px_14px_rgb(11_31_58/0.1)]">
-        <ChipIcon className={`size-8 shrink-0 ${status === 'cancelled' ? 'text-sale' : teal}`} strokeWidth={1.6} />
-        <div className="min-w-0">
-          <p className={`truncate text-[12px] font-semibold ${status === 'cancelled' ? 'text-sale' : 'text-[#0b8a7a]'}`}>{chipTitle}</p>
-          <p className="truncate text-[11px] text-[#7a8a9c]">{chipSub}</p>
-          <p className={`truncate text-[19px] font-extrabold leading-tight ${status === 'cancelled' ? 'text-sale' : teal}`} aria-live={live ? 'polite' : undefined}>{chipValue}</p>
-        </div>
+    <section className={`${card} mt-2.5 flex items-start gap-3 p-3`} aria-label="Yetkazish holati">
+      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${status === 'cancelled' ? 'bg-[#fdecec] text-sale' : `bg-[#e3f4f1] ${teal}`}`}><Icon className="size-5" strokeWidth={1.8} /></span>
+      <div className="min-w-0 flex-1">
+        <p className={`text-[14px] font-bold ${status === 'cancelled' ? 'text-sale' : navy}`}>{title}</p>
+        <p className="mt-0.5 text-[12px] text-[#7a8a9c]">{text}</p>
+        {eta ? <p className={`mt-1.5 text-[12.5px] ${navy}`}>Taxminiy yetkazish: <b>{eta}</b></p> : null}
       </div>
     </section>
   )
