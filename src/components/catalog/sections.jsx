@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useCatalogVersion, isOwned } from '../../recordSync'
+import { useCatalogVersion, useCatalogLoaded, isOwned } from '../../recordSync'
 import { som } from '../../marketData'
 import { cats as formaCats, colorOf, genders, sizesOf, allForma } from '../../formaData'
 import { cats as bookCats, langOptions, formatOptions } from '../../booksData'
@@ -215,9 +215,11 @@ export function useEducationSection() {
 
 export function useUstalarSection() {
   const v = useCatalogVersion()
+  const loaded = useCatalogLoaded()
   return useMemo(() => {
     const items = tag('master', masters, (m) => m.name, (m) => m.role)
     return {
+      loading: !items.length && !loaded, emptyText: 'Hozircha ustalar yo‘q',
       key: 'ustalar', shopActive: 'ustalar', title: 'Ustalar va laboratoriyalar', subtitle: 'Stomatologik uskunalar ta’miri va servis', placeholder: 'Usta, xizmat yoki brend qidiring...',
       items, cats: chipsFrom(ustaCats, 'ustalar'), catOf: (m) => m.cats || [],
       filters: [
@@ -229,7 +231,7 @@ export function useUstalarSection() {
       card: (m) => ({ id: m.id, href: `/ustalar/${m.id}`, image: m.photo, kicker: [m.city, m.district].filter(Boolean).join(', '), title: m.name, meta: [m.role, m.years && `${m.years} yil tajriba`], priceText: m.services?.[0]?.price || '' }),
       slides: (list, ctx) => slidesFor({ key: 'ustalar', icon: PWrench, items: list, image: (m) => m.photo, href: (m) => `/ustalar/${m.id}`, ctx }),
     }
-  }, [v])
+  }, [v, loaded])
 }
 
 export function useJihozSection() {
@@ -260,12 +262,13 @@ export function useJihozSection() {
 const initials = (s) => String(s || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'V'
 export function useIshlarSection() {
   const v = useCatalogVersion()
+  const loaded = useCatalogLoaded()
   return useMemo(() => {
     // Faqat foydalanuvchilar joylagan (0069) faol vakansiyalar; egasiz seed qatorlar recordSync’da tashlanadi.
     const items = tag('job', jobs.filter(isPublicJob), (j) => j.title, (j) => j.clinic)
     return {
       key: 'ishlar', shopActive: 'ishlar', title: 'Vakansiyalar', subtitle: 'Stomatologiya klinikalaridagi ish o‘rinlari', placeholder: 'Lavozim, klinika yoki shahar qidiring...',
-      emptyText: 'Hozircha vakansiyalar yo‘q',
+      emptyText: 'Hozircha vakansiyalar yo‘q', loading: !items.length && !loaded,
       items, cats: jobSpecs.map(([key, label]) => ({ key, label, icon: iconFor('ishlar', key, label) })), catOf: (j) => j.spec,
       filters: [
         { key: 'city', label: 'Shahar', options: JOB_CITIES, match: (j, c) => j.city === c },
@@ -285,7 +288,7 @@ export function useIshlarSection() {
       card: (j) => ({ id: j.id, href: `/ishlar/${j.id}`, tile: initials(j.clinic), kicker: j.clinic, title: j.title, meta: [[j.cityLabel || JOB_CITY_NAME[j.city], j.address].filter(Boolean).join(', '), j.posted], priceText: salaryShort(j.min, j.max), badge: { text: JOB_TYPE_NAME[j.type] || 'Ish', tone: 'info' } }),
       slides: (list, ctx) => slidesFor({ key: 'ishlar', icon: PJob, items: list, image: (j) => j.image, href: (j) => `/ishlar/${j.id}`, ctx }),
     }
-  }, [v])
+  }, [v, loaded])
 }
 
 export function useSurplusSection() {
@@ -315,9 +318,11 @@ export function useSurplusSection() {
 
 export function useDoctorsSection() {
   const v = useCatalogVersion()
+  const loaded = useCatalogLoaded()
   return useMemo(() => {
     const items = tag('doctor', DOCTORS, (d) => d.name, (d) => d.role)
     return {
+      loading: !items.length && !loaded, emptyText: 'Hozircha mutaxassislar yo‘q',
       key: 'mutaxassislar', shopActive: 'mutaxassislar', title: 'Konsultatsiyalar', subtitle: 'Mutaxassis shifokorlar bilan maslahat', placeholder: 'Shifokor, mutaxassislik yoki klinika qidiring...',
       items, cats: chipsFrom(SPECS, 'mutaxassislar'), catOf: (d) => d.specs || [],
       filters: [
@@ -329,7 +334,7 @@ export function useDoctorsSection() {
       card: (d) => ({ id: d.id, href: `/mutaxassislar/${d.id}`, image: d.photo, kicker: d.clinic, title: d.name, meta: [d.role, [d.city, d.exp && `${d.exp} yil tajriba`].filter(Boolean).join(' · ')], priceText: d.services?.[0]?.price ? (typeof d.services[0].price === 'number' ? som(d.services[0].price) : String(d.services[0].price)) : '', badge: d.online ? { text: 'Onlayn', tone: 'new' } : null }),
       slides: (list, ctx) => slidesFor({ key: 'mutaxassislar', icon: PDoc, items: list, image: (d) => d.photo, href: (d) => `/mutaxassislar/${d.id}`, ctx }),
     }
-  }, [v])
+  }, [v, loaded])
 }
 
 export function useElonlarSection() {

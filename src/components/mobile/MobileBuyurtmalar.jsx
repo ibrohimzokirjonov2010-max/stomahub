@@ -15,6 +15,7 @@ import { SubTopBar } from './MobileManzillar'
 import CourierCard from '../CourierCard'
 import { groupOrderItems, orderShopSummary, payMethodLabel } from '../../lib/orderShops'
 import { ShopLink } from '../orders/OrderVisuals'
+import { liveTimeline } from '../../lib/orderTimeline'
 
 const teal = 'text-[#0b6d73]'
 const navy = 'text-[#0d2a4a]'
@@ -39,6 +40,10 @@ function parseAt(at) {
 const fmt = (d) => `${d.getDate()} ${MON[d.getMonth()]}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 
 export function timeline(order) {
+  // Haqiqiy buyurtma: DB holatlari bo‘yicha 5 bosqich ("Tasdiqlandi" bilan), vaqt faqat tarixdan
+  if (order.live && order.dbStatus && order.dbStatus !== 'bekor_qilindi') {
+    return liveTimeline(order).map((s) => ({ label: s.label, state: s.state, time: s.at ? fmt(new Date(s.at)) : '' }))
+  }
   const start = parseAt(order.at)
   const stage = STAGE[order.status] ?? 0
   const hist = Object.fromEntries((order.history || []).map((h) => [h.status, h.at]))
@@ -159,7 +164,7 @@ function StatusBadge({ status }) {
 function Stepper({ order }) {
   const steps = timeline(order)
   return (
-    <ol className="mt-3 grid grid-cols-4">
+    <ol className="mt-3 grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
       {steps.map((s, i) => {
         const lit = s.state !== 'todo'
         return (

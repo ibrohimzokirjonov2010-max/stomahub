@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CONTACT_PHONE, CONTACT_PHONE_TEL, CONTACT_EMAIL, SOCIAL_LINKS } from '../config/contact'
+import { CONTACT_PHONE, CONTACT_PHONE_TEL, CONTACT_EMAIL, SOCIAL_LINKS, APP_LINKS } from '../config/contact'
 import { useSession, profileName } from '../sessionStore'
 import { useCrmStats, mln } from '../crmStats'
 import { useClinicPayments } from '../tolovData'
@@ -8,7 +8,7 @@ import {
   ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, ChevronDown, Globe, GraduationCap, Home, Mail, MapPin, Megaphone,
   Menu, MessageSquareMore, Phone, Search, ShoppingCart, Users, X, LayoutGrid, Bell, Wallet, FileText, Settings, Package, UserRound, Store,
 } from 'lucide-react'
-import { payPromo } from '../payments/paymentService'
+import { payPromo, usePaymentConfig, onlineMethods } from '../payments/paymentService'
 import { SectionIcons, MenuIcons } from '../components/tealIcons'
 
 const T = '#0F766E'
@@ -198,10 +198,17 @@ export default function Landing() {
         <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[1fr_1.05fr_0.8fr]`}>
           <div>
             <h2 className={h2}>Har doim yoningizda</h2>
-            <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#3d5168] sm:text-[16px]">StomaHub mobil ilovasi bilan barcha imkoniyatlar telefoningizda. Istalgan vaqtda, istalgan joyda.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:flex">
-              <StoreBadge kind="apple" /><StoreBadge kind="google" />
-            </div>
+            {APP_LINKS.apple || APP_LINKS.google ? (
+              <>
+                <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#3d5168] sm:text-[16px]">StomaHub mobil ilovasi bilan barcha imkoniyatlar telefoningizda. Istalgan vaqtda, istalgan joyda.</p>
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:flex">
+                  {APP_LINKS.apple && <StoreBadge kind="apple" />}{APP_LINKS.google && <StoreBadge kind="google" />}
+                </div>
+              </>
+            ) : (
+              // Mobil ilova hali chiqmagan — do‘konga yolg‘on havola o‘rniga sayt telefonda ham ishlashini aytamiz
+              <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#3d5168] sm:text-[16px]">StomaHub telefon brauzerida ham to‘liq ishlaydi — hech narsa o‘rnatmasdan, istalgan vaqtda, istalgan joyda.</p>
+            )}
           </div>
           <div className="relative mx-auto flex h-[380px] w-full max-w-[460px] items-start justify-center sm:h-[430px]">
             <div className="absolute left-[4%] top-0 z-10 w-[50%]"><PhoneHome compact /></div>
@@ -267,8 +274,7 @@ export default function Landing() {
           </div>
           <div>
             <p className="text-[14px] font-bold text-[#0f2438]">To‘lov usullari</p>
-            <div className="mt-3 flex items-center gap-1.5 text-[17px] font-extrabold tracking-tight text-[#1c2b3a]"><span className="grid size-6 place-items-center rounded-full bg-[conic-gradient(#00aeef_0_25%,#7ac143_0_50%,#fbb040_0_75%,#ee3d6d_0)]"><span className="size-2.5 rounded-full bg-white" /></span>CLICK</div>
-            <div className="mt-3 text-[22px] font-extrabold leading-none tracking-tight"><span className="text-[#1c2b3a]">Pay</span><span className="text-[#33cccc] underline decoration-[#33cccc] decoration-2 underline-offset-4">me</span></div>
+            <PayMethods />
           </div>
         </div>
         <div className={`${wrap} flex items-center justify-between border-t border-[#edf2f4] py-5 text-[13px] text-[#5c6e80]`}>
@@ -296,10 +302,22 @@ function Foot({ title, links }) {
   )
 }
 
+/** Footer: faqat haqiqatda ishlaydigan to‘lov usullari — naqd har doim, Click/Payme faqat serverda sozlangan bo‘lsa. */
+function PayMethods() {
+  const online = onlineMethods(usePaymentConfig())
+  return (
+    <>
+      <p className="mt-3 flex items-center gap-2 text-[13.5px] text-[#3d5168]"><Wallet className="size-4 text-[#0F766E]" /> Naqd (yetkazilganda)</p>
+      {online.includes('click') && <div className="mt-3 flex items-center gap-1.5 text-[17px] font-extrabold tracking-tight text-[#1c2b3a]"><span className="grid size-6 place-items-center rounded-full bg-[conic-gradient(#00aeef_0_25%,#7ac143_0_50%,#fbb040_0_75%,#ee3d6d_0)]"><span className="size-2.5 rounded-full bg-white" /></span>CLICK</div>}
+      {online.includes('payme') && <div className="mt-3 text-[22px] font-extrabold leading-none tracking-tight"><span className="text-[#1c2b3a]">Pay</span><span className="text-[#33cccc] underline decoration-[#33cccc] decoration-2 underline-offset-4">me</span></div>}
+    </>
+  )
+}
+
 function StoreBadge({ kind }) {
   const apple = kind === 'apple'
   return (
-    <a href={apple ? 'https://apps.apple.com/' : 'https://play.google.com/store'} target="_blank" rel="noreferrer" className="inline-flex h-14 items-center gap-3 whitespace-nowrap rounded-xl bg-[#0b0f14] px-4 text-white sm:px-5">
+    <a href={apple ? APP_LINKS.apple : APP_LINKS.google} target="_blank" rel="noreferrer" className="inline-flex h-14 items-center gap-3 whitespace-nowrap rounded-xl bg-[#0b0f14] px-4 text-white sm:px-5">
       {apple ? <svg viewBox="0 0 24 24" className="size-7" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.5-1-2.5-4.1ZM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z" /></svg>
         : <svg viewBox="0 0 24 24" className="size-7"><path fill="#00d7fe" d="M3.6 2.3 13.4 12 3.6 21.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Z" /><path fill="#ffce00" d="m16.7 15.3-3.3-3.3 3.3-3.3 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2.2Z" /><path fill="#ff3a44" d="M16.7 15.3 13.4 12l-9.8 9.7c.4.2.9.2 1.4-.1l11.7-6.3Z" /><path fill="#00f076" d="M16.7 8.7 5 2.4c-.5-.3-1-.3-1.4-.1L13.4 12l3.3-3.3Z" /></svg>}
       <span className="text-left text-[13px] font-semibold leading-tight sm:text-[14px]">{apple ? 'App Store’dan' : 'Google Play’dan'}<br />yuklab oling</span>

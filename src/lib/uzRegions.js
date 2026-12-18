@@ -64,3 +64,13 @@ export const isTashkentCity = (c = '') => /^toshkent( shahri)?$/i.test(String(c)
 export const CHECKOUT_CITIES = Object.fromEntries(UZ_CITIES.map((c) => [c, c === 'Toshkent' ? TASHKENT_DISTRICTS : ['Markaz']]))
 // Mobil ko‘rinish uchun qisqa tuman nomlari ("Chilonzor tumani" → "Chilonzor")
 export const CHECKOUT_CITIES_SHORT = Object.fromEntries(Object.entries(CHECKOUT_CITIES).map(([c, l]) => [c, l.map((d) => d.replace(/ tumani$/, ''))]))
+
+/** Saqlangan manzil tumani ("Chilonzor", "Chilonzor tumani", "chilonzor t.") ni ro‘yxatdagi nomga moslaydi; topilmasa ''. */
+export function matchDistrict(list = [], name = '') {
+  const s = String(name || '').trim()
+  if (!s) return ''
+  if (list.includes(s)) return s
+  const stem = (x) => String(x).trim().toLowerCase().replace(/[‘’ʻʼ`']/g, '').replace(/\s+(shahri|tumani|t\.|sh\.)$/i, '')
+  const want = stem(s)
+  return list.find((d) => stem(d) === want) || ''
+}

@@ -308,6 +308,7 @@ export default function App() {
           <Route path="/ombor" element={<CrmGate><Responsive mobile={<MobileOmbor />}><Ombor /></Responsive></CrmGate>} />
           <Route path="/ombor/yangi" element={<CrmGate><Responsive mobile={<MobileOmborNew />}><Navigate to="/ombor" replace /></Responsive></CrmGate>} />
           <Route path="/savatcha" element={<Responsive mobile={<MobileCart />}><Savatcha /></Responsive>} />
+          <Route path="/savat" element={<Navigate to="/savatcha" replace />} />
           <Route path="/buyurtma" element={<Responsive mobile={<MobileCart />}><Checkout /></Responsive>} />
           <Route path="/buyurtma/rasmiylashtirish" element={<RequireAuth><Responsive mobile={<MobileCheckout />}><Navigate to="/buyurtma" replace /></Responsive></RequireAuth>} />
           <Route path="/mutaxassislar" element={<DoctorsCatalog />} />
@@ -319,7 +320,7 @@ export default function App() {
           <Route path="/sertifikatlar" element={<Responsive mobile={<MobileSertifikatlar />}><Sertifikatlar /></Responsive>} />
           <Route path="/klinika" element={<CrmGate><Klinika /></CrmGate>} />
           <Route path="/profil" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
-          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
+          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil section="settings" /></Responsive></RequireAuth>} />
           <Route path="/profil/shifokor" element={<RequireAuth><ShifokorTasdiq /></RequireAuth>} />
           <Route path="/profil/manzillar" element={<RequireAuth><Responsive mobile={<MobileManzillar />}><Profil section="addresses" /></Responsive></RequireAuth>} />
           <Route path="/profil/tolov-usullari" element={<RequireAuth><Responsive mobile={<MobileTolovUsullari />}><Profil section="payments" /></Responsive></RequireAuth>} />

@@ -1,5 +1,6 @@
 import { isTestProductRow } from './testData'
 import { attachOrderShops } from './lib/orderShops'
+import { cleanNotification } from './lib/notifyModel'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { supabase, friendlySupabaseError } from './supabaseClient'
 import { marketProducts } from './marketData'
@@ -370,7 +371,7 @@ export async function cancelMyOrder(dbId, reason = '') {
 export async function fetchNotifications() {
   const { data, error } = await supabase.from('customer_notifications').select('*').order('created_at', { ascending: false }).limit(100)
   if (error) throw new Error(friendlySupabaseError(error))
-  return data || []
+  return (data || []).map(cleanNotification)
 }
 export async function markNotificationsRead(ids) {
   if (!ids.length) return

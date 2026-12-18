@@ -162,7 +162,7 @@ export function CategoryChips({ cats, value, onChange, desktop }) {
         return (
           <button key={key} type="button" aria-pressed={on} title={label} onClick={() => onChange(on && key !== 'all' ? 'all' : key)} className={`flex shrink-0 flex-col items-center gap-1 ${desktop ? 'w-[92px]' : 'w-[64px]'}`}>
             <CategoryTile icon={Icon} active={on} size={desktop ? 'lg' : 'md'} />
-            <span className={`w-full truncate text-center ${desktop ? 'text-[12px]' : 'text-[10.5px]'} ${on ? 'font-semibold text-sea' : 'text-ink-2'}`}>{label}</span>
+            <span className={`line-clamp-2 w-full break-words text-center leading-tight ${desktop ? 'text-[12px]' : 'text-[10.5px]'} ${on ? 'font-semibold text-sea' : 'text-ink-2'}`}>{label}</span>
           </button>
         )
       })}
@@ -326,7 +326,8 @@ function AdCard({ ad, item, section, desktop, setToast }) {
 export function CatalogPage({ section }) {
   const mobile = useMobile()
   const desktop = !mobile
-  const [cat, setCat] = useState('all')
+  // ?cat=<kategoriya> (masalan, mahsulot sahifasidagi yo‘l ko‘rsatkichdan) — shu kategoriya bilan ochiladi
+  const [cat, setCat] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cat')) || 'all')
   const [q, setQ] = useState('')
   const [values, setValues] = useState({})
   const [sort, setSort] = useState(section.sorts[0]?.[0] || '')
@@ -355,6 +356,8 @@ export function CatalogPage({ section }) {
     const present = new Set(section.items.flatMap((it) => [].concat(section.catOf(it) || [])))
     return section.cats.filter((c) => present.has(c.key))
   }, [section])
+  // Havoladagi ?cat= bu bo‘limda yo‘q kategoriya bo‘lsa (eski havolalar) — hammasini ko‘rsatamiz
+  useEffect(() => { if (cat !== 'all' && section.items.length && !cats.some((c) => c.key === cat)) setCat('all') }, [cat, cats, section.items.length])
   const filters = useMemo(() => section.filters.map((f) => ({ ...f, options: f.options.filter(([v]) => section.items.some((it) => f.match(it, v))) })).filter((f) => f.options.length > 1), [section])
 
   const list = useMemo(() => {

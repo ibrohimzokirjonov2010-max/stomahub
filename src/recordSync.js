@@ -44,6 +44,20 @@ export function onAccount(listener) {
   return () => accountListeners.delete(listener)
 }
 
+// Katalog (catalog_items) birinchi marta yuklanib bo‘ldimi — "hozircha yo‘q" o‘rniga yuklanish ko‘rsatish uchun
+let catalogLoaded = false
+const markCatalogLoaded = () => {
+  if (catalogLoaded) return
+  catalogLoaded = true
+  catalogListeners.forEach((listener) => listener())
+}
+export function useCatalogLoaded() {
+  return useSyncExternalStore((listener) => {
+    catalogListeners.add(listener)
+    return () => catalogListeners.delete(listener)
+  }, () => !supabase || catalogLoaded)
+}
+
 export function useCatalogVersion() {
   return useSyncExternalStore((listener) => {
     catalogListeners.add(listener)
@@ -249,6 +263,10 @@ export const __shotCatalog = import.meta.env.DEV ? (rows) => {
 } : undefined
 
 export async function loadCatalog() {
+  try { await loadCatalogRows() } finally { markCatalogLoaded() }
+}
+
+async function loadCatalogRows() {
   if (!supabase) return
   ownedRows.clear()
   mineRows.clear()

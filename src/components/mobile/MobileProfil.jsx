@@ -10,8 +10,8 @@ import { MenuIcons as M } from '../tealIcons'
 import { useCart } from '../../cart'
 import { som } from '../../marketData'
 import { adPrice } from '../../elonlarData'
-import { fetchBonusLog, fetchNotifications, markNotificationsRead, useRemote } from '../../buyerApi'
-import { useNotifications } from '../../notificationsStore'
+import { fetchBonusLog, fetchNotifications, useRemote } from '../../buyerApi'
+import { markRead, useNotifications, useUnreadCount } from '../../notificationsStore'
 import { allOrders, flushProfile, profileStore, useProfile } from '../../profileStore'
 import { useMyCourses } from '../../courseApi'
 import { sumCoursePoints } from '../../courseRules'
@@ -91,7 +91,7 @@ export default function MobileProfil() {
   const myCourseCount = mine.rows.length
   const coursePoints = sumCoursePoints(mine.rows)
   const completedCourses = mine.rows.filter((row) => row.complete).map((row) => ({ ...row, certificateId: row.certificate_id, score: row.score, points: row.points }))
-  const unread = notes.filter((n) => !readIds.includes(n.id)).length
+  const unread = useUnreadCount() // qo‘ng‘iroq va boshqa sahifalar bilan bir xil son
   const displayName = profile.name || (profile.accountLive ? 'Ism kiritilmagan' : 'Mehmon')
   const close = () => setSheet(null)
 
@@ -237,7 +237,7 @@ export default function MobileProfil() {
       {sheet === 'bonus' && <BonusSheet bonus={profile.bonus} log={bonusRes.data.map((r) => [r.reason, r.amount, when(r.created_at)])} error={bonusRes.error} onClose={close} />}
       {sheet === 'plus' && <PlusSheet plus={profile.plus} onClose={close} onToast={setToast} />}
       {sheet === 'notif' && <NotifSheet notif={profile.notif} onClose={close} />}
-      {sheet === 'inbox' && <InboxSheet items={notes} read={readIds} loading={notifRes.loading} error={notifRes.error} onMark={(ids) => markNotificationsRead(ids).then(() => setNotifTick((t) => t + 1), () => {})} onClose={close} onOpen={(n) => (n.to ? navigate(n.to) : setSheet(n.open))} />}
+      {sheet === 'inbox' && <InboxSheet items={notes} read={readIds} loading={notifRes.loading} error={notifRes.error} onMark={(ids) => markRead(ids).then(() => setNotifTick((t) => t + 1), () => {})} onClose={close} onOpen={(n) => (n.to ? navigate(n.to) : setSheet(n.open))} />}
       {sheet === 'lang' && <LangSheet lang={profile.lang} onClose={close} onToast={setToast} />}
       {sheet === 'help' && <HelpSheet onClose={close} />}
       {sheet === 'clinic' && (
