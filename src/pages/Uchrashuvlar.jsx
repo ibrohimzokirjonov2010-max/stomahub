@@ -238,7 +238,7 @@ function Week({ days, rows, focus, onFocus, onSlot, onVisit, clinic }) {
   return (
     <div className="min-w-0" data-testid="uch-week">
       <div ref={scroller} className="uch-scroll" data-testid="uch-scroll">
-        <div style={{ minWidth: days.length > 1 ? 56 + days.length * 128 : 0 }}>
+        <div style={{ minWidth: days.length > 1 ? 56 + days.length * (days.length > 5 ? 80 : 128) : 0 }}>
           <div className="uch-head grid" style={{ gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))` }}>
             <div className="uch-time" />
             {days.map((d) => (
