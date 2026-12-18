@@ -6,10 +6,11 @@ export const TYPES = [
   { id: 'online', label: 'Onlayn darslar' },
   { id: 'webinar', label: 'Vebinarlar' },
   { id: 'training', label: 'Amaliy treninglar' },
+  { id: 'own', label: 'Men yuklaganlar' },
   { id: 'cme', label: 'CME ballari' },
 ]
 
-export const TYPE_LABEL = { seminar: 'Seminar', online: 'Onlayn kurs', webinar: 'Vebinar', training: 'Amaliy trening' }
+export const TYPE_LABEL = { seminar: 'Seminar', online: 'Onlayn kurs', webinar: 'Vebinar', training: 'Amaliy trening', own: 'Men yuklagan' }
 export const TYPE_LINE = { seminar: 'seminarida ishtirok etgan', online: 'onlayn kursini muvaffaqiyatli yakunlagan', webinar: 'mavzusidagi vebinarni muvaffaqiyatli yakunlagan', training: 'amaliy treningini muvaffaqiyatli yakunlagan' }
 
 export const certs = []
@@ -43,14 +44,23 @@ export function hoursLine(c) {
 }
 
 export function accreditedCme(rows) {
-  return (rows || []).reduce((sum, row) => sum + (isCourseCertificate(row) ? 0 : (Number(row?.cme) || 0)), 0)
+  return (rows || []).reduce((sum, row) => sum + (isCourseCertificate(row) || row?.type === 'own' ? 0 : (Number(row?.cme) || 0)), 0)
 }
 
 // customer_certificates qatori → UI sertifikati (desktop + mobil bir xil manba)
 export function certFromRow(c, i = 0) {
   const courseId = String(c.courseId || c.course_id || '')
   const isSeminar = courseId.startsWith('seminar:') || c.kind === 'seminar'
+  const own = courseId.startsWith('own:') || c.kind === 'own'
   const iso = String(c.issuedAt || c.issued_at || '').slice(0, 10)
+  if (own) {
+    return {
+      id: c.id || `cert-${i}`, order: i + 1, title: c.title || 'Sertifikat', type: 'own', own: true,
+      speaker: '', date: uzDate(iso), iso: iso || '1970-01-01', place: c.place || '',
+      cme: 0, hours: Number(c.hours) || 0, holderName: '', scorePct: 0, code: '', theme: 'teal',
+      fileUrl: c.fileUrl || c.file_url || '', courseId,
+    }
+  }
   const kind = c.kind && TYPE_LINE[c.kind] ? c.kind : (isSeminar ? 'seminar' : 'online')
   const online = kind !== 'seminar' ? true : /onlayn|online/i.test(String(c.format || ''))
   return {

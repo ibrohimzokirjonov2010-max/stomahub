@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Award, Star, Clock, Search, ArrowUpDown, Eye, Download, QrCode, Calendar, MapPin, Monitor,
-  X, Minus, Plus, Maximize2, Copy, FileText, Building2, CircleCheck, Share2, Printer,
+  X, Minus, Plus, Maximize2, Copy, FileText, Building2, CircleCheck, Share2, Printer, Upload, Trash2,
 } from 'lucide-react'
+import OwnCertDialog from '../components/OwnCertDialog'
+import OwnCertThumb from '../components/OwnCertThumb'
+import { deleteOwnCertificate, openOwnCertificate } from '../ownCertificates'
 import ShopLayout from '../components/market/ShopLayout'
 import { ToothIcon } from '../components/icons'
 import { TYPES, TYPE_LABEL, TYPE_LINE, certs, STATS, certFromRow, hoursLine, isCourseCertificate, pointsBadge, accreditedCme } from '../sertifikatData'
@@ -34,15 +37,16 @@ function Board() {
   const fromProfile = (profile.certificates || []).map(certFromRow)
   const library = live ? fromProfile : certs
   const stats = live
-    ? { count: fromProfile.length, cme: accreditedCme(fromProfile), done: fromProfile.length }
+    ? { count: fromProfile.length, cme: accreditedCme(fromProfile), done: fromProfile.filter((c) => !c.own).length }
     : STATS
   const [params, setParams] = useSearchParams()
   const [type, setType] = useState('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('new')
   const [toast, setToast] = useState('')
+  const [adding, setAdding] = useState(false)
   const openId = params.get('cert')
-  const open = library.find((c) => c.id === openId) || null
+  const open = library.find((c) => c.id === openId && !c.own) || null
 
   const list = useMemo(() => {
     const text = query.trim().toLowerCase()
@@ -71,6 +75,11 @@ function Board() {
           <Stat icon={Star} value={stats.cme} label="CME ballari" />
           <Stat icon={Clock} value={stats.done} label="ta kurs yakunlangan" />
         </div>
+        {live && (
+          <button type="button" onClick={() => setAdding(true)} className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white shadow-card">
+            <Upload className="size-4" /> Sertifikat qo‘shish
+          </button>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -93,10 +102,12 @@ function Board() {
       </div>
 
       {list.length === 0 ? (
-        <p className="mt-6 rounded-2xl bg-white p-8 text-center text-[13px] text-muted shadow-card">{live ? 'Hali sertifikat yo‘q. Seminar yoki kursni yakunlagach, u shu yerda saqlanadi.' : 'Sertifikat topilmadi.'}</p>
+        <p className="mt-6 rounded-2xl bg-white p-8 text-center text-[13px] text-muted shadow-card">{live ? (type === 'own' ? 'Hali o‘zingiz yuklagan sertifikat yo‘q. “Sertifikat qo‘shish” tugmasi bilan qo‘shing.' : 'Hali sertifikat yo‘q. Seminar yoki kursni yakunlagach, u shu yerda saqlanadi. Boshqa joyda olganingizni “Sertifikat qo‘shish” orqali yuklang.') : 'Sertifikat topilmadi.'}</p>
       ) : (
         <div className="cert-grid mt-4">
-          {list.map((c) => (
+          {list.map((c) => c.own ? (
+            <OwnCard key={c.id} c={c} onToast={ping} />
+          ) : (
             <article key={c.id} className="rounded-2xl bg-white p-2.5 shadow-card">
               <button type="button" onClick={() => show(c)} className="relative block w-full overflow-hidden rounded-xl text-left" aria-label={`${c.title} sertifikatini ko‘rish`}>
                 <Certificate c={c} />
@@ -119,8 +130,36 @@ function Board() {
       )}
 
       {open && <Viewer c={open} onClose={close} onToast={ping} />}
+      {adding && <OwnCertDialog onClose={() => setAdding(false)} onDone={ping} />}
       {toast && <p className="fixed bottom-4 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[12.5px] text-white">{toast}</p>}
     </div>
+  )
+}
+
+function OwnCard({ c, onToast }) {
+  const [busy, setBusy] = useState(false)
+  const view = () => openOwnCertificate(c).catch((e) => onToast(e.message))
+  const remove = async () => {
+    if (!window.confirm(`“${c.title}” sertifikatini o‘chirasizmi?`)) return
+    setBusy(true)
+    try { await deleteOwnCertificate(c); onToast('Sertifikat o‘chirildi') } catch (e) { onToast(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <article className="rounded-2xl bg-white p-2.5 shadow-card">
+      <button type="button" onClick={view} className="block w-full overflow-hidden rounded-xl text-left" aria-label={`${c.title} faylini ochish`}>
+        <OwnCertThumb c={c} />
+      </button>
+      <h3 className="mt-2 truncate text-[13.5px] font-bold">{c.title}</h3>
+      <p className="truncate text-[11.5px] text-muted">{[TYPE_LABEL.own, c.place].filter(Boolean).join(' · ')}</p>
+      <p className="mt-1 flex items-center gap-4 text-[11.5px] text-ink-2">
+        <span className="inline-flex items-center gap-1"><Calendar className="size-3.5 text-muted" /> {c.date}</span>
+        {c.hours > 0 && <span className="inline-flex items-center gap-1"><Clock className="size-3.5 text-muted" /> {c.hours} soat</span>}
+      </p>
+      <div className="mt-2 flex gap-1.5">
+        <button type="button" onClick={view} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-[#f0f8f7] text-[12px] font-semibold text-sea"><Eye className="size-3.5" /> Faylni ochish</button>
+        <button type="button" onClick={remove} disabled={busy} aria-label="O‘chirish" className="grid size-8 place-items-center rounded-lg bg-[#fef3f2] text-[#b42318] disabled:opacity-60"><Trash2 className="size-4" /></button>
+      </div>
+    </article>
   )
 }
 
