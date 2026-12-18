@@ -236,19 +236,27 @@ update storage.buckets
  where id = 'seller-media';
 
 -- 12 ------------------------------------------------------------------------
-create or replace function public.reserved_email_guard()
+-- GoTrue created_by belgisini qatorni qo‘shgandan keyin, o‘sha tranzaksiya ichida yozadi.
+-- Shuning uchun tekshiruv tranzaksiya oxirida (deferred) qilinadi: server ochgan hisob o‘tadi,
+-- ommaviy parol bilan ro‘yxatdan o‘tish esa rad etiladi.
+drop trigger if exists auth_users_reserved_email on auth.users;
+drop function if exists public.reserved_email_guard();
+create or replace function public.reserved_email_guard_commit()
 returns trigger language plpgsql security definer set search_path = public as $$
+declare cur auth.users;
 begin
-  if lower(coalesce(new.email, '')) ~ '@(phone|telegram)\.stomahub\.uz$'
-     and (tg_op = 'INSERT' or lower(coalesce(old.email, '')) is distinct from lower(new.email))
-     and coalesce(new.raw_app_meta_data->>'created_by', '') <> 'server' then
+  select * into cur from auth.users where id = new.id;
+  if found
+     and lower(coalesce(cur.email, '')) ~ '@(phone|telegram)\.stomahub\.uz$'
+     and coalesce(cur.raw_app_meta_data->>'created_by', '') <> 'server' then
     raise exception 'Bu email manzilini ishlatib bo‘lmaydi';
   end if;
-  return new;
+  return null;
 end $$;
-drop trigger if exists auth_users_reserved_email on auth.users;
-create trigger auth_users_reserved_email before insert or update of email on auth.users
-  for each row execute function public.reserved_email_guard();
+drop trigger if exists auth_users_reserved_email_commit on auth.users;
+create constraint trigger auth_users_reserved_email_commit after insert or update of email on auth.users
+  deferrable initially deferred
+  for each row execute function public.reserved_email_guard_commit();
 
 -- 13 ------------------------------------------------------------------------
 update auth.users
