@@ -4,7 +4,7 @@ import { planToPay, tabFromUrl } from '../components/crm/patientRecords'
 import {
   AlertTriangle, Calendar, Camera, ChevronRight, MapPin, Phone, Send,
 } from 'lucide-react'
-import { getBemor, patchBemor, som, statusClass, useBemorlar } from '../bemorData'
+import { getBemor, patchBemor, som, STATUSES, statusClass, useBemorlar } from '../bemorData'
 import AppointmentForm from '../components/crm/AppointmentForm'
 import PaymentForm from '../components/crm/PaymentForm'
 import { savePatientPayment } from '../components/crm/syncPatientRecords'
@@ -155,7 +155,8 @@ function BemorView({ id }) {
               {p.telegram && <span className="inline-flex items-center gap-1"><Send className="size-3.5 text-sea" /> Telegram: {p.telegram}</span>}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {(p.tags || []).map((t) => (
+              {p.status && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusClass[p.status] || 'bg-sea-50 text-sea'}`}>{p.status}</span>}
+              {(p.tags || []).filter((t) => !STATUSES.includes(t) && t !== p.status).map((t) => (
                 <span key={t} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${t === 'Faol bemor' ? statusClass.Faol : t === 'VIP' ? 'bg-[#fff3d6] text-[#b07d00]' : 'bg-sea-50 text-sea'}`}>{t}</span>
               ))}
             </div>

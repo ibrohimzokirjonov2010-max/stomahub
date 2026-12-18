@@ -143,7 +143,7 @@ export default function Ombor() {
                 </div>
               </div>
               <div className="bemor-scroll">
-                <table className="bemor-table text-[12.5px]">
+                <table className="bemor-table text-[12.5px]" style={{ minWidth: 640 }}>
                   <thead>
                     <tr className="border-y border-line text-left text-[11px] text-muted">
                       <th className="w-8 px-3 py-2"><input type="checkbox" checked={slice.length > 0 && slice.every((r) => checked[r.id])} onChange={(e) => {
@@ -155,7 +155,7 @@ export default function Ombor() {
                         })
                       }} aria-label="Hammasini tanlash" /></th>
                       {/* 1440px da hammasi sig‘ishi uchun: SKU nom ostida, zahira "bor / min" bitta ustunda */}
-                      {['#', 'Mahsulot', 'Kategoriya', 'Zahira / min', 'Yaroqlilik muddati', 'Yetkazib beruvchi', 'Holat', ''].map((h, k) => <th key={h || k} className="px-2 py-2 font-medium">{h}</th>)}
+                      {['#', 'Mahsulot', 'Kategoriya', 'Zahira / min', 'Yaroqlilik muddati', 'Holat', ''].map((h, k) => <th key={h || k} className="px-2 py-2 font-medium">{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
@@ -170,14 +170,13 @@ export default function Ombor() {
                               <Thumb src={r.image} name={r.name} />
                               <span className="min-w-0">
                                 <b className="block break-words leading-snug" title={r.name}>{r.name}</b>
-                                <span className="block truncate text-[11px] text-muted">{[r.pack, r.sku].filter(Boolean).join(' · ')}</span>
+                                <span className="block text-[11px] text-muted">{[r.supplier, r.pack, r.sku].filter(Boolean).join(' · ')}</span>
                               </span>
                             </span>
                           </td>
                           <td className="px-2 py-2 text-ink-2" style={{ minWidth: 90 }}>{r.category}</td>
                           <td className="whitespace-nowrap px-2 py-2"><b style={{ color: r.qty < r.min ? '#dc2626' : '#0b1f3a' }}>{r.qty}</b><span className="text-muted"> / {r.min} {r.unit || ''}</span></td>
                           <td className="whitespace-nowrap px-2 py-2" title={r.expiry || undefined}>{expiryUz(r.expiry)}</td>
-                          <td className="px-2 py-2">{r.supplier}</td>
                           <td className="px-2 py-2"><span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: st.bg, color: st.color }}>{st.label}</span></td>
                           <td className="px-2 py-2">
                             <button type="button" aria-label="Amallar" onClick={(e) => {
@@ -189,8 +188,8 @@ export default function Ombor() {
                         </tr>
                       )
                     })}
-                    {!ready && Array.from({ length: 4 }, (_, i) => <tr key={`sk${i}`} className="border-b border-line"><td colSpan={9} className="px-3 py-3"><div className="h-5 animate-pulse rounded bg-[#eef3f6]" /></td></tr>)}
-                    {ready && slice.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-muted">{rows.length ? 'Mahsulot topilmadi' : 'Ombor bo‘sh. “Yangi mahsulot” yoki “Excel (CSV) import” orqali qo‘shing.'}</td></tr>}
+                    {!ready && Array.from({ length: 4 }, (_, i) => <tr key={`sk${i}`} className="border-b border-line"><td colSpan={8} className="px-3 py-3"><div className="h-5 animate-pulse rounded bg-[#eef3f6]" /></td></tr>)}
+                    {ready && slice.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-muted">{rows.length ? 'Mahsulot topilmadi' : 'Ombor bo‘sh. “Yangi mahsulot” yoki “Excel (CSV) import” orqali qo‘shing.'}</td></tr>}
                   </tbody>
                 </table>
               </div>
