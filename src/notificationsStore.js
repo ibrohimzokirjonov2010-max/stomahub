@@ -6,8 +6,8 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from './supabaseClient'
 import { fetchNotifications, markNotificationsRead } from './buyerApi'
-import { profileStore } from './profileStore'
-import { freshUnread, markLocalRead, mergeNotification } from './lib/notifyModel'
+import { profileStore, useProfile } from './profileStore'
+import { cleanNotification, countUnread, freshUnread, markLocalRead, mergeNotification } from './lib/notifyModel'
 
 let state = { uid: null, items: [], loaded: false, live: false }
 const listeners = new Set()
@@ -46,7 +46,7 @@ async function reload({ toast = true } = {}) {
 }
 
 function onInsert(payload) {
-  const row = payload?.new
+  const row = cleanNotification(payload?.new)
   if (!row?.id || row.user_id !== state.uid) return
   const known = state.items.some((n) => n.id === row.id)
   commit({ items: mergeNotification(state.items, row) })
@@ -117,4 +117,11 @@ export function __announceForDemo(row) {
 
 export function useNotifications() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, getNotifications)
+}
+
+/** Ilova bo‘ylab yagona o‘qilmaganlar soni (qo‘ng‘iroq, profil, kuzatish sahifasi — hammasi bir xil). */
+export function useUnreadCount() {
+  const { items } = useNotifications()
+  const profile = useProfile()
+  return countUnread(items, profile.readNotifs || [])
 }

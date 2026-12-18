@@ -1,5 +1,5 @@
 import { useMarket } from '../buyerApi'
-import { useNotifications } from '../notificationsStore'
+import { markRead, useNotifications, useUnreadCount } from '../notificationsStore'
 import { useEffect, useRef, useState } from 'react'
 
 import MapPicker, { MapPreview } from '../components/MapPicker'
@@ -140,7 +140,7 @@ function Board({ initial }) {
   const liveNotifs = useNotifications() // yangi bildirishnoma kelsa ro‘yxat darhol yangilansin
 
   const notifRes = useRemote(() => (profile.accountLive ? fetchNotifications() : Promise.resolve([])), [profile.accountLive, notifTick, liveNotifs.items.length])
-  const unread = (notifRes.data || []).filter((n) => !n.read_at && !(profile.readNotifs || []).includes(n.id)).length
+  const unread = useUnreadCount() // qo‘ng‘iroqdagi son bilan bir xil
 
   useEffect(() => { setTab(initial) }, [initial])
   useEffect(() => {
@@ -487,6 +487,7 @@ function Board({ initial }) {
               read={profile.readNotifs || []}
               onMark={async (ids) => {
                 await markNotificationsRead(ids)
+                await markRead(ids) // umumiy hisoblagich ham darhol yangilansin
                 profileStore.update({ readNotifs: [...new Set([...(profile.readNotifs || []), ...ids])] })
                 setNotifTick((t) => t + 1)
               }}

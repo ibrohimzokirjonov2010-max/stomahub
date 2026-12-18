@@ -14,6 +14,8 @@ import { MenuDrawer } from './MobileKategoriyalar'
 import { DetailSheet, timeline } from './MobileBuyurtmalar'
 import CourierCard from '../CourierCard'
 import { orderShopSummary } from '../../lib/orderShops'
+import { useUnreadCount } from '../../notificationsStore'
+import { badgeText } from '../../lib/notifyModel'
 
 const teal = 'text-[#0b6d73]'
 const navy = 'text-[#0d2a4a]'
@@ -66,6 +68,7 @@ export default function MobileKuzatish() {
   const profile = useProfile()
   const { items, add } = useCart()
   const order = allOrders(profile).find((o) => o.id === id)
+  const unread = useUnreadCount()
   const [menu, setMenu] = useState(false)
   const [sheet, setSheet] = useState(null)
   const [chat, setChat] = useState(null)
@@ -107,7 +110,7 @@ export default function MobileKuzatish() {
         </button>
         <button type="button" onClick={() => navigate('/profil', { state: { sheet: 'inbox' } })} aria-label="Bildirishnomalar" className={`relative grid size-10 place-items-center rounded-full ${navy}`}>
           <Bell className="size-[22px]" />
-          <CountBadge>3</CountBadge>
+          {unread > 0 && <CountBadge>{badgeText(unread)}</CountBadge>}
         </button>
       </div>
     </header>
