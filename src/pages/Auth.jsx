@@ -34,6 +34,7 @@ const COPY = {
     organizer: 'Tashkilotchi',
     telegram: 'Telegram orqali kirish',
     phoneLead: 'Telefon orqali kirish',
+    codeSentHint: 'Kod Telegram botga yuborildi. Kod kelmasa, avval botda telefon raqamingizni ulang va kodni qayta so‘rang.',
     sendCode: 'Kod yuborish',
     code: 'Tasdiqlash kodi',
     codePh: '6 xonali kod',
@@ -90,6 +91,7 @@ const COPY = {
     organizer: 'Организатор',
     telegram: 'Войти через Telegram',
     phoneLead: 'Вход по телефону',
+    codeSentHint: 'Код отправлен в Telegram-бот. Если код не пришёл, сначала привяжите номер в боте и запросите код снова.',
     sendCode: 'Отправить код',
     code: 'Код подтверждения',
     codePh: '6 цифр',
@@ -146,6 +148,7 @@ const COPY = {
     organizer: 'Organizer',
     telegram: 'Continue with Telegram',
     phoneLead: 'Sign in with phone',
+    codeSentHint: 'The code was sent to the Telegram bot. If it does not arrive, link your phone in the bot first and request the code again.',
     sendCode: 'Send code',
     code: 'Confirmation code',
     codePh: '6-digit code',
@@ -342,7 +345,8 @@ function Auth({ mode }) {
       const json = await res.json()
       if (!res.ok || !json.ok) throw new Error(json.error || 'Kod yuborilmadi')
       setOtpSent(true)
-      setInfo(t.phoneLead)
+      // server raqam botga ulanganmi-yo‘qmi aytmaydi — har doim shu izoh
+      setInfo(t.codeSentHint)
     } catch (error) {
       setErr(error.message)
     } finally {
