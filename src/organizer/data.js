@@ -89,13 +89,7 @@ const GIVEN = ['Mohira', 'Sardor', 'Dilnoza', 'Behzod', 'Sevinch', 'Jamshid', 'M
 const FAMILY = []
 const TICKET_NAMES = ['Standart', 'VIP', 'Student', 'Guruh']
 
-export const PAY_LABEL = {
-  paid: 'To‘lov qilingan',
-  wait: 'To‘lov kutilmoqda',
-  unpaid: 'To‘lov qilinmagan',
-  cancel: 'Bekor qilingan',
-  refund: 'Qaytarilgan',
-}
+export { PAY_LABEL } from './status.js'
 
 /** @type {Array<{id: number, name: string, clinic: string, phone: string, email: string, ticket: string, pay: PayState, registered: string, city: string, role: string, avatar: string}>} */
 export const PARTICIPANTS = []

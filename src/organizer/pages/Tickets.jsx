@@ -61,8 +61,9 @@ function DesktopTickets() {
   const q = (query || '').trim().toLowerCase()
   const rows = all.filter((t) => !q || `${t.name} ${t.note || ''}`.toLowerCase().includes(q))
   const seats = all.reduce((n, t) => n + (Number(t.total || t.seats) || 0), 0)
-  const sold = all.reduce((n, t) => n + (Number(t.sold) || 0), 0)
-  const revenue = all.reduce((n, t) => n + (Number(t.sold) || 0) * (Number(t.price) || 0), 0)
+  // Sotilgan va tushum — seminar bo‘yicha yagona hisob (reconcileSeminar: faol ishtirokchilar, muvaffaqiyatli to‘lovlar)
+  const sold = Number(sem?.sold ?? all.reduce((n, t) => n + (Number(t.sold) || 0), 0)) || 0
+  const revenue = Number(sem?.revenue ?? all.reduce((n, t) => n + (Number(t.sold) || 0) * (Number(t.price) || 0), 0)) || 0
   const left = Math.max(0, seats - sold)
 
   const commit = (next) => { if (sem) saveTickets(sem.id, next) }
@@ -264,7 +265,7 @@ function MobileTickets() {
   }))
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
-  const sold = all.reduce((s, t) => s + (t.sold || 0), 0)
+  const sold = Number(sem?.sold ?? all.reduce((s, t) => s + (t.sold || 0), 0)) || 0
   const total = all.reduce((s, t) => s + (t.total || 0), 0)
   const rows = all
 
