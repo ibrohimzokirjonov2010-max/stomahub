@@ -119,6 +119,12 @@ async function maybe(admin, table, column, value, columns) {
   return data
 }
 
+async function listUserJobs(admin, userId) {
+  const { data, error } = await admin.from('course_quiz_jobs').select('*').eq('created_by', userId).order('created_at', { ascending: false }).limit(40)
+  if (error) throw mapDb(error)
+  return data || []
+}
+
 async function listJobs(admin, lessonId) {
   const { data, error } = await admin.from('course_quiz_jobs').select('*').eq('lesson_id', lessonId).order('created_at', { ascending: false }).limit(40)
   if (error) throw mapDb(error)
@@ -557,9 +563,11 @@ export async function beginQuizGeneration(deps, { userId, lessonId }) {
   const active = recent.find((job) => !['ready', 'failed'].includes(job.status))
   if (active) return { ok: true, job: publicJob(active), reused: true }
   const dayAgo = deps.now() - 24 * 60 * 60 * 1000
-  const used = recent.filter((job) => Date.parse(job.created_at) >= dayAgo && countsTowardLimit(job)).length
+  // The daily limit is per user (all of their lessons), not per lesson.
+  const mine = await listUserJobs(deps.admin, userId)
+  const used = mine.filter((job) => Date.parse(job.created_at) >= dayAgo && countsTowardLimit(job)).length
   if (used >= QUIZ_DAILY_LIMIT) {
-    throw fail(429, 'Bu dars uchun kunlik limit (3 marta) tugadi. Ertaga qayta urinib ko‘ring.', 'rate_limit')
+    throw fail(429, 'Kunlik limit (3 marta) tugadi. Ertaga qayta urinib ko‘ring.', 'rate_limit')
   }
   const { data, error } = await deps.admin.from('course_quiz_jobs').insert({
     lesson_id: lessonId,
