@@ -3,6 +3,7 @@ import { toE164 } from '../lib/phoneUz'
 import { SELLER_APPLICATION, SELLER_REGISTER, UZ_REGIONS } from './sellerConfig'
 import { canUseOrganizer } from '../sessionStore'
 import { loadOrgPrefill } from './api'
+import { publicEmail } from '../lib/techEmail'
 
 export const ORG_DIRECTIONS = ['Terapevtik stomatologiya', 'Endodontiya', 'Jarrohlik va implantologiya', 'Ortopediya', 'Ortodontiya', 'Parodontologiya', 'Bolalar stomatologiyasi', 'Estetik stomatologiya', 'Dental laboratoriya', 'Klinika boshqaruvi', 'Aralash (bir nechta yo‘nalish)']
 
@@ -64,7 +65,7 @@ export const ORGANIZER_APPLICATION = {
     const g = s.address ? s.address.match(/\[geo:(-?[\d.]+),(-?[\d.]+)\]/) : null
     return {
       full_name: s.owner_name || p.full_name || p.name || '', phone: s.phone || p.phone || '',
-      email: /@telegram\.stomahub\.uz$/.test(p.email || '') ? '' : (s.email || p.email || ''),
+      email: publicEmail(s.email || p.email),
       shop_name: s.org_name || '', category: '', description: s.description || '', region: '',
       address: (s.address || '').replace(/\s*\[geo:[^\]]*\]/, ''), lat: g ? +g[1] : null, lng: g ? +g[2] : null,
       instagram: s.instagram || '', telegram: s.telegram || '', website: s.website || '', legal_type: '', stir: '',

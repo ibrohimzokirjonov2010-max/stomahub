@@ -20,6 +20,7 @@ import { register, useSeminarStore } from './seminarStore'
 import { useSession, profileName } from '../../sessionStore'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../PhoneInput'
 import SeminarPosterFrame from '../SeminarPosterFrame'
+import { publicEmail } from '../../lib/techEmail'
 
 const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', 'Farg‘ona', 'Qarshi', 'Nukus', 'Urganch', 'Termiz']
 const SPECS = ['Implantolog', 'Terapevt', 'Ortoped', 'Ortodont', 'Jarroh', 'Endodontist', 'Parodontolog', 'Bolalar stomatologi', 'Gigiyenist', 'Talaba']
@@ -144,7 +145,7 @@ function RegView({ id, seminar, profile }) {
   const fromProfile = (p) => ({
     name: profileName(p),
     phone: extractUzLocalDigits(String(p?.phone || '')),
-    email: String(p?.email || '').trim(),
+    email: publicEmail(p?.email),
     city: String(p?.city || '').trim(),
     clinic: String(p?.clinic || '').trim(),
     spec: String(p?.specialty || '').trim(),

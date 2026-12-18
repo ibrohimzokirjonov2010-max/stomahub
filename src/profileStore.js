@@ -5,6 +5,7 @@ import { supabase } from './supabaseClient'
 import { currentUid, isDemoUser, onAccount, uploadAvatar } from './recordSync'
 import { askLogin } from './loginPrompt'
 import { looksLikeDemoName } from './demoPurge'
+import { publicEmail } from './lib/techEmail'
 
 const KEY = 'stomahub-profile'
 
@@ -141,7 +142,6 @@ async function pushProfile() {
     clinic: state.clinic,
     city: state.city,
     district: state.district,
-    email: state.email,
     lang: state.lang,
     license: state.license || '',
     experience_years: Number(state.experience) || 0,
@@ -151,6 +151,8 @@ async function pushProfile() {
     prefs,
     updated_at: new Date().toISOString(),
   }
+  // Bo‘sh email yuborilmaydi: telefon/Telegram hisobidagi ichki manzil bazada qolsin
+  if (String(state.email || '').trim()) patch.email = String(state.email).trim()
   if (phone && (isDemoUser() || phone !== normalizePhone(DEFAULT.phone))) patch.phone = phone
   const stripV2 = (obj) => {
     const next = { ...obj }
@@ -458,7 +460,7 @@ async function hydrateProfile(nextUid, opts = {}) {
     city: profile?.city || '',
     district: profile?.district || '',
     phone: localPhone(profile?.phone),
-    email: profile?.email || '',
+    email: publicEmail(profile?.email),
     avatar: profile?.avatar_url || '',
     license: profile?.license || '',
     experience: profile?.experience_years ? String(profile.experience_years) : '',

@@ -1,6 +1,7 @@
 // Seller application config. An organizer version = another config object with kind 'organizer'
 // and requestRpc 'request_organizer_role'. RoleApplication renders any such config.
 import { isCompleteUzPhone, toE164 } from '../lib/phoneUz'
+import { publicEmail } from '../lib/techEmail'
 
 export const UZ_REGIONS = ['Toshkent shahri', 'Toshkent viloyati', 'Andijon viloyati', 'Buxoro viloyati', 'Farg‘ona viloyati', 'Jizzax viloyati', 'Xorazm viloyati', 'Namangan viloyati', 'Navoiy viloyati', 'Qashqadaryo viloyati', 'Qoraqalpog‘iston Respublikasi', 'Samarqand viloyati', 'Sirdaryo viloyati', 'Surxondaryo viloyati']
 export const SELLER_CATEGORIES = ['Stomatologik materiallar', 'Asbob-uskunalar', 'Stomatologik jihozlar', 'Implantlar va ortopediya', 'Ortodontiya', 'Gigiyena va sterilizatsiya', 'Bir martalik vositalar', 'Dental laboratoriya', 'Aralash (bir nechta yo‘nalish)']
@@ -53,7 +54,7 @@ export const SELLER_APPLICATION = {
     const g = s.address ? s.address.match(/\[geo:(-?[\d.]+),(-?[\d.]+)\]/) : null
     return {
       full_name: s.owner_name || p.full_name || p.name || '', phone: s.phone || p.phone || '',
-      email: /@telegram\.stomahub\.uz$/.test(p.email || '') ? '' : (p.email || ''),
+      email: publicEmail(p.email),
       shop_name: p.shop_name || '', category: '', description: s.description || '', region: '',
       address: (s.address || '').replace(/\s*\[geo:[^\]]*\]/, ''), lat: g ? +g[1] : null, lng: g ? +g[2] : null,
       instagram: s.instagram || '', telegram: s.telegram || '', website: s.website || '', legal_type: '', stir: '',
