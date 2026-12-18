@@ -132,7 +132,7 @@ export default function Mijozlar() {
             <button key={c.id} type="button" onClick={() => open(c)} className={`${card} flex w-full items-center gap-3 p-3 text-left ${c.blocked ? 'opacity-60' : ''}`}>
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#E3F4F2] text-[16px] font-semibold text-[#0F766E]">{initials(c.contact_person || c.name)}</span>
               <div className="min-w-0 flex-1 text-[12px] text-[#5C6E80]">
-                <div className="flex items-center gap-1.5"><span className="truncate text-[14.5px] font-bold text-[#10283F]">{c.contact_person || c.name}</span><SourceBadge c={c} /></div>
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span className="max-w-full truncate text-[14.5px] font-bold text-[#10283F]">{c.contact_person || c.name}</span><SourceBadge c={c} /></div>
                 {c.contact_person && <div className="truncate">{c.name}</div>}
                 <div className="flex items-center gap-1.5"><Phone className="size-3.5 text-[#0F766E]" />{c.phone || '—'}</div>
                 <div className="flex items-center gap-1.5 truncate"><MapPin className="size-3.5 text-[#0F766E]" />{placeLabel(c)}</div>

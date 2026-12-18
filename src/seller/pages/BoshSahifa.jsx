@@ -40,11 +40,11 @@ export default function BoshSahifa() {
       {banner}
       <Greeting shop={shop} openQuick={openQuick} />
       <div className="mt-6"><StatCards stats={stats} /></div>
-      <div className="mt-4 grid grid-cols-[1.65fr_1fr] gap-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.65fr_1fr] [&>*]:min-w-0">
         <RecentOrders orders={data.orders.slice(0, 5)} onOpen={openOrder} />
         <LowStock products={lowStock} />
       </div>
-      <div className="mt-4 grid grid-cols-[1.05fr_0.6fr_0.78fr] gap-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[1.05fr_0.6fr_0.78fr] [&>*]:min-w-0">
         <RecentReviews reviews={data.reviews.slice(0, 3)} products={data.products} />
         <SalesActivity stats={stats} />
         <InfoCards />
@@ -66,7 +66,7 @@ function DashSkeleton({ mobile }) {
     <div aria-busy="true" aria-label="Yuklanmoqda" className="mx-auto max-w-[1400px]">
       <Sk className="h-[88px]" />
       <div className="mt-6 grid grid-cols-4 gap-4">{[0, 1, 2, 3].map((i) => <Sk key={i} className="h-[112px]" />)}</div>
-      <div className="mt-4 grid grid-cols-[1.65fr_1fr] gap-4"><Sk className="h-[320px]" /><Sk className="h-[320px]" /></div>
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.65fr_1fr] [&>*]:min-w-0"><Sk className="h-[320px]" /><Sk className="h-[320px]" /></div>
     </div>
   )
 }
