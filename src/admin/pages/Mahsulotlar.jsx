@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Package } from 'lucide-react'
 import { adminQueue, adminReview } from '../api'
 import { PRODUCT_STATUS, som } from '../format'
+import { SafeImg } from '../components/ui'
 
 /** Mavjud /admin/mahsulotlar mantig‘i — yangi admin layout ichida. */
 export default function Mahsulotlar() {
@@ -73,9 +74,8 @@ export default function Mahsulotlar() {
       <ul className="mt-4 flex flex-col gap-3">
         {shown.map((row) => (
           <li key={row.id} className="flex gap-3 rounded-2xl border border-[#E6EEF0] bg-white p-3 shadow-sm">
-            {row.image_url
-              ? <img src={row.image_url} alt="" className="size-20 shrink-0 rounded-lg object-cover" />
-              : <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><Package className="size-6 text-[#0F766E]/60" /></div>}
+            <SafeImg src={row.image_url} className="size-20 shrink-0 rounded-lg object-cover" iconClass="size-6"
+              fallback={!row.image_url ? <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><Package className="size-6 text-[#0F766E]/60" /></div> : null} />
             <div className="min-w-0 flex-1">
               <p className="font-bold text-[#10283F]">{row.name}</p>
               <p className="text-[12px] text-[#5C6E80]">{row.shop_name} · {row.category} · {row.brand || '—'} · {som(row.price)} · {row.stock} dona</p>
@@ -83,12 +83,15 @@ export default function Mahsulotlar() {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.status === 'review' ? 'bg-[#FFEDD5] text-[#C2410C]' : row.status === 'active' ? 'bg-[#E3F4F1] text-[#0F766E]' : row.status === 'rejected' ? 'bg-[#FDE8E8] text-[#b42318]' : 'bg-[#EEF2F4] text-[#5C6E80]'}`}>{PRODUCT_STATUS[row.status]?.label || row.status}</span>
                 {row.status === 'rejected' && row.reject_reason && <span className="text-[12px] text-[#b42318]">Sabab: {row.reject_reason}</span>}
-                {row.status === 'review' && (<>
-                <button type="button" disabled={busy === row.id} onClick={() => act(row, true)} className="h-9 rounded-lg bg-[#0F766E] px-4 text-[13px] font-semibold text-white disabled:opacity-60">Tasdiqlash</button>
-                <input value={reasons[row.id] || ''} onChange={(e) => setReasons((r) => ({ ...r, [row.id]: e.target.value }))} placeholder="Rad etish sababi" className="h-9 min-w-0 flex-1 rounded-lg border border-[#e6ebf2] px-2 text-[13px]" />
-                <button type="button" disabled={busy === row.id} onClick={() => act(row, false)} className="h-9 rounded-lg border border-[#f3c2c2] px-4 text-[13px] font-semibold text-[#b42318] disabled:opacity-60">Rad etish</button>
-                </>)}
               </div>
+              {row.status === 'review' && (
+                // telefonda ustma-ust: sabab maydoni to‘liq kenglikda (avval faqat "Rad" ko‘rinardi)
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                  <button type="button" disabled={busy === row.id} onClick={() => act(row, true)} className="h-9 rounded-lg bg-[#0F766E] px-4 text-[13px] font-semibold text-white disabled:opacity-60">Tasdiqlash</button>
+                  <input value={reasons[row.id] || ''} onChange={(e) => setReasons((r) => ({ ...r, [row.id]: e.target.value }))} placeholder="Rad etish sababi" aria-label="Rad etish sababi" className="h-9 w-full min-w-0 rounded-lg border border-[#e6ebf2] px-2 text-[13px] sm:w-auto sm:min-w-[200px] sm:flex-1" />
+                  <button type="button" disabled={busy === row.id} onClick={() => act(row, false)} className="h-9 rounded-lg border border-[#f3c2c2] px-4 text-[13px] font-semibold text-[#b42318] disabled:opacity-60">Rad etish</button>
+                </div>
+              )}
             </div>
           </li>
         ))}
