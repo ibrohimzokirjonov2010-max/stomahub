@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle, Box, Calendar, Check, ChevronLeft, ChevronRight, ClipboardCheck, FileUp, ImagePlus, LayoutGrid, MapPin, MoreHorizontal, Package, Plus, Search, SlidersHorizontal, X,
@@ -10,6 +10,7 @@ import {
 } from '../omborData'
 import { useBlobsReady } from '../recordSync'
 import { tashkentToday } from '../tashkentDate'
+import { expiryUz, stockMove } from '../omborMove'
 
 export default function Ombor() {
   const rows = useOmbor()
@@ -32,7 +33,15 @@ export default function Ombor() {
   const [catsOpen, setCatsOpen] = useState(false)
   const [checked, setChecked] = useState({})
   const [importRows, setImportRows] = useState(null)
+  const [move, setMove] = useState(null)
   const fileRef = useRef(null)
+  // Escape — qator menyusini yopadi
+  useEffect(() => {
+    if (!menu) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setMenu(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menu])
 
   const query = `${headerQ} ${q}`.trim().toLowerCase()
   const filtered = useMemo(() => rows.filter((r) => {
@@ -145,7 +154,8 @@ export default function Ombor() {
                           return next
                         })
                       }} aria-label="Hammasini tanlash" /></th>
-                      {['#', 'Mahsulot', 'Kategoriya', 'SKU', 'Zahira', 'Min. zahira', 'Yaroqlilik muddati', 'Yetkazib beruvchi', 'Holat', 'Amallar'].map((h) => <th key={h} className="px-2 py-2 font-medium">{h}</th>)}
+                      {/* 1440px da hammasi sig‘ishi uchun: SKU nom ostida, zahira "bor / min" bitta ustunda */}
+                      {['#', 'Mahsulot', 'Kategoriya', 'Zahira / min', 'Yaroqlilik muddati', 'Yetkazib beruvchi', 'Holat', ''].map((h, k) => <th key={h || k} className="px-2 py-2 font-medium">{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
@@ -159,16 +169,14 @@ export default function Ombor() {
                             <span className="flex min-w-0 items-center gap-2">
                               <Thumb src={r.image} name={r.name} />
                               <span className="min-w-0">
-                                <b className="block truncate">{r.name}</b>
-                                <span className="block truncate text-[11px] text-muted">{r.pack}</span>
+                                <b className="block break-words leading-snug" title={r.name}>{r.name}</b>
+                                <span className="block truncate text-[11px] text-muted">{[r.pack, r.sku].filter(Boolean).join(' · ')}</span>
                               </span>
                             </span>
                           </td>
-                          <td className="px-2 py-2 text-ink-2">{r.category}</td>
-                          <td className="whitespace-nowrap px-2 py-2">{r.sku}</td>
-                          <td className="px-2 py-2 font-bold" style={{ color: r.qty < r.min ? '#dc2626' : '#0b1f3a' }}>{r.qty}</td>
-                          <td className="px-2 py-2">{r.min}</td>
-                          <td className="whitespace-nowrap px-2 py-2">{r.expiry || '—'}</td>
+                          <td className="px-2 py-2 text-ink-2" style={{ minWidth: 90 }}>{r.category}</td>
+                          <td className="whitespace-nowrap px-2 py-2"><b style={{ color: r.qty < r.min ? '#dc2626' : '#0b1f3a' }}>{r.qty}</b><span className="text-muted"> / {r.min} {r.unit || ''}</span></td>
+                          <td className="whitespace-nowrap px-2 py-2" title={r.expiry || undefined}>{expiryUz(r.expiry)}</td>
                           <td className="px-2 py-2">{r.supplier}</td>
                           <td className="px-2 py-2"><span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: st.bg, color: st.color }}>{st.label}</span></td>
                           <td className="px-2 py-2">
@@ -181,8 +189,8 @@ export default function Ombor() {
                         </tr>
                       )
                     })}
-                    {!ready && Array.from({ length: 4 }, (_, i) => <tr key={`sk${i}`} className="border-b border-line"><td colSpan={11} className="px-3 py-3"><div className="h-5 animate-pulse rounded bg-[#eef3f6]" /></td></tr>)}
-                    {ready && slice.length === 0 && <tr><td colSpan={11} className="px-3 py-8 text-center text-muted">{rows.length ? 'Mahsulot topilmadi' : 'Ombor bo‘sh. “Yangi mahsulot” yoki “Excel (CSV) import” orqali qo‘shing.'}</td></tr>}
+                    {!ready && Array.from({ length: 4 }, (_, i) => <tr key={`sk${i}`} className="border-b border-line"><td colSpan={9} className="px-3 py-3"><div className="h-5 animate-pulse rounded bg-[#eef3f6]" /></td></tr>)}
+                    {ready && slice.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-muted">{rows.length ? 'Mahsulot topilmadi' : 'Ombor bo‘sh. “Yangi mahsulot” yoki “Excel (CSV) import” orqali qo‘shing.'}</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -229,7 +237,7 @@ export default function Ombor() {
                     <Thumb src={row.image} name={row.name} />
                     <div className="min-w-0 flex-1">
                       <b className="block truncate text-[12.5px]">{row.name}</b>
-                      <span className={`text-[11px] ${days < 0 ? 'text-[#dc2626]' : 'text-muted'}`}>{row.expiry} ({days < 0 ? 'muddati o‘tgan' : `${days} kun qoldi`})</span>
+                      <span className={`text-[11px] ${days < 0 ? 'text-[#dc2626]' : 'text-muted'}`}>{expiryUz(row.expiry)} ({days < 0 ? 'muddati o‘tgan' : `${days} kun qoldi`})</span>
                     </div>
                     <AlertTriangle className="size-4 shrink-0 text-[#f59e0b]" />
                   </li>
@@ -254,9 +262,14 @@ export default function Ombor() {
 
       {menu && (
         <div className="fixed z-40 w-36 rounded-xl border border-line bg-white p-1 text-[12px] shadow-card" style={{ top: menu.top, left: menu.left }} onClick={(e) => e.stopPropagation()}>
+          <button type="button" onClick={() => { setMove({ id: menu.id, kind: 'kirim' }); setMenu(null) }} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-[#f4f7fb]">Kirim</button>
+          <button type="button" onClick={() => { setMove({ id: menu.id, kind: 'chiqim' }); setMenu(null) }} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-[#f4f7fb]">Chiqim</button>
           <button type="button" onClick={() => { const r = rows.find((x) => x.id === menu.id); setEdit(r); setOpen(true); setMenu(null) }} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-[#f4f7fb]">Tahrirlash</button>
           <button type="button" onClick={() => { removeOmbor(menu.id); setMenu(null) }} className="block w-full rounded-lg px-2 py-1.5 text-left text-[#dc2626] hover:bg-[#fff5f5]">O‘chirish</button>
         </div>
+      )}
+      {move && rows.find((x) => x.id === move.id) && (
+        <MoveModal row={rows.find((x) => x.id === move.id)} kind={move.kind} onClose={() => setMove(null)} onSave={(qty) => { patchOmbor(move.id, { qty, incoming: false }); setMove(null) }} />
       )}
       {catsManager && <CategoriesModal custom={prefs.categories} used={rows} onClose={() => setCatsManager(false)} />}
       {inventory && <InventoryModal rows={rows} onClose={() => setInventory(false)} onSave={(counts) => { Object.entries(counts).forEach(([id, qty]) => patchOmbor(id, { qty })); setInventory(false) }} />}
@@ -570,6 +583,39 @@ function InventoryModal({ rows, onClose, onSave }) {
           <button type="button" disabled={!changed.length} onClick={() => onSave(Object.fromEntries(changed.map(([id, v]) => [id, Number(v)])))} className="h-10 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white disabled:opacity-40">Saqlash ({changed.length})</button>
         </div>
       </div>
+    </div>
+  )
+}
+
+function MoveModal({ row, kind, onClose, onSave }) {
+  const [n, setN] = useState('')
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const title = kind === 'kirim' ? 'Kirim (omborga qo‘shish)' : 'Chiqim (ombordan olish)'
+  const submit = (e) => {
+    e.preventDefault()
+    const res = stockMove(row, kind, n)
+    if (res.error) return setErr(res.error)
+    onSave(res.qty)
+  }
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#0f172a]/40 p-4" onClick={onClose}>
+      <form role="dialog" aria-label={title} onSubmit={submit} className="w-full max-w-[380px] rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-1 flex items-center justify-between"><h2 className="text-[16px] font-bold">{title}</h2><button type="button" aria-label="Yopish" onClick={onClose}><X className="size-5 text-muted" /></button></div>
+        <p className="text-[12.5px] text-muted">{row.name} · hozir: <b className="text-ink">{row.qty} {row.unit || 'dona'}</b></p>
+        <label className="mt-3 block text-[12px] font-medium text-ink-2">Miqdor
+          <input autoFocus inputMode="decimal" value={n} onChange={(e) => { setN(e.target.value.replace(/[^\d.,]/g, '')); setErr('') }} className="mt-1 h-10 w-full rounded-xl border border-line px-3 text-[13px] outline-none focus:border-sea" />
+        </label>
+        {err && <p className="mt-1.5 text-[12px] text-[#dc2626]">{err}</p>}
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="h-10 rounded-xl border border-line px-4 text-[13px] font-semibold">Bekor qilish</button>
+          <button type="submit" className="h-10 rounded-xl bg-sea px-4 text-[13px] font-semibold text-white">Saqlash</button>
+        </div>
+      </form>
     </div>
   )
 }

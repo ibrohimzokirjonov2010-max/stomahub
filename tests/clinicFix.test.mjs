@@ -89,3 +89,16 @@ test('reja → kalendar qabuli: bosqich bog‘lanadi, holat kalendardan', () => 
   assert.equal(planRowStatus('yakun'), 'bajarildi')
   assert.equal(planRowStatus('kelmadi'), 'bekor')
 })
+
+import { expiryUz, stockMove } from '../src/omborMove.js'
+
+test('ombor: Kirim / Chiqim, zaxira 0 dan pastga tushmaydi; muddat o‘zbekcha', () => {
+  const row = { qty: 5, unit: 'quti' }
+  assert.deepEqual(stockMove(row, 'kirim', '3'), { qty: 8 })
+  assert.deepEqual(stockMove(row, 'chiqim', 5), { qty: 0 })
+  assert.equal(stockMove(row, 'chiqim', 6).error, 'Omborda faqat 5 quti bor')
+  assert.ok(stockMove(row, 'kirim', '0').error)
+  assert.equal(expiryUz('2026-11-08'), '8-noyabr, 2026')
+  assert.equal(expiryUz('31.12.2027'), '31-dekabr, 2027')
+  assert.equal(expiryUz(''), '—')
+})
