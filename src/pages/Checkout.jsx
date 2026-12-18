@@ -21,8 +21,9 @@ import { missingLogos, withLogos } from '../lib/formaLogo'
 import { currentUid } from '../recordSync'
 import { onlineMethods, payUrlFor, usePaymentConfig } from '../payments/paymentService'
 import { DEFAULT_PAYMENT, defaultDelivery, endBuyNow, invoiceError, earliestDeliveryISO, orderNote, readBuyNow } from '../checkoutUtils'
-import { CHECKOUT_CITIES } from '../lib/uzRegions'
-import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG } from '../components/PhoneInput'
+import { CHECKOUT_CITIES, matchDistrict } from '../lib/uzRegions'
+import { cartCountLabel } from '../lib/cartCount'
+import PhoneInput, { extractUzLocalDigits, formatUzPhoneDisplay, isCompleteUzPhone, PHONE_INCOMPLETE_MSG } from '../components/PhoneInput'
 
 
 const CITIES = CHECKOUT_CITIES
@@ -122,25 +123,30 @@ export default function Checkout() {
     city: row.city,
     district: row.district,
     address: row.address || row.street || '',
+    lat: row.lat ?? null,
+    lng: row.lng ?? null,
   }))
 
   useEffect(() => {
     if (!profile.accountLive || draft) return
     const addr = profile.addresses.find((row) => row.id === profile.defaultAddr) || profile.addresses[0]
-    setForm((current) => ({
+    setForm((current) => {
+      const city = CITIES[addr?.city || profile.city] ? (addr?.city || profile.city) : (current.city || '')
+      return {
       ...current,
       name: profile.name || '',
       phone: profile.phone || '',
-      city: CITIES[addr?.city || profile.city] ? (addr?.city || profile.city) : (current.city || ''),
-      district: addr?.district || profile.district || '',
+      city,
+      district: matchDistrict(CITIES[city], addr?.district || profile.district) || '',
       address: addr?.address || '',
       saved: addr?.id || '',
-    }))
+      }
+    })
   }, [profile.accountLive])
 
   useEffect(() => {
     const list = CITIES[form.city] || []
-    if (list.length && !list.includes(form.district)) setForm((f) => ({ ...f, district: list[0] }))
+    if (list.length && !list.includes(form.district)) setForm((f) => ({ ...f, district: matchDistrict(list, f.district) || list[0] }))
   }, [form.city, form.district])
 
   const ship = 0 // yetkazish narxi sotuvchi bilan kelishiladi
@@ -258,10 +264,9 @@ export default function Checkout() {
     <ShopLayout active={origin.active} search="plain" placeholder="Mahsulot, brend yoki kategoriya qidiring...">
       <div className="pb-8 pt-3">
         <p className="mb-3 flex flex-wrap items-center gap-1 text-[12px] text-muted">
-          <Link to={origin.to} className="text-sea" aria-label={origin.label}><House className="size-3.5" /></Link>
-          <Link to={origin.to} className="hover:text-sea">{origin.label}</Link>
+          <Link to={origin.to} className="flex items-center gap-1 hover:text-sea"><House className="size-3.5 text-sea" aria-hidden="true" />{origin.label}</Link>
           <ChevronRight className="size-3" />
-          <Link to={origin.to} className="hover:text-sea">Savatcha</Link>
+          <Link to="/savatcha" state={{ from: loc.state?.from }} className="hover:text-sea">Savatcha</Link>
           <ChevronRight className="size-3" />
           <span className="font-medium text-ink">Buyurtma berish</span>
         </p>
@@ -364,6 +369,7 @@ export default function Checkout() {
                 applyPromo={applyPromo}
                 onNext={next}
                 locked={!items.length || !!placed}
+                cash={pay.id === 'cash'}
               />
             </div>
           </>
@@ -454,7 +460,7 @@ function StepAddress({ form, patch, setForm, shipMode, setShipMode, allSaved, se
           </Field>
         </div>
         <div className="mt-3">
-          <Field label="Aniq manzil">
+          <Field label="Aniq manzil" required={shipMode === 'courier'}>
             <div className="relative">
               <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <input className={`${input} pl-9`} value={form.address} onChange={(e) => patch('address', e.target.value)} />
@@ -469,7 +475,10 @@ function StepAddress({ form, patch, setForm, shipMode, setShipMode, allSaved, se
         <div className="mt-2 space-y-2">
           {!saved.length && <p className="rounded-xl border border-dashed border-[#d7e4ea] px-3 py-4 text-center text-[12.5px] text-muted">Saqlangan manzil yo‘q. Manzilni yuqorida kiriting.</p>}
           {saved.map((a) => (
-            <button key={a.id} type="button" onClick={() => setForm((f) => ({ ...f, city: a.city, district: a.district, address: a.address, lat: a.lat ?? null, lng: a.lng ?? null, saved: a.id }))} className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left" style={{ borderColor: form.saved === a.id ? '#0b8a95' : '#e6ebf2' }}>
+            <button key={a.id} type="button" onClick={() => setForm((f) => {
+              const city = CITIES[a.city] ? a.city : f.city
+              return { ...f, city, district: matchDistrict(CITIES[city], a.district) || (CITIES[city] || [])[0] || '', address: a.address, lat: a.lat ?? null, lng: a.lng ?? null, saved: a.id }
+            })} className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left" style={{ borderColor: form.saved === a.id ? '#0b8a95' : '#e6ebf2' }}>
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sea-50 text-sea"><MapPin className="size-4" /></span>
               <span className="min-w-0 flex-1">
                 <b className="block text-[13px]">{a.tag}</b>
@@ -579,7 +588,7 @@ function StepReview({ items, form, shipMode, pay, delivery, invoice, inv, agree,
     <div className="space-y-4">
       <div className="buy-review">
         <section className="rounded-2xl bg-white p-4 shadow-card">
-          <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold"><span className="grid size-6 place-items-center rounded-full bg-sea text-[12px] text-white">1</span> Mahsulotlar ({items.length} ta)</h2>
+          <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold"><span className="grid size-6 place-items-center rounded-full bg-sea text-[12px] text-white">1</span> Mahsulotlar ({cartCountLabel(items)})</h2>
           <ul>
             {items.map((it) => (
               <li key={it.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
@@ -597,7 +606,7 @@ function StepReview({ items, form, shipMode, pay, delivery, invoice, inv, agree,
           <section className="rounded-2xl bg-white p-4 shadow-card">
             <Head n="2" title="Yetkazish manzili" onEdit={() => onEdit(1)} />
             <b className="mt-2 block text-[13px]">{form.name}</b>
-            <p className="text-[12.5px] text-ink-2">+998 {form.phone}</p>
+            <p className="text-[12.5px] text-ink-2">{formatUzPhoneDisplay(form.phone)}</p>
             <p className="text-[12.5px] text-ink-2">{form.city}, {form.district}</p>
             <p className="text-[12.5px] text-ink-2">{form.address}</p>
             <MapPreview lat={form.lat} lng={form.lng} />
@@ -631,8 +640,8 @@ function StepReview({ items, form, shipMode, pay, delivery, invoice, inv, agree,
       <label className={`flex items-start gap-2 rounded-2xl px-3 py-3 text-[12.5px] ${agreeErr ? 'bg-[#fff1f2] ring-1 ring-[#e11d48]' : 'bg-[#eefbf6]'}`}>
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} aria-invalid={agreeErr || undefined} className="mt-0.5 accent-[#0b8a95]" />
         <span>
-          <b>Men oferta shartlari bilan tanishib chiqdim va roziman</b>
-          <span className="mt-0.5 block text-muted">Buyurtma berish orqali siz StomaHub’ning foydalanish shartlari va maxfiylik siyosatiga rozilik bildirasiz.</span>
+          <b>Men <Link to="/foydalanish-shartlari" target="_blank" rel="noopener" className="text-sea underline">oferta shartlari</Link> bilan tanishib chiqdim va roziman</b>
+          <span className="mt-0.5 block text-muted">Buyurtma berish orqali siz StomaHub’ning <Link to="/foydalanish-shartlari" target="_blank" rel="noopener" className="underline">foydalanish shartlari</Link> va <Link to="/maxfiylik" target="_blank" rel="noopener" className="underline">maxfiylik siyosati</Link>ga rozilik bildirasiz.</span>
           {agreeErr && <span role="alert" className="mt-1 block font-semibold text-[#e11d48]">Davom etish uchun oferta shartlariga rozilik belgisini qo‘ying.</span>}
         </span>
       </label>
@@ -645,13 +654,13 @@ function StepReview({ items, form, shipMode, pay, delivery, invoice, inv, agree,
   )
 }
 
-function Summary({ items, goods, ship, discount, grand, step, promoOpen, setPromoOpen, code, setCode, promoMsg, applyPromo, onNext, locked }) {
+function Summary({ items, goods, ship, discount, grand, step, promoOpen, setPromoOpen, code, setCode, promoMsg, applyPromo, onNext, locked, cash = true }) {
   return (
     <aside className="min-w-0 space-y-3">
       <div className="rounded-2xl bg-white p-4 shadow-card">
         <div className="mb-2 flex items-center justify-between">
           <b>Buyurtma ma’lumotlari</b>
-          <span className="text-[12px] text-muted">{items.length} ta mahsulot</span>
+          <span className="text-[12px] text-muted">{cartCountLabel(items)}</span>
         </div>
         <ul>
           {items.map((it) => (
@@ -666,7 +675,7 @@ function Summary({ items, goods, ship, discount, grand, step, promoOpen, setProm
           ))}
         </ul>
         <div className="mt-2 space-y-1.5 text-[12.5px]">
-          <Row k={`Mahsulotlar (${items.length} ta)`} v={som(goods)} />
+          <Row k={`Mahsulotlar (${cartCountLabel(items)})`} v={som(goods)} />
           <Row k="Yetkazish" v="Kelishiladi" />
           {step === 3 && <Row k="Chegirma (promokod)" v={som(discount)} />}
           <div className="flex items-center justify-between">
@@ -695,12 +704,17 @@ function Summary({ items, goods, ship, discount, grand, step, promoOpen, setProm
       {step < 3 ? (
         <div className="flex gap-2 rounded-2xl bg-[#eefbf6] p-3 text-[12px] text-[#157a45]">
           <Truck className="mt-0.5 size-4 shrink-0" />
-          <p><b>Yetkazish haqida.</b> Yetkazish narxi va muddatini sotuvchi buyurtmani tasdiqlaganda siz bilan kelishadi. To‘lov naqd, mahsulotni olganingizda.</p>
+          <p><b>Yetkazish haqida.</b> Yetkazish narxi va muddatini sotuvchi buyurtmani tasdiqlaganda siz bilan kelishadi.{cash && ' To‘lov naqd, mahsulotni olganingizda.'}</p>
+        </div>
+      ) : cash ? (
+        <div className="flex gap-2 rounded-2xl bg-[#eefbf6] p-3 text-[12px] text-[#157a45]">
+          <Banknote className="mt-0.5 size-4 shrink-0" />
+          <p><b>To‘lov olganda.</b> Hozir hech narsa to‘lamaysiz: naqd to‘lov mahsulotni olganingizda amalga oshiriladi. Karta ma’lumotlari so‘ralmaydi.</p>
         </div>
       ) : (
         <div className="flex gap-2 rounded-2xl bg-[#eefbf6] p-3 text-[12px] text-[#157a45]">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-          <p><b>Xavfsiz xarid.</b> To‘lov ma’lumotlaringiz himoyalangan. Barcha operatsiyalar shifrlangan.</p>
+          <p><b>Onlayn to‘lov.</b> To‘lov tanlangan to‘lov tizimi sahifasida amalga oshiriladi; karta ma’lumotlari StomaHub’da saqlanmaydi.</p>
         </div>
       )}
     </aside>

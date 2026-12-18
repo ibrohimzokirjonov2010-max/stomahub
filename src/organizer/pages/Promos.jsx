@@ -7,13 +7,15 @@ import {
 import { som } from '../data'
 import { useOrg } from '../Shell'
 import { promoValueError, upsertPromo, useHub } from '../../hubStore'
+import { PROMO_STATUS, maxTicketPrice, promoLabel, promoPeriodText } from '../status'
 
 const APOST = '\u2018'
 const SO = `so${APOST}m`
 
 const ROWS0 = []
 
-const STATUS = { faol: 'Faol', yakun: 'Yakunlangan', reja: 'Rejalashtirilgan', nofaol: 'Nofaol' }
+// Holat amaldagi muddat bo‘yicha (reconcilePromos → promoStatus): tugash sanasi o‘tgan → «Muddati o‘tgan»
+const STATUS = PROMO_STATUS
 const TONE = {
   faol: ['bg-[#e7f8ee]', 'text-[#16a34a]', 'bg-[#22a34a]'],
   yakun: ['bg-[#eef1f3]', 'text-[#6d7b82]', 'bg-[#9aa6ac]'],
@@ -206,21 +208,17 @@ function Kpi({ icon: Icon, label, value, foot, ring, valueClass = 'text-[22px]' 
   )
 }
 
-function validate(form) {
+function validate(form, maxPrice = 0) {
   const e = {}
   if (form.name.trim().length < 2) e.name = 'Promo-kod nomini kiriting'
   if (!/^[A-Z0-9]{4,16}$/.test(form.code.trim().toUpperCase())) e.code = '4–16 ta lotin harf yoki raqam'
-  const ve = promoValueError(form.kind, form.value)
+  // summa chegirma tanlangan seminarning chipta narxidan katta bo‘lolmaydi
+  const ve = promoValueError(form.kind, form.value, maxPrice)
   if (ve) e.value = ve
   if (form.limited && !Number(form.limit)) e.limit = 'Limitni kiriting'
   if (!form.from || !form.to) e.date = 'Muddatni tanlang'
   else if (form.from > form.to) e.date = 'Tugash sanasi boshlanishidan keyin bo‘lsin'
   return e
-}
-
-function uzShort(iso, withYear) {
-  const [y, m, d] = iso.split('-').map(Number)
-  return withYear ? `${d}-${MON[m - 1]} ${y}` : `${d}-${MON[m - 1]}`
 }
 
 function CreateForm({ form, setForm, err, onSave, onClose, nameRef, compact }) {
@@ -348,7 +346,7 @@ function Desktop() {
   }
 
   const save = async () => {
-    const e = validate(form)
+    const e = validate(form, maxTicketPrice(current))
     setErr(e)
     if (Object.keys(e).length) return
     const value = Number(form.value)
@@ -360,8 +358,8 @@ function Desktop() {
       value,
       used: 0,
       limit: form.limited ? Number(form.limit) : 999,
-      from: uzShort(form.from, false),
-      to: uzShort(form.to, true),
+      from: promoLabel(form.from),
+      to: promoLabel(form.to),
       status: 'faol',
       seminar: picked,
     })
@@ -374,13 +372,13 @@ function Desktop() {
   const tabs = [
     { id: 'all', label: `Barchasi (${counts.all})` },
     { id: 'faol', label: `Faol (${counts.faol})` },
-    { id: 'yakun', label: `Yakunlangan (${counts.yakun})` },
+    { id: 'yakun', label: `${STATUS.yakun} (${counts.yakun})` },
     { id: 'reja', label: `Rejalashtirilgan (${counts.reja})` },
     { id: 'nofaol', label: `Nofaol (${counts.nofaol})` },
   ]
 
   return (
-    <div className="-mx-2 text-[#143044]">
+    <div className="text-[#143044]">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0 pt-0.5">
           <h1 className="text-[22px] font-bold leading-none tracking-tight">Promo-kodlar</h1>
@@ -453,14 +451,14 @@ function Desktop() {
               <col className="w-[18%]" />
               <col className="w-[72px]" />
               <col className="w-[104px]" />
-              <col className="w-[132px]" />
-              <col className="w-[148px]" />
+              <col className="w-[112px]" />
+              <col className="w-[124px]" />
               <col />
               <col className="w-9" />
             </colgroup>
             <thead>
               <tr className="border-b border-[#f0f5f4] text-[11px] font-medium text-[#8aa0a4]">
-                {['#', 'Promo-kod', 'Turi', 'Chegirma', 'Foydalanilgan / Limit', 'Amal muddati', 'Holat', 'Amallar'].map((h) => (
+                {['#', 'Promo-kod', 'Turi', 'Chegirma', 'Ishlatilgan', 'Amal muddati', 'Holat', ''].map((h) => (
                   <th key={h} className="whitespace-nowrap px-1.5 py-1.5 font-medium">{h}</th>
                 ))}
               </tr>
@@ -488,7 +486,7 @@ function Desktop() {
                       <p className="text-[12px] leading-none text-[#1c4a5a]">{p.used} / {p.limit}</p>
                       <div className="mt-1 h-1 w-[72px] overflow-hidden rounded-full bg-[#e7f1ef]"><div className="h-full rounded-full bg-[#14a394]" style={{ width: `${pct}%` }} /></div>
                     </td>
-                    <td className="whitespace-nowrap px-1.5 py-1 text-[11.5px] text-[#5e787e]">{p.from} – {p.to}</td>
+                    <td className="px-1.5 py-1 text-[11.5px] leading-tight text-[#5e787e]">{String(promoPeriodText(p)).split(' – ').map((part, k, all) => <span key={k} className="block whitespace-nowrap">{part}{k < all.length - 1 ? ' –' : ''}</span>)}</td>
                     <td className="px-1.5 py-1">
                       <span className={`inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full px-2 text-[11px] font-semibold ${tone[0]} ${tone[1]}`}>
                         <span className={`size-1.5 rounded-full ${tone[2]}`} /> {STATUS[p.status]}
@@ -543,8 +541,8 @@ function Mobile() {
   const rows = hub.promos.map((p) => ({
     ...p,
     off: p.kind === 'summa' ? `${som(p.value)} chegirma` : `${p.value}% chegirma`,
-    date: p.to || p.from || '',
-    label: p.status === 'faol' ? 'Faol' : p.status === 'yakun' ? 'Tugagan' : 'Nofaol',
+    date: promoPeriodText(p),
+    label: STATUS[p.status] || STATUS.faol,
   }))
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(blank)
@@ -552,7 +550,7 @@ function Mobile() {
   const [menu, setMenu] = useState(null)
 
   const save = async () => {
-    const e = validate(form)
+    const e = validate(form, maxTicketPrice(sem))
     setErr(e)
     if (Object.keys(e).length) return
     const value = Number(form.value)
@@ -564,8 +562,8 @@ function Mobile() {
       value,
       used: 0,
       limit: form.limited ? Number(form.limit) : 999,
-      from: form.from || 'bugun',
-      to: form.to || 'ochiq',
+      from: promoLabel(form.from),
+      to: promoLabel(form.to),
       status: 'faol',
       seminar: sem?.id || 'all',
     })

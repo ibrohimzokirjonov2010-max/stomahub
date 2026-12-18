@@ -34,17 +34,10 @@ export default async function handler(req, res) {
     }
     const contact = await admin.from('telegram_contacts').select('chat_id,name').eq('phone', phone).maybeSingle()
     if (contact.error) throw contact.error
-    if (!contact.data?.chat_id) {
-      const username = process.env.TELEGRAM_BOT_USERNAME || process.env.VITE_TELEGRAM_BOT_USERNAME || ''
-      send(res, 409, {
-        ok: false,
-        error: username
-          ? `Avval Telegram botda telefon raqamingizni ulang: https://t.me/${username}?start=link`
-          : 'Bu raqam Telegram botga ulanmagan.',
-        link: username ? `https://t.me/${username}?start=link` : '',
-      })
-      return
-    }
+    // Raqam botga ulangan-ulanmaganini javobdan bilib bo‘lmasin (kim ro‘yxatdan o‘tganini aniqlash):
+    // har doim bir xil javob. Ulanmagan raqam uchun ham OTP qatori yoziladi (kod hech kimga yuborilmaydi),
+    // shunda limit (3 ta / 10 daqiqa) ham ikkala holatda bir xil ishlaydi. Kod kelmasa foydalanuvchi
+    // botda raqamini ulab, qayta so‘raydi (javobdagi `link`).
     const code = String(randomInt(0, 1000000)).padStart(6, '0')
     const saved = await admin.from('phone_otps').insert({
       phone,
@@ -53,8 +46,11 @@ export default async function handler(req, res) {
       ip,
     })
     if (saved.error) throw saved.error
-    await sendTelegram(contact.data.chat_id, `StomaHub kirish kodi: ${code}\nKod 5 daqiqa amal qiladi. Hech kimga yubormang.`)
-    send(res, 200, { ok: true })
+    if (contact.data?.chat_id) {
+      await sendTelegram(contact.data.chat_id, `StomaHub kirish kodi: ${code}\nKod 5 daqiqa amal qiladi. Hech kimga yubormang.`)
+    }
+    const username = process.env.TELEGRAM_BOT_USERNAME || process.env.VITE_TELEGRAM_BOT_USERNAME || ''
+    send(res, 200, { ok: true, link: username ? `https://t.me/${username}?start=link` : '' })
   } catch (error) {
     sendError(res, error, 'Kod yuborilmadi')
   }

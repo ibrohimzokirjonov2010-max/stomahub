@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useFeed, feed, validatePost, composeCaseBody, emptyNotes, IMAGE_TAGS } from '../communityFeed'
+import { useFeed, feed, validatePost, composeCaseBody, emptyNotes, IMAGE_TAGS, FEED_TABS } from '../communityFeed'
 import { PostImages, Lightbox, SolvedBadge, labelOf } from '../components/mobile/MobileCommunity'
 import { ensureLogin } from '../loginPrompt'
 import {
@@ -203,13 +203,7 @@ function Board({ query }) {
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-1 overflow-x-auto no-scrollbar">
-              {[
-                ['all', 'Lenta'],
-                ['keys', 'Klinik keyslar'],
-                ['savol', 'Savollar'],
-                ['muhokama', 'Muhokamalar'],
-                ['maqola', 'Maqolalar'],
-              ].map(([id, label]) => (
+              {FEED_TABS.map(([k, label]) => [toUi(k), label]).map(([id, label]) => (
                 <button key={id} type="button" onClick={() => setTab(id)} className={`h-8 shrink-0 rounded-lg px-2.5 text-[12.5px] font-semibold ${tab === id ? 'text-sea' : 'text-ink-2'}`} style={{ boxShadow: tab === id ? 'inset 0 -2px 0 #0b8a95' : 'none' }}>{label}</button>
               ))}
             </div>
@@ -241,9 +235,11 @@ function Board({ query }) {
                       <b className="inline-flex items-center gap-1 text-[13px]">{p.author} <BadgeCheck className="size-3.5 text-[#3b82f6]" /></b>
                       <p className="text-[11px] text-muted">{p.role} <span className="px-1">·</span> {p.time}{p.edited ? ' · tahrirlangan' : ''}{p.hiddenByAdmin ? ' · admin yashirgan' : ''}</p>
                     </div>
-                    <button type="button" onClick={() => setFollowed((s) => { const n = new Set(s); n.has(p.author) ? n.delete(p.author) : n.add(p.author); return n })} className="hidden h-8 items-center gap-1 rounded-lg border border-sea px-2.5 text-[12px] font-semibold text-sea sm:inline-flex">
-                      <Plus className="size-3.5" /> {followed.has(p.author) ? 'Kuzatyapsiz' : 'Kuzatish'}
-                    </button>
+                    {!p.mine && (
+                      <button type="button" onClick={() => setFollowed((s) => { const n = new Set(s); n.has(p.author) ? n.delete(p.author) : n.add(p.author); return n })} className="hidden h-8 items-center gap-1 rounded-lg border border-sea px-2.5 text-[12px] font-semibold text-sea sm:inline-flex">
+                        <Plus className="size-3.5" /> {followed.has(p.author) ? 'Kuzatyapsiz' : 'Kuzatish'}
+                      </button>
+                    )}
                     <Menu mine={p.mine} onHide={() => feed.hide(p.id)} onEdit={() => editPost(p)} onDelete={() => removePost(p)} onReport={() => reportPost(p)} />
                   </div>
                   {p.kind === 'savol' && p.solved && <div className="mt-2"><SolvedBadge /></div>}
@@ -257,7 +253,7 @@ function Board({ query }) {
                     <button type="button" onClick={() => toggleLike(p.id)} className={`inline-flex items-center gap-1 ${liked.has(p.id) ? 'text-[#e11d48]' : ''}`}><Heart className={`size-4 ${liked.has(p.id) ? 'fill-[#e11d48]' : ''}`} /> {p.likes}</button>
                     <button type="button" onClick={() => setOpenId(openId === p.id ? null : p.id)} className="inline-flex items-center gap-1"><MessageCircle className="size-4" /> {p.comments}</button>
                     <span className="inline-flex items-center gap-1"><Share2 className="size-4" /> {p.shares}</span>
-                    <button type="button" onClick={() => feed.toggleSave(p.id)} className={`inline-flex items-center gap-1 ${saved.has(p.id) ? 'text-sea' : ''}`}><Bookmark className={`size-4 ${saved.has(p.id) ? 'fill-sea' : ''}`} /> Saqlash</button>
+                    <button type="button" aria-pressed={saved.has(p.id)} onClick={() => { const was = saved.has(p.id); feed.toggleSave(p.id); ping(was ? 'Saqlanganlardan olib tashlandi' : 'Saqlandi') }} className={`inline-flex items-center gap-1 ${saved.has(p.id) ? 'font-semibold text-sea' : ''}`}><Bookmark className={`size-4 ${saved.has(p.id) ? 'fill-sea' : ''}`} /> {saved.has(p.id) ? 'Saqlangan' : 'Saqlash'}</button>
                     <button type="button" onClick={() => share(p)} className="ml-auto inline-flex items-center gap-1"><Share2 className="size-4" /> Ulashish</button>
                   </div>
                   {openId === p.id && <Thread post={p} onBest={p.kind === 'savol' && p.mine ? async (c) => { const r = await feed.markBest(p.id, p.solvedId === c.id ? null : c.id); ping(r.ok ? (p.solvedId === c.id ? 'Belgi olib tashlandi' : 'Eng yaxshi javob belgilandi') : r.error) } : null} onAdd={async (text) => { if (!ensureLogin()) return; const r = await feed.comment(p.id, text); if (!r.ok) ping(r.error) }} onRemove={async (c) => { const r = await feed.removeComment(p.id, c.id); if (!r.ok) ping(r.error) }} />}

@@ -18,6 +18,7 @@ import Lightbox from '../Lightbox'
 import SpeakerProfileSheet from '../SpeakerProfileSheet'
 import { findSpeakerDoctorHref, seminarsBySpeaker } from '../../seminarSpeaker'
 import { DOCTORS } from '../../mutaxassislarData'
+import PageLoading from '../PageLoading'
 
 const PLACEHOLDERS = new Set(Object.values(IMG))
 const TEAL = '#0F766E'
@@ -86,6 +87,7 @@ function Page({ id }) {
   const participantsTo = rec ? `/tashkilotchi/ishtirokchilar?seminar=${encodeURIComponent(rec.id)}` : '/tashkilotchi/ishtirokchilar'
   const editTo = rec ? `/tashkilotchi/seminarlar/yangi?tahrir=${encodeURIComponent(rec.id)}` : '/tashkilotchi/seminarlar'
 
+  if (!v && !hub.ready) return <PageLoading className="min-h-screen" />
   if (!v) {
     return (
       <div className="px-4 py-16 text-center">

@@ -21,6 +21,7 @@ import { useSession, profileName } from '../../sessionStore'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../PhoneInput'
 import SeminarPosterFrame from '../SeminarPosterFrame'
 import { publicEmail } from '../../lib/techEmail'
+import PageLoading from '../PageLoading'
 
 const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', 'Farg‘ona', 'Qarshi', 'Nukus', 'Urganch', 'Termiz']
 const SPECS = ['Implantolog', 'Terapevt', 'Ortoped', 'Ortodont', 'Jarroh', 'Endodontist', 'Parodontolog', 'Bolalar stomatologi', 'Gigiyenist', 'Talaba']
@@ -44,6 +45,7 @@ export default function MobileSeminarReg() {
   const hub = useHub()
   const rec = publicRecord(id, hub)
   const seminar = rec ? seminarView(rec) : null
+  if (!seminar && !hub.ready) return <PageLoading className="min-h-screen" />
   if (!seminar) return <div className="px-4 py-16 text-center text-[15px] font-bold">Seminar topilmadi</div>
   if (seminar.cancelled) return <div className="px-4 py-16 text-center text-[15px] font-bold">Seminar bekor qilingan</div>
   if (rec.regClosed || rec.past) return <div className="px-4 py-16 text-center"><p className="text-[15px] font-bold">Seminar yakunlangan</p><p className="mt-1 text-[13px] text-muted">Ro‘yxatdan o‘tish yopiq.</p></div>

@@ -2,11 +2,11 @@ import { friendlyError } from '../../lib/friendlyError'
 import { useMemo, useState } from 'react'
 import { Ban, CheckCircle2, MoreVertical, Plus, User } from 'lucide-react'
 import { listUsers, userBlock, userDetail, useAdminList } from '../api'
-import { dmyhm, maskPhone } from '../format'
+import { dmyhm, maskPhone, primaryRoles } from '../format'
 
-const ROLE_LABEL = { admin: 'Admin', seller: 'Sotuvchi', organizer: 'Tashkilotchi', clinic: 'Klinika', shifokor: 'Shifokor', talaba: 'Talaba' }
-// Eski RPC (0050 qo‘llanmagan) faqat user_type qaytaradi — shunda undan foydalanamiz.
-const rolesOf = (r) => (Array.isArray(r?.roles) && r.roles.length ? r.roles : [r?.user_type === 'talaba' ? 'talaba' : 'shifokor'])
+const ROLE_LABEL = { admin: 'Admin', seller: 'Sotuvchi', organizer: 'Tashkilotchi', clinic: 'Klinika', shifokor: 'Shifokor', talaba: 'Talaba', boshqa: 'Boshqa' }
+// Haqiqiy rol: admin / sotuvchi / tashkilotchi; ular bo‘lmasa — shifokor/talaba (eski RPC uchun ham).
+const rolesOf = (r) => primaryRoles(r)
 function RoleChips({ r }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
@@ -50,6 +50,7 @@ export default function Foydalanuvchilar() {
       { id: 'seller', label: 'Sotuvchi', count: counts.seller },
       { id: 'organizer', label: 'Tashkilotchi', count: counts.organizer },
       { id: 'clinic', label: 'Klinika', count: counts.clinic },
+      ...(counts.boshqa ? [{ id: 'boshqa', label: 'Boshqa', count: counts.boshqa }] : []),
       { id: 'admin', label: 'Admin', count: counts.admin },
       { id: 'test', label: 'Test', count: counts.test },
     ] : []),
@@ -105,7 +106,7 @@ export default function Foydalanuvchilar() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable head={['#', 'Foydalanuvchi', 'Rol', 'Viloyat', 'Ro‘yxatdan o‘tgan sana', 'Telefon raqam', 'Holat', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Foydalanuvchi', 'Rol', 'Viloyat', 'Ro‘yxatdan o‘tgan sana', 'Telefon raqam', 'Holat', 'Amallar']}>
           {rows.map((r, i) => (
             <tr key={r.id} className="border-t border-[#EEF3F4] hover:bg-[#F8FBFC]/60">
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
@@ -122,8 +123,8 @@ export default function Foydalanuvchilar() {
                 <RoleChips r={r} />
               </td>
               <td className="px-3 py-3 text-[#3D4E5F]">{r.city || '—'}</td>
-              <td className="px-3 py-3 text-[#3D4E5F]">{dmyhm(r.created_at)}</td>
-              <td className="px-3 py-3 text-[#3D4E5F]">{maskPhone(r.phone)}</td>
+              <td className="whitespace-nowrap px-3 py-3 text-[#3D4E5F]">{dmyhm(r.created_at)}</td>
+              <td className="whitespace-nowrap px-3 py-3 text-[#3D4E5F]">{maskPhone(r.phone)}</td>
               <td className="px-3 py-3"><StatusDot tone={r.blocked ? 'gray' : 'teal'}>{r.blocked ? 'Bloklangan' : 'Faol'}</StatusDot></td>
               <td className="px-3 py-3">
                 <RowActions>

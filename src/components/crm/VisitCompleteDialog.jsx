@@ -5,6 +5,7 @@ import { tashkentToday } from '../../tashkentDate'
 import { useMobile } from '../../useMobile'
 import { usePlans, planForVisit, completeVisitStages, saveDonePlanFromServices, money } from '../../rejaData'
 import { setVisits } from '../../uchrashuvData'
+import { statusLockReason } from '../../visitStatus'
 
 function toothLabel(s) {
   const teeth = Array.isArray(s.teeth) ? s.teeth : (s.tooth ? [s.tooth] : [])
@@ -48,11 +49,16 @@ export default function VisitCompleteDialog({ visit, patient, onClose, onDone })
 
   const submit = () => {
     const ids = [...picked]
+    const today = tashkentToday()
+    const locked = statusLockReason('yakun', visit.date, today)
+    if (locked) {
+      setErr(`${locked} — qabulni yakunlab bo‘lmaydi.`)
+      return
+    }
     if (!ids.length) {
       setErr('Bugun bajarilgan xizmatni belgilang.')
       return
     }
-    const today = tashkentToday()
     // Tish kartasi faqat shu yerda — reja bosqichi patchPlan orqali "bajarildi" bo‘lganda o‘zgaradi.
     let done = ids
     if (plan) {

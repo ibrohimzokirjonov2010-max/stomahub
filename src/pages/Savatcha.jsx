@@ -4,10 +4,12 @@ import { useCart } from '../cart'
 import { som } from '../marketData'
 import { QtyStepper } from '../components/market/CartPanel'
 import ShopLayout from '../components/market/ShopLayout'
+import { cartCountLabel } from '../lib/cartCount'
+import PageLoading from '../components/PageLoading'
 
 /** Desktop cart page (Savatcha). Checkout only via "Rasmiylashtirish" → /buyurtma. */
 export default function Savatcha() {
-  const { items, problems = [], setQty, remove, clear, count, total } = useCart()
+  const { items, problems = [], setQty, remove, clear, count, total, cartReady = true } = useCart()
   const problemOf = (id) => problems.find((x) => x.it.id === id)?.problem
   const navigate = useNavigate()
   const from = useLocation().state?.from || 'market'
@@ -19,11 +21,13 @@ export default function Savatcha() {
         <span className="font-medium text-ink">Savatcha</span>
       </nav>
       <div className="mt-2 flex items-end justify-between">
-        <h1 className="text-[22px] font-bold text-ink">Savatcha {count > 0 && <span className="text-[14px] font-medium text-muted">({count} ta)</span>}</h1>
+        <h1 className="text-[22px] font-bold text-ink">Savatcha {count > 0 && <span className="text-[14px] font-medium text-muted">({cartCountLabel(items)})</span>}</h1>
         {items.length > 0 && <button onClick={clear} className="text-[12px] font-medium text-sea hover:underline">Barchasini tozalash</button>}
       </div>
 
-      {items.length === 0 ? (
+      {items.length === 0 && !cartReady ? (
+        <PageLoading className="mt-4 rounded-xl bg-white py-16 shadow-card" />
+      ) : items.length === 0 ? (
           <div className="mt-4 grid place-items-center rounded-xl bg-white px-6 py-16 text-center shadow-card">
             <span className="grid size-16 place-items-center rounded-full bg-sea-50 text-sea"><ShoppingCart className="size-8" strokeWidth={1.6} /></span>
             <p className="mt-4 text-[16px] font-bold text-ink">Savatcha bo‘sh</p>
@@ -53,7 +57,7 @@ export default function Savatcha() {
             <aside className="h-fit rounded-xl bg-white p-4 shadow-card lg:sticky lg:top-20">
               <h2 className="text-[15px] font-bold text-ink">Buyurtma xulosasi</h2>
               <div className="mt-3 space-y-2 text-[13px]">
-                <div className="flex justify-between text-ink-2"><span>Mahsulotlar ({count} ta)</span><span className="font-semibold text-ink">{som(total)}</span></div>
+                <div className="flex justify-between text-ink-2"><span>Mahsulotlar ({cartCountLabel(items)})</span><span className="font-semibold text-ink">{som(total)}</span></div>
                 <div className="flex justify-between text-ink-2"><span>Yetkazib berish</span><span className="font-semibold text-ink">Sotuvchi bilan kelishiladi</span></div>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3">

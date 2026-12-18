@@ -53,9 +53,11 @@ export default function MobileHome() {
   const rawHello = profile.accountLive ? pickDisplayName(profile.name, session.profile?.name, session.profile?.full_name) : pickDisplayName(session.profile?.name, session.profile?.full_name)
   // Ism: profildagi first_name, bo‘lmasa ko‘rsatiladigan ismning birinchi so‘zi (familiya emas)
   const helloName = (() => {
-    const first = String(session.profile?.first_name || profile.firstName || '').trim()
+    // "Dr." kabi unvon ism emas: "Salom, Dr.!" o‘rniga haqiqiy ism
+    const isTitle = (w) => /^(dr|doktor|prof)\.?$/i.test(w)
+    const first = String(session.profile?.first_name || profile.firstName || '').trim().split(/\s+/).filter((w) => w && !isTitle(w))[0]
     if (first) return first
-    const parts = String(rawHello || '').trim().split(/\s+/).filter(Boolean)
+    const parts = String(rawHello || '').trim().split(/\s+/).filter((w) => w && !isTitle(w))
     return parts[0] || ''
   })()
   const hello = !profile.accountLive ? 'mehmon' : (!profile.ownerUid && looksLikeDemoName(rawHello) ? 'shifokor' : (helloName || 'shifokor'))

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useOrg } from '../Shell'
 import { checkInPayload, setQrSound, useHub } from '../../hubStore'
+import { checkinStatus, isLiveParticipant, seminarStatusLabel } from '../status'
 const TABS = [
   { id: 'scan', label: 'QR skaner', icon: QrCode },
   { id: 'manual', label: 'Qo‘lda check-in', icon: UserRound },
@@ -39,8 +40,9 @@ export default function Qr() {
   const seen = useRef('')
   const pop = useRef(null)
   const sem = SEMINARS.find((s) => s.id === seminar) || SEMINARS[0]
-  const list = hub.participants.filter((p) => p.seminarId === sem?.id).map((p, i) => ({
-    id: p.id, name: p.name, clinic: p.clinic, time: p.arrived ? 'hozir' : '—', ticket: p.ticket, ok: !!p.arrived, avatar: p.avatar,
+  // bekor qilingan / qaytarilganlar joy egallamaydi — ro‘yxat va sonlar «sotilgan» bilan bir xil
+  const list = hub.participants.filter((p) => p.seminarId === sem?.id && (p.arrived || isLiveParticipant(p))).map((p) => ({
+    id: p.id, name: p.name, clinic: p.clinic, time: p.arrived ? 'hozir' : '—', ticket: p.ticket, ok: !!p.arrived, avatar: p.avatar, st: checkinStatus(p),
   }))
   const arrived = list.filter((p) => p.ok).length
   const pct = sem?.seats ? Math.round((sem.sold / sem.seats) * 100) : 0
@@ -124,9 +126,16 @@ export default function Qr() {
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6e868c]">
               <span className="inline-flex items-center gap-1"><Calendar className="size-3.5 text-[var(--color-org-teal)]" /> {sem.date}{sem.startTime ? `, ${sem.startTime}` : ''}</span>
               <span className="inline-flex items-center gap-1"><MapPin className="size-3.5 text-[var(--color-org-teal)]" /> {sem.place || sem.city}</span>
-              <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-[#e7f8ee] px-2 text-[11.5px] font-semibold text-[#16a34a]">
-                <span className="size-1.5 rounded-full bg-[#16a34a]" /> Faol
-              </span>
+              {/* seminar holati — ro‘yxatdagi bilan bir xil (reconcile → seminarStatus) */}
+              {['rejalashtirilgan', 'jarayonda'].includes(sem.status) ? (
+                <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-[#e7f8ee] px-2 text-[11.5px] font-semibold text-[#16a34a]">
+                  <span className="size-1.5 rounded-full bg-[#16a34a]" /> {seminarStatusLabel(sem.status)}
+                </span>
+              ) : (
+                <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-[#eef1f3] px-2 text-[11.5px] font-semibold text-[#6d7b82]">
+                  <span className="size-1.5 rounded-full bg-[#9aa6ac]" /> {seminarStatusLabel(sem.status)}
+                </span>
+              )}
             </p>
           </div>
           <div className="w-[148px] shrink-0">
@@ -396,9 +405,9 @@ function CheckRow({ p }) {
       <span className="text-center text-[11px] text-[#8aa0a4]">{p.time}</span>
       <span className="flex items-center justify-end gap-1.5">
         <span className={`inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-[10.5px] font-semibold ${tone}`}>{p.ticket}</span>
-        <span className={`inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold ${p.ok ? 'text-[#1aaa5b]' : 'text-[#ef4d6a]'}`}>
-          {p.ok ? <Check className="size-3.5" strokeWidth={2.6} /> : <X className="size-3.5" strokeWidth={2.6} />}
-          {p.ok ? 'Kirish qildi' : 'Bekor qilingan'}
+        <span className={`inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold ${p.ok ? 'text-[#1aaa5b]' : p.st?.wait ? 'text-[#e09a12]' : 'text-[#ef4d6a]'}`}>
+          {p.ok ? <Check className="size-3.5" strokeWidth={2.6} /> : p.st?.wait ? <Clock className="size-3.5" strokeWidth={2.4} /> : <X className="size-3.5" strokeWidth={2.6} />}
+          {p.st?.label || (p.ok ? 'Kirish qildi' : 'Kutilmoqda')}
         </span>
       </span>
     </li>

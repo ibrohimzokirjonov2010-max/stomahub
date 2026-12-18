@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, CalendarClock, ChevronLeft, ChevronRight, FileText, MessageCircle, MoreVertical, Phone, Plus, Send, Trash2, UserRound } from 'lucide-react'
 import { useBemorlar } from '../../bemorData'
-import { VISIT_STATUS_ORDER, VISIT_TONES, normStatus } from '../../visitStatus'
+import { VISIT_STATUS_ORDER, VISIT_TONES, normStatus, statusLockReason } from '../../visitStatus'
 import { MONTHS, doctors, isoOf, minutes, parts, setVisits, shift, todayIso, useVisits } from '../../uchrashuvData'
 import AppointmentForm from '../crm/AppointmentForm'
 import VisitDetails, { bookDraftFromVisit, patientOfVisit } from '../crm/VisitDetails'
@@ -82,6 +82,8 @@ export default function MobileUchrashuvlar() {
   const timeline = rows
 
   const setStatus = (v, s) => {
+    const lock = statusLockReason(s, v.date, todayIso())
+    if (lock) { setSheet(null); return setToast(`${lock} — holatni o‘zgartirib bo‘lmaydi`) }
     setVisits((list) => list.map((x) => (x.id === v.id ? { ...x, status: s } : x)))
     setSheet(null)
     setToast(`${v.name}: ${MST[s][0]}`)
@@ -326,8 +328,9 @@ function MenuSheet({ v, p, onClose, onStatus, onSms, onRemove }) {
         <button type="button" onClick={onSms} className={row}><MessageCircle className="size-5 text-sea" /> SMS eslatma yuborish</button>
         <p className="mt-2 px-2 text-[12.5px] font-semibold text-muted">Holat</p>
         <div className="mt-2 flex flex-wrap gap-2 px-2">
-          {Object.entries(MST).filter(([k]) => k !== 'yakun').map(([k, [l, t]]) => <button key={k} type="button" aria-pressed={normStatus(v.status) === k} onClick={() => onStatus(k)} className={`h-9 rounded-xl px-3 text-[12.5px] font-semibold ${normStatus(v.status) === k ? 'ring-2 ring-sea' : ''}`} style={{ background: t.bg, color: t.text }}>{l}</button>)}
+          {Object.entries(MST).filter(([k]) => k !== 'yakun').map(([k, [l, t]]) => { const lock = statusLockReason(k, v.date, todayIso()); return <button key={k} type="button" disabled={Boolean(lock)} title={lock || undefined} aria-pressed={normStatus(v.status) === k} onClick={() => onStatus(k)} className={`h-9 rounded-xl px-3 text-[12.5px] font-semibold disabled:opacity-40 ${normStatus(v.status) === k ? 'ring-2 ring-sea' : ''}`} style={{ background: t.bg, color: t.text }}>{l}</button> })}
         </div>
+        {statusLockReason('keldi', v.date, todayIso()) && <p className="mt-1.5 px-2 text-[11.5px] text-muted">{statusLockReason('keldi', v.date, todayIso())} — “Keldi”, “Qabulda”, “Kelmadi” qabul kuni ochiladi.</p>}
         {confirm ? (
           <div className="mt-3 flex gap-2 px-2">
             <button type="button" onClick={() => setConfirm(false)} className="h-11 flex-1 rounded-xl border border-line text-[13.5px] font-semibold text-ink">Bekor qilish</button>

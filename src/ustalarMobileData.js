@@ -1,4 +1,4 @@
-import { getUsta, viewOf } from './ustalarData'
+import { getUsta, viewOf, warrantyOf } from './ustalarData'
 const img = (n) => `/images/${n}.jpg`
 const U = (n) => img(`ustalar/${n}`)
 
@@ -74,8 +74,8 @@ export function fromMaster(x) {
     face: FACES[x.photo] || '50% 20%',
     clinic: x.role,
     verified: x.verified ?? true,
-    about: x.about || `${x.role}. ${x.years} yillik tajriba, ${x.jobs}+ bajarilgan ish.`,
-    warranty: x.warrantyShort || '6 oy',
+    about: x.about || [x.role, x.years ? `${x.years} yillik tajriba.` : ''].filter(Boolean).join('. '),
+    warranty: warrantyOf(x),
     speed: 'Tez',
     hours: typeof h === 'string' ? h : `${h.days}, ${h.time}`,
     area: v.area,

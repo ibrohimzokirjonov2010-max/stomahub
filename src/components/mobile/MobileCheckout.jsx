@@ -26,8 +26,9 @@ import { HubTopBar } from './MobileKategoriyalar'
 import { PayLogo } from './MobileSeminarReg'
 import { DEFAULT_PAYMENT, defaultDelivery, endBuyNow, invoiceError, earliestDeliveryISO, orderNote, readBuyNow } from '../../checkoutUtils'
 import { profileStore, useProfile } from '../../profileStore'
-import { CHECKOUT_CITIES_SHORT } from '../../lib/uzRegions'
+import { CHECKOUT_CITIES_SHORT, matchDistrict } from '../../lib/uzRegions'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../PhoneInput'
+import { cartCountLabel } from '../../lib/cartCount'
 
 export const CITIES = CHECKOUT_CITIES_SHORT
 export const ADDRESS_ICONS = { home: House, work: Hospital, branch: Store, other: MapPin }
@@ -375,7 +376,7 @@ export default function MobileCheckout() {
                     {(allSaved ? SAVED : SAVED.slice(0, 2)).map((a) => {
                       const on = form.saved === a.id
                       return (
-                        <button key={a.id} type="button" role="radio" aria-checked={on} onClick={() => setForm((f) => ({ ...f, name: a.name || f.name, phone: a.phone || f.phone, city: a.city, district: a.district, address: a.address, lat: a.lat ?? null, lng: a.lng ?? null, saved: a.id }))} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${on ? 'border-[#0b8a7a] bg-[#eef8f6]' : 'border-[#e2e9ec] bg-white'}`}>
+                        <button key={a.id} type="button" role="radio" aria-checked={on} onClick={() => setForm((f) => ({ ...f, name: a.name || f.name, phone: a.phone || f.phone, city: a.city, district: matchDistrict(CITIES[a.city], a.district) || a.district, address: a.address, lat: a.lat ?? null, lng: a.lng ?? null, saved: a.id }))} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${on ? 'border-[#0b8a7a] bg-[#eef8f6]' : 'border-[#e2e9ec] bg-white'}`}>
                           <a.icon className="size-5 shrink-0 text-[#0b6d73]" strokeWidth={1.7} />
                           <span className="min-w-0 flex-1">
                             <span className="block text-[13px] font-semibold text-[#0d2a4a]">{a.tag}</span>
@@ -514,7 +515,7 @@ export default function MobileCheckout() {
         {step === 3 && (
           <>
             <section className={`${card} mt-3 p-3`}>
-              <ReviewHead icon={ShoppingCart} title={`Mahsulotlar (${items.length} ta)`} text="Savatdagi mahsulotlar" onEdit={() => navigate('/buyurtma', { state: { from: loc.state?.from } })} />
+              <ReviewHead icon={ShoppingCart} title={`Mahsulotlar (${cartCountLabel(items)})`} text="Savatdagi mahsulotlar" onEdit={() => navigate('/buyurtma', { state: { from: loc.state?.from } })} />
               <ul className="mt-1 divide-y divide-line">{items.map((it) => <ItemRow key={it.id} it={it} />)}</ul>
             </section>
             <section className={`${card} mt-3 p-3`}>
@@ -733,7 +734,7 @@ function Summary({ items, goods, ship, mode, city, discount, total }) {
   return (
     <>
       <div className="mt-3 space-y-1.5 text-[12.5px]">
-        <Row k={`Mahsulotlar (${items.length} ta)`} v={som(goods)} />
+        <Row k={`Mahsulotlar (${cartCountLabel(items)})`} v={som(goods)} />
         <Row k={`Yetkazish (${mode === 'pickup' ? 'olib ketish' : `${city}, kuryer`})`} v={mode === 'pickup' ? 'Bepul' : 'Kelishiladi'} tone="text-[#0b8a7a]" />
         <Row k="Chegirma (promokod)" v={discount ? `− ${som(discount)}` : som(0)} tone="text-[#0b8a7a]" />
       </div>

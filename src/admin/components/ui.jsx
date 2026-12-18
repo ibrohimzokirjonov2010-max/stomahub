@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight, Filter, Search } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Filter, ImageOff, Search } from 'lucide-react'
 
 export const card = 'rounded-2xl border border-[#E6EEF0] bg-white shadow-[0_1px_2px_rgb(16_40_63/0.04)]'
 
@@ -135,10 +136,12 @@ export function TableCard({ children, className = '' }) {
   return <div className={`${card} mt-4 overflow-hidden ${className}`}>{children}</div>
 }
 
-export function DataTable({ head, children }) {
+// stickyLast: oxirgi (Amallar) ustun gorizontal aylantirishda ham o‘ng chetda ko‘rinib turadi.
+const STICKY_LAST = '[&_td:last-child]:sticky [&_td:last-child]:right-0 [&_td:last-child]:z-[1] [&_td:last-child]:bg-white [&_td:last-child]:shadow-[-8px_0_8px_-8px_rgb(16_40_63/0.18)] [&_th:last-child]:sticky [&_th:last-child]:right-0 [&_th:last-child]:z-[1] [&_th:last-child]:bg-[#F8FBFC]'
+export function DataTable({ head, children, stickyLast = false }) {
   return (
     <div className="max-w-full overflow-x-auto overscroll-x-contain">
-      <table className="w-full min-w-[720px] text-left text-[13px] [&_td:last-child]:whitespace-nowrap">
+      <table className={`w-full min-w-[720px] text-left text-[13px] [&_td:last-child]:whitespace-nowrap ${stickyLast ? STICKY_LAST : ''}`}>
         <thead className="bg-[#F8FBFC] text-[11.5px] uppercase tracking-wide text-[#5C6E80]">
           <tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-3 py-2.5 font-semibold">{h}</th>)}</tr>
         </thead>
@@ -189,4 +192,17 @@ export function MobileCards({ rows, render }) {
       {rows.map((r, i) => <li key={r.id || i} className={`${card} p-3`}>{render(r, i)}</li>)}
     </ul>
   )
+}
+
+/** Rasm yuklanmasa (buzilgan havola) — brauzerning "buzilgan rasm" belgisi o‘rniga neytral joy egasi. */
+export function SafeImg({ src, alt = '', className = '', fallback = null, iconClass = 'size-5' }) {
+  const [bad, setBad] = useState('')
+  if (!src || bad === src) {
+    return fallback || (
+      <span className={`grid shrink-0 place-items-center bg-[#F0F4F5] text-[#9AA8B4] ${className}`} aria-label="Rasm yo‘q">
+        <ImageOff className={iconClass} />
+      </span>
+    )
+  }
+  return <img src={src} alt={alt} className={className} onError={() => setBad(src)} />
 }

@@ -7,7 +7,7 @@ export const SHOT_USERS = {
   total: 24581,
   counts: { all: 24581, shifokor: 8932, talaba: 15649 },
   rows: [
-    { id: 'u1', name: 'Alimov Sardor', user_type: 'shifokor', city: 'Toshkent shahri', created_at: '2026-10-28T14:27:00', phone: '+998901112233', blocked: false, avatar: null },
+    { id: 'u1', name: 'Alimov Sardor', user_type: 'shifokor', roles: ['seller', 'shifokor'], city: 'Toshkent shahri', created_at: '2026-10-28T14:27:00', phone: '+998901112233', blocked: false, avatar: null },
     { id: 'u2', name: 'Karimova Dilnoza', user_type: 'talaba', city: 'Samarqand', created_at: '2026-10-27T11:05:00', phone: '+998901112244', blocked: false, avatar: null },
     { id: 'u3', name: 'Tursunov Bekzod', user_type: 'shifokor', city: 'Farg‘ona', created_at: '2026-10-26T09:40:00', phone: '+998901112255', blocked: true, avatar: null },
     { id: 'u4', name: 'Rahimova Madina', user_type: 'talaba', city: 'Andijon', created_at: '2026-10-25T16:12:00', phone: '+998901112266', blocked: false, avatar: null },
@@ -87,13 +87,15 @@ export const SHOT_ORDERS = {
 const esc = (r) => ({ ...r, amount: r.subtotal, commission: Math.round(r.subtotal * 0.12), payout: r.subtotal - Math.round(r.subtotal * 0.12) })
 export const SHOT_ESCROW = {
   summary: { held: 6820000, orders_held: 3, disputes_open: 1, refund_pending: 980000, refund_pending_orders: 1, seller_payable: 4980800, commission: 1131600 },
-  total: 5,
+  total: 6,
   rows: [
     esc({ id: 'e1', code: 'STQ-00131', created_at: '2026-10-30T10:12:00', customer_phone: mask, shop_name: 'DentPro', subtotal: 1750000, status: 'yetkazildi', payment_method: 'click', payment_status: 'held', dispute_status: 'open', dispute_reason: 'Qutida 2 ta mahsulot yetishmayapti', dispute_opened_at: '2026-11-01T09:40:00', delivered_at: '2026-10-31T17:20:00' }),
     esc({ id: 'e2', code: 'STQ-00130', created_at: '2026-10-31T12:05:00', customer_phone: mask, shop_name: 'MedStom', subtotal: 2450000, status: 'yetkazildi', payment_method: 'payme', payment_status: 'held', dispute_status: 'none', delivered_at: '2026-11-01T15:00:00', auto_release_at: '2026-11-04T15:00:00' }),
     esc({ id: 'e3', code: 'STQ-00129', created_at: '2026-11-01T09:30:00', customer_phone: mask, shop_name: 'SmileLab', subtotal: 2620000, status: 'yetkazilmoqda', payment_method: 'click', payment_status: 'held', dispute_status: 'none' }),
     esc({ id: 'e4', code: 'STQ-00126', created_at: '2026-10-29T11:03:00', customer_phone: mask, shop_name: 'SmileLab', subtotal: 980000, status: 'bekor_qilindi', payment_method: 'payme', payment_status: 'refund_pending', dispute_status: 'resolved_refund', escrow_refund_reason: 'Mahsulot omborda yo‘q' }),
     esc({ id: 'e5', code: 'STQ-00125', created_at: '2026-10-27T18:42:00', customer_phone: mask, shop_name: 'OralTech', subtotal: 3200000, status: 'yetkazildi', payment_method: 'click', payment_status: 'released', dispute_status: 'none', buyer_confirmed_at: '2026-10-29T10:00:00', delivered_at: '2026-10-28T16:00:00' }),
+    // naqd + yetkazilgan: ‘held’ bo‘lib qolgan eski yozuv ham “To‘landi (naqd)” ko‘rinadi
+    esc({ id: 'e6', code: 'STQ-00124', created_at: '2026-10-26T10:00:00', customer_phone: mask, shop_name: 'MedStom', subtotal: 1350000, status: 'yetkazildi', payment_method: 'cash', payment_status: 'held', dispute_status: 'none', delivered_at: '2026-10-28T12:00:00' }),
   ],
 }
 
@@ -200,7 +202,7 @@ export function shotRpc(name, args = {}) {
     case 'admin_review_ad_topup': return { ok: true }
     case 'admin_orders_list': return SHOT_ORDERS
     case 'admin_order_detail': return { ...SHOT_ORDERS.rows[0], items: [{ name: 'Implant set', qty: 2, price: 1225000, image_url: img(1) }], commission: 294000, payout: 2156000 }
-    case 'admin_escrow': return args?.p_tab && args.p_tab !== 'all' ? { ...SHOT_ESCROW, rows: SHOT_ESCROW.rows.filter((r) => ({ held: ['held', 'paid'].includes(r.payment_status), dispute: r.dispute_status === 'open', refund: r.payment_status === 'refund_pending', released: r.payment_status === 'released', cash: false })[args.p_tab]) } : SHOT_ESCROW
+    case 'admin_escrow': return args?.p_tab && args.p_tab !== 'all' ? { ...SHOT_ESCROW, rows: SHOT_ESCROW.rows.filter((r) => ({ held: ['held', 'paid'].includes(r.payment_status), dispute: r.dispute_status === 'open', refund: r.payment_status === 'refund_pending', released: r.payment_status === 'released', cash: r.payment_method === 'cash' })[args.p_tab]) } : SHOT_ESCROW
     case 'admin_escrow_release': return { ok: true, payment_status: 'released' }
     case 'admin_escrow_refund': return { ok: true, payment_status: 'refund_pending' }
     case 'admin_escrow_mark_refunded': return { ok: true, payment_status: 'refunded' }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  ChevronLeft, Heart, Share2, BadgeCheck, Star, BriefcaseBusiness, MapPin, Wrench, UsersRound, ShieldCheck, Clock,
+  ChevronLeft, Heart, Share2, BadgeCheck, Star, BriefcaseBusiness, MapPin, UsersRound, ShieldCheck, Clock,
   ChevronRight, ArrowRight, Phone, CalendarDays, Send, Truck,
 } from 'lucide-react'
 import { getUstaM, som } from '../../ustalarMobileData'
@@ -12,6 +12,8 @@ import { useFav } from './MobileMutaxassislar'
 import { ReviewsSheet, Review } from './MobileMutaxassis'
 import { OrderSheet, openUstaChat } from '../usta/UstaOrder'
 import { ustaTelegram, ustaPhone } from '../../ustaContact'
+import { useCatalogLoaded } from '../../recordSync'
+import PageLoading from '../PageLoading'
 
 const TABS = [['services', 'Xizmatlar'], ['works', 'Ishlar'], ['reviews', 'Sharhlar'], ['info', 'Ma’lumot']]
 
@@ -22,6 +24,7 @@ export default function MobileUsta() {
 
 function UstaView({ id }) {
   const m = getUstaM(id)
+  const catalogLoaded = useCatalogLoaded()
   const navigate = useNavigate()
   const [fav, toggleFav] = useFav()
   const [tab, setTab] = useState('services')
@@ -36,6 +39,7 @@ function UstaView({ id }) {
     window.scrollTo(0, 0)
   }, [])
 
+  if (!m && !catalogLoaded) return <PageLoading className="min-h-screen bg-white" />
   if (!m) {
     return (
       <div className="grid min-h-screen place-items-center bg-white px-6 text-center">
@@ -69,7 +73,8 @@ function UstaView({ id }) {
       /* foydalanuvchi bekor qildi */
     }
   }
-  const stats = [[Wrench, `${m.jobs}+`, 'Bajarilgan ishlar'], [UsersRound, `${total} ta`, 'Baho va sharh'], [ShieldCheck, m.warranty, 'Kafolat'], [Clock, m.speed, 'Xizmat ko‘rsatish']]
+  // "Bajarilgan ishlar" soni tasdiqlanmagan (usta o‘zi yozgan) — ko‘rsatilmaydi; kafolat faqat ustaning o‘z ma’lumotidan
+  const stats = [[UsersRound, `${total} ta`, 'Baho va sharh'], m.warranty && [ShieldCheck, m.warranty, 'Kafolat'], [Clock, m.speed, 'Xizmat ko‘rsatish']].filter(Boolean)
 
   return (
     <div className="min-h-screen bg-[#f4f8fa] pb-[150px]">
@@ -108,7 +113,7 @@ function UstaView({ id }) {
           </div>
         </section>
 
-        <div className="mt-2.5 grid grid-cols-4 divide-x divide-line/70 rounded-2xl bg-white py-2.5 shadow-[0_1px_4px_rgb(11_31_58/0.05)]">
+        <div className={`mt-2.5 grid ${stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-line/70 rounded-2xl bg-white py-2.5 shadow-[0_1px_4px_rgb(11_31_58/0.05)]`}>
           {stats.map(([Icon, v, l]) => (
             <div key={l} className="flex min-w-0 flex-col items-center gap-0.5 px-1 text-center">
               <Icon className="size-5 text-[#0b8a95]" strokeWidth={1.7} />
@@ -168,7 +173,7 @@ function UstaView({ id }) {
           <div className="mt-3 flex flex-col divide-y divide-line/60 rounded-xl border border-line/70">
             <Row icon={Clock} label="Ish vaqti" value={m.hours} />
             <Row icon={MapPin} label="Manzil" value={`${m.city}, ${m.district}`} />
-            <Row icon={ShieldCheck} label="Kafolat" value={`${m.warranty}, yozma`} />
+            {m.warranty && <Row icon={ShieldCheck} label="Kafolat" value={m.warranty} />}
           </div>
           <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-semibold text-ink"><Truck className="size-4 text-[#0b8a95]" /> Chiqib kelish muddati</p>
           <div className="mt-1.5 flex flex-col gap-1">

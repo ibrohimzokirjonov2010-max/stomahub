@@ -44,7 +44,7 @@ export function Tooth({ n, state = 'healthy', height = 56, className = '' }) {
   return <ToothArt n={n} state={state || 'healthy'} className={`shrink-0 ${className}`} style={{ height }} />
 }
 
-export default function ToothChart({ upper = UPPER, lower = LOWER, stateOf, tintOf, ringOf, selected, onPick, sideLabels = true, surfacesOf, dimOthers, kindOf: kindOfTooth, maxWidth }) {
+export default function ToothChart({ upper = UPPER, lower = LOWER, stateOf, tintOf, ringOf, selected, onPick, sideLabels = true, surfacesOf, dimOthers, kindOf: kindOfTooth, labelOf, maxWidth }) {
   const picked = selected ?? (ringOf ? (n) => Boolean(ringOf(n)) : undefined)
   return (
     <DentalChart
@@ -58,6 +58,7 @@ export default function ToothChart({ upper = UPPER, lower = LOWER, stateOf, tint
       onPick={onPick}
       sideLabels={sideLabels}
       surfacesOf={surfacesOf}
+      labelOf={labelOf}
       maxWidth={maxWidth}
     />
   )

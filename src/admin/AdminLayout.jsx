@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import PageLoading from '../components/PageLoading'
 import { normSearch } from '../lib/searchNorm'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -132,7 +134,7 @@ export default function AdminLayout() {
         </header>
 
         <main className="min-w-0 px-3 pb-28 pt-4 sm:px-4 lg:px-6 lg:pb-10 lg:pt-6">
-          <Outlet />
+          <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
         </main>
       </div>
 

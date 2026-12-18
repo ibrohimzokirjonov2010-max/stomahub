@@ -3,13 +3,43 @@ import { supabase } from './supabaseClient'
 
 const ROLE_KEY = 'stomahub-auth-role'
 
-let state = { status: 'loading', user: null, profile: null, error: '' }
+// Tekshirilgan sessiya shu brauzer oynasi (sessionStorage) uchun eslab qolinadi: sahifa qayta
+// yuklanganda «Hisob tekshirilmoqda…» to‘liq ekrani qayta chiqmaydi — kesh darhol ishlatiladi,
+// fonda refreshSession() baribir tekshiradi (sessiya tugagan bo‘lsa — anon). Faqat Supabase
+// tokenidagi foydalanuvchi bilan bir xil bo‘lsa ishlatiladi; chiqishda tozalanadi.
+const CACHE_KEY = 'stomahub:session-cache'
+function tokenUserId() {
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i)
+      if (k && /^sb-.*-auth-token$/.test(k)) return JSON.parse(localStorage.getItem(k) || 'null')?.user?.id || ''
+    }
+  } catch { /* private mode / SSR */ }
+  return ''
+}
+function cachedSession() {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null')
+    const id = tokenUserId()
+    if (c?.user?.id && id && c.user.id === id) return { status: 'authed', user: c.user, profile: c.profile || null, error: '' }
+  } catch { /* ignore */ }
+  return null
+}
+function rememberSession(next) {
+  try {
+    if (next.status === 'authed' && next.user) sessionStorage.setItem(CACHE_KEY, JSON.stringify({ user: { id: next.user.id, email: next.user.email, phone: next.user.phone, user_metadata: next.user.user_metadata || {} }, profile: next.profile }))
+    else if (next.status === 'anon') sessionStorage.removeItem(CACHE_KEY)
+  } catch { /* ignore */ }
+}
+
+let state = cachedSession() || { status: 'loading', user: null, profile: null, error: '' }
 const listeners = new Set()
 
 let shotLock = false
 function commit(next) {
   if (shotLock && next.__shot !== true) return
   state = next
+  if (next.__shot !== true) rememberSession(next)
   listeners.forEach((listener) => listener())
 }
 

@@ -282,7 +282,7 @@ function Desktop() {
 
       <section className="mt-2 grid gap-3 min-[1180px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_276px]">
         <Panel title="Ishtirokchilar dinamikasi" extra={<MiniSelect label={metric} value={metric} options={['Ishtirokchilar soni', 'Sotilgan chipta']} onChange={setMetric} />}>
-          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title.slice(0, 3))} /> : <EmptyNote>Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.</EmptyNote>}
+          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title.slice(0, 3))} /> : <EmptyNote>{hub.seminars.length ? 'Hali ishtirokchi yo‘q. Seminar havolasini ulashing.' : 'Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.'}</EmptyNote>}
         </Panel>
         <Panel title="Tushumlar" extra={<MiniSelect label={unit} value={unit} options={['So‘mda', 'Ming so‘m', 'Dollar']} onChange={setUnit} />}>
           <p className="mb-1 text-[20px] font-bold leading-none tracking-tight text-[#143044]">
@@ -313,7 +313,7 @@ function Desktop() {
           >
             <ul className="divide-y divide-[#eef4f3]">
               {list.map((s) => <SeminarRow key={s.id} s={s} navigate={navigate} />)}
-              {list.length === 0 && <li className="py-8 text-center text-[13px] text-[#7e9398]">Hali seminar yo‘q. Birinchi seminaringizni yarating.</li>}
+              {list.length === 0 && <li className="py-8 text-center text-[13px] text-[#7e9398]">{hub.seminars.length ? 'Yaqin kunlarda seminar yo‘q. Yangi sana qo‘shing.' : 'Hali seminar yo‘q. Birinchi seminaringizni yarating.'}</li>}
             </ul>
           </Panel>
           {banner && (
@@ -390,6 +390,8 @@ function Mobile() {
   const hub = useHub()
   const next = hub.seminars.find((s) => s.status === 'rejalashtirilgan' || s.status === 'jarayonda') || hub.seminars[0]
   const wallet = walletOf(hub)
+  // Daromad — kompyuterdagi «Umumiy tushum» bilan bir xil (moneyOf → muvaffaqiyatli to‘lovlar)
+  const revenue = moneyOf(hub).gross
   const arrived = hub.participants.filter((p) => p.arrived).length
   const pct = next?.seats ? Math.min(100, Math.round(((next.sold || 0) / next.seats) * 100)) : 0
   const [info, setInfo] = useState(false)
@@ -478,11 +480,11 @@ function Mobile() {
           </p>
           {info && (
             <p className="absolute left-3 right-3 top-16 z-10 rounded-lg bg-[#16324a] px-2 py-1.5 text-[11px] leading-snug text-white shadow-lg">
-              Ushlab turilgan summa to‘lov tasdiqlangach hamyonga o‘tadi.
+              Muvaffaqiyatli to‘lovlar jami. Ushlab turilgan summa seminar tasdiqlangach hamyonga o‘tadi.
             </p>
           )}
-          <p className="mt-0.5 text-[16px] font-bold leading-tight tracking-tight text-[#143044]">{som(wallet.hold)}</p>
-          <p className="mt-1 text-[11.5px] text-[#8aa0a4]">Ushlab turilgan summa</p>
+          <p className="mt-0.5 text-[16px] font-bold leading-tight tracking-tight text-[#143044]">{som(revenue)}</p>
+          <p className="mt-1 text-[11.5px] text-[#8aa0a4]">Ushlab turilgan: {som(wallet.hold)}</p>
         </article>
       </div>
 

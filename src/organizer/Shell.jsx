@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import PageLoading from '../components/PageLoading'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -437,7 +439,7 @@ export default function Shell() {
               <HubNotice hub={hub} />
               <ApprovalNotice uid={session.user?.id} />
               {!verified && pathname !== '/tashkilotchi/tasdiqlash' && <UnverifiedBanner status={session.profile?.org_status} />}
-              <Outlet />
+              <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
             </main>
           </div>
         </div>

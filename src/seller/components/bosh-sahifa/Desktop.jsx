@@ -80,18 +80,17 @@ export function RecentOrders({ orders, onOpen }) {
     <section className={card}>
       <CardHead title="So‘nggi buyurtmalar" to="/sotuvchi/buyurtmalar" />
       <div className="px-5 pb-5">
-        <div className="grid grid-cols-[72px_76px_84px_minmax(0,1fr)_104px_108px_28px] gap-x-1.5 whitespace-nowrap items-center rounded-lg bg-[#F4F7F8] px-3 py-2.5 text-[12px] font-medium text-[#3D4E5F]">
-          <span>#</span><span>Sana</span><span>Mahsulotlar</span><span>Mijoz</span><span>Summa</span><span className="text-center">Holat</span><span className="text-right">Amallar</span>
+        <div className="grid grid-cols-[92px_84px_minmax(0,1fr)_96px_104px_52px] gap-x-1.5 whitespace-nowrap items-center rounded-lg bg-[#F4F7F8] px-3 py-2.5 text-[12px] font-medium text-[#3D4E5F]">
+          <span>Buyurtma</span><span>Mahsulotlar</span><span>Mijoz</span><span>Summa</span><span className="text-center">Holat</span><span className="text-right">Amallar</span>
         </div>
         {orders.length === 0 ? (
           <Empty icon={FileText} title="Hozircha buyurtmalar yo‘q" text="Mijozlar buyurtma berganda ular shu yerda ko‘rinadi." />
         ) : orders.map((o) => (
           <div key={o.id} role="button" tabIndex={0} onClick={() => onOpen(o.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(o.id)}
-            className="grid cursor-pointer grid-cols-[72px_76px_84px_minmax(0,1fr)_104px_108px_28px] gap-x-1.5 whitespace-nowrap items-center border-b border-[#EEF3F4] px-3 py-[13px] text-[12.5px] text-[#1F2A3C] last:border-0 hover:bg-[#F0FDFA]">
-            <span className="font-medium">{o.code}</span>
-            <span className="text-[#5C6E80]">{dmy(o.created_at)}</span>
+            className="grid cursor-pointer grid-cols-[92px_84px_minmax(0,1fr)_96px_104px_52px] gap-x-1.5 whitespace-nowrap items-center border-b border-[#EEF3F4] px-3 py-[13px] text-[12.5px] text-[#1F2A3C] last:border-0 hover:bg-[#F0FDFA]">
+            <span className="leading-tight"><span className="block font-medium">{o.code}</span><span className="block text-[11.5px] text-[#5C6E80]">{dmy(o.created_at)}</span></span>
             <span className="text-[#5C6E80]">{itemsLabel(o.items.length)}</span>
-            <span className="truncate text-[#5C6E80]">{o.customer_phone ? maskPhone(o.customer_phone) : '—'}</span>
+            <span className="truncate text-[#5C6E80]" title={o.customer_name || undefined}>{o.customer_name || (o.customer_phone ? maskPhone(o.customer_phone) : "—")}</span>
             <span>{som(o.subtotal)}</span>
             <span className="flex flex-col items-center gap-1 text-center"><StatusBadge status={o.status} className="min-w-[96px]" />{isLate(o) && <OverdueBadge />}</span>
             <span className="flex justify-end"><Ellipsis className="size-5" /></span>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useBemorlar } from './bemorData'
+import { useBemorlarWithDebt } from './crmStats'
 import { useVisits } from './uchrashuvData'
 import { tashkentToday } from './tashkentDate'
 
@@ -36,7 +36,7 @@ export function computeStats(patients, visits, today = tashkentToday()) {
 }
 
 export function useBemorStats() {
-  const patients = useBemorlar()
+  const patients = useBemorlarWithDebt()
   const visits = useVisits()
   return useMemo(() => computeStats(patients, visits), [patients, visits])
 }

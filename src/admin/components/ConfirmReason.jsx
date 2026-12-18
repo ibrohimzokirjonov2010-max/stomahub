@@ -4,7 +4,7 @@ import Modal from './Modal'
 
 /** Confirm step with an (optionally required) reason field. onConfirm(reason) may throw -> shown inline. */
 export default function ConfirmReason({
-  open, title, text, confirmLabel = 'Tasdiqlash', danger = false, needReason = true,
+  open, title, text, warning = '', confirmLabel = 'Tasdiqlash', danger = false, needReason = true,
   reasonLabel = 'Sabab', placeholder = 'Sababini yozing (kamida 3 belgi)', onClose, onConfirm,
 }) {
   const [reason, setReason] = useState('')
@@ -27,6 +27,7 @@ export default function ConfirmReason({
       )}>
       <div className="p-5">
         {text && <p className="text-[14px] text-[#3D4E5F]">{text}</p>}
+        {warning && <p role="alert" data-testid="confirm-warning" className="mt-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[13.5px] font-semibold text-[#92400E]">{warning}</p>}
         {needReason && (
           <label className="mt-3 block text-[12.5px] font-semibold text-[#12263a]">{reasonLabel}
             <textarea data-testid="confirm-reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={placeholder}

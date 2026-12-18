@@ -8,7 +8,7 @@ import Modal from '../components/Modal'
 import { PayBadge } from '../components/dashboard/StatusBadge'
 import {
   Btn, DataTable, Empty, FilterTabs, KpiStrip, MigrateBanner, MobileCards,
-  PageHeader, Pagination, RowActions, SearchRow, StatusDot, TableCard, card,
+  PageHeader, Pagination, RowActions, SearchRow, StatusDot, TableCard, card, SafeImg,
 } from '../components/ui'
 
 export default function Buyurtmalar() {
@@ -39,7 +39,7 @@ export default function Buyurtmalar() {
   const tabs = useMemo(() => [
     { id: 'all', label: 'Barchasi', count: counts.all },
     { id: 'kutilmoqda', label: 'Kutilmoqda', count: counts.kutilmoqda },
-    ...(counts.kechikkan != null ? [{ id: 'kechikkan', label: 'Kechikkan (48 soat+)', count: counts.kechikkan }] : []),
+    ...(counts.kechikkan != null ? [{ id: 'kechikkan', label: 'Kechikkan (48 soatdan ko‘p)', count: counts.kechikkan }] : []),
     { id: 'yuborilgan', label: 'Yuborilgan', count: counts.yuborilgan },
     { id: 'yetkazilgan', label: 'Yetkazilgan', count: counts.yetkazilgan },
     { id: 'bekor', label: 'Bekor qilingan', count: counts.bekor },
@@ -68,13 +68,12 @@ export default function Buyurtmalar() {
       {loading && <p className="mt-6 text-[#5C6E80]">Yuklanmoqda…</p>}
       {error && !needsMigration && <p role="alert" className="mt-6 text-[#b42318]">{error}</p>}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="mt-4 grid gap-4 min-[1800px]:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">
           <MobileCards rows={rows} render={(r) => (
             <button type="button" className="flex w-full gap-3 text-left" onClick={() => open(r.id)}>
-              {r.first_item?.image_url
-                ? <img src={r.first_item.image_url} alt="" className="size-14 rounded-lg object-cover" />
-                : <span className="grid size-14 place-items-center rounded-lg bg-[#F0FDFA]"><ShoppingBag className="size-5 text-[#0F766E]" /></span>}
+              <SafeImg src={r.first_item?.image_url} className="size-14 shrink-0 rounded-lg object-cover"
+                fallback={<span className="grid size-14 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><ShoppingBag className="size-5 text-[#0F766E]" /></span>} />
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">#{r.code}</div>
                 <div className="text-[12px] text-[#5C6E80]">{r.shop_name} · {som(r.subtotal)}</div>
@@ -87,44 +86,47 @@ export default function Buyurtmalar() {
           )} />
 
           <TableCard className="hidden lg:block">
-            <DataTable head={['#', 'Buyurtma', 'Xaridor', 'Mahsulot', 'Sotuvchi', 'Viloyat', 'Summa', 'Sana', 'Holat', 'Amallar']}>
+            <DataTable stickyLast head={['#', 'Buyurtma', 'Xaridor', 'Mahsulot', 'Sotuvchi', 'Summa', 'Holat', 'Amallar']}>
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-[#EEF3F4] [&>td]:whitespace-nowrap">
                   <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
-                  <td className="px-3 py-3 font-semibold text-[#0F766E]">#{r.code}</td>
+                  <td className="px-3 py-3">
+                    <div className="font-semibold text-[#0F766E]">#{r.code}</div>
+                    <div className="text-[11.5px] text-[#8A9AA8]">{dmyhm(r.created_at)}</div>
+                  </td>
                   <td className="px-3 py-3">
                     <div className="font-semibold">{r.customer_name || '—'}</div>
                     <div className="text-[11.5px] text-[#8A9AA8]">{maskPhone(r.customer_phone)}</div>
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2">
-                      {r.first_item?.image_url
-                        ? <img src={r.first_item.image_url} alt="" className="size-9 rounded-lg object-cover" />
-                        : <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><ShoppingBag className="size-4 text-[#0F766E]/70" /></span>}
-                      <span className="block max-w-[160px] truncate" title={r.first_item?.name || ''}>{r.first_item?.name || '—'}</span>
+                      <SafeImg src={r.first_item?.image_url} className="size-9 shrink-0 rounded-lg object-cover"
+                        fallback={<span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#F0FDFA]"><ShoppingBag className="size-4 text-[#0F766E]/70" /></span>} />
+                      <span className="block max-w-[150px] truncate" title={r.first_item?.name || ''}>{r.first_item?.name || '—'}</span>
                       {r.items_count > 1 && <span className="text-[11.5px] text-[#8A9AA8]">+{r.items_count - 1}</span>}
                     </div>
                   </td>
-                  <td className="px-3 py-3">{r.shop_name}</td>
-                  <td className="px-3 py-3">{r.city || '—'}</td>
+                  <td className="px-3 py-3">
+                    <div>{r.shop_name}</div>
+                    <div className="text-[11.5px] text-[#8A9AA8]">{r.city || '—'}</div>
+                  </td>
                   <td className="px-3 py-3 font-bold text-[#0F766E]">{som(r.subtotal)}</td>
-                  <td className="px-3 py-3">{dmyhm(r.created_at)}</td>
                   <td className="px-3 py-3">
                     <StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label || r.status}</StatusDot>
-                    {r.stale && <span className="ml-1.5 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]" title="48 soatdan ortiq ‘Yangi’ holatida">Kechikkan</span>}
+                    {r.stale && <span className="mt-1 block w-fit rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]" title="Holati 48 soatdan beri o‘zgarmagan (yangi / tasdiqlangan / tayyorlanmoqda)">Kechikkan</span>}
                   </td>
                   <td className="px-3 py-3"><Btn onClick={() => open(r.id)}><Eye className="size-3.5" /> Ko‘rish</Btn></td>
                 </tr>
               ))}
-              {!loading && !rows.length && <tr><td colSpan={10}><Empty /></td></tr>}
+              {!loading && !rows.length && <tr><td colSpan={8}><Empty /></td></tr>}
             </DataTable>
           </TableCard>
           <Pagination page={page} pageSize={pageSize} total={total} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} />
         </div>
 
-        <aside className={`${card} hidden h-fit p-4 lg:block`}>
+        <aside className={`${card} hidden h-fit min-w-0 p-4 lg:block`}>
           <h3 className="text-[14px] font-bold">Viloyat bo‘yicha buyurtmalar</h3>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-1">
             {knownRegions.map((r) => (
               <li key={r.city} className="flex items-center justify-between text-[13px]">
                 <span className="text-[#3D4E5F]">{r.city}</span>

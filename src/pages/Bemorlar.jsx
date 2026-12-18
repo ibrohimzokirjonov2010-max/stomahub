@@ -4,13 +4,14 @@ import {
   CalendarCheck, CalendarDays, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, Mail, MapPin, MoreHorizontal, Phone, Plus, Search, SearchX, Trash2, Upload, UserPlus, UserRound, Users, Wallet, X,
 } from 'lucide-react'
 import ShopLayout from '../components/market/ShopLayout'
-import { addBemor, CITIES, patchBemor, removeBemor, som, SOURCES, STATUSES, statusClass, useBemorlar } from '../bemorData'
+import { addBemor, CITIES, patchBemor, removeBemor, som, SOURCES, STATUSES, statusClass } from '../bemorData'
 import { useBemorStats } from '../bemorStats'
+import { useBemorlarWithDebt } from '../crmStats'
 import { fmtDate } from '../components/mobile/bemorParts'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../components/PhoneInput'
 
 export default function Bemorlar() {
-  const all = useBemorlar()
+  const all = useBemorlarWithDebt()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('all')
   const [city, setCity] = useState('all')

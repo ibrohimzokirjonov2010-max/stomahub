@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { BarChart } from '../Chart'
 import StatusBadge from './StatusBadge'
-import { daysInMonth, dmy, maskPhone, monthTitle, num, rangeLabel, som } from '../../format'
+import { daysInMonth, dmy, maskPhone, monthTitle, num, payMethodsText, rangeLabel, som } from '../../format'
 
 const card = 'rounded-2xl border border-[#E6EEF0] bg-white shadow-[0_1px_2px_rgb(16_40_63/0.04)]'
 
@@ -47,7 +47,7 @@ function MonthRange({ month, onPick, label }) {
 
 export function KpiRow({ data }) {
   const items = [
-    { icon: Coins, label: 'Umumiy aylanma', value: som(data.turnover), sub: 'Platformadagi jami savdolar' },
+    { icon: Coins, label: 'Umumiy aylanma', value: som(data.turnover), sub: `To‘lov usullari: ${payMethodsText(data.by_method, data.recent_orders)}` },
     { icon: ShoppingBag, label: 'Escrowdagi mablag‘', value: som(data.escrow), sub: `Karta to‘lovlari · naqd kutilmoqda: ${som(data.cash_pending)}` },
     { icon: Percent, label: 'Komissiya daromadi', value: som(data.commission), sub: 'Faqat yetkazilgan buyurtmalardan' },
   ]
@@ -138,27 +138,29 @@ export function OrdersAndPending({ data, onOpenSeller }) {
           <Link to="/admin/buyurtmalar" className="text-[13px] font-semibold text-[#0F766E]">Barchasini ko‘rish</Link>
         </div>
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-[13px]">
+          <table className="w-full min-w-[560px] text-left text-[13px]">
             <thead className="bg-[#F8FBFC] text-[12px] text-[#5C6E80]">
               <tr>
-                {['#', 'Sana', 'Xaridor', 'Sotuvchi', 'Summa', 'Holat'].map((h) => (
-                  <th key={h} className="px-4 py-2.5 font-semibold first:pl-5 last:pr-5">{h}</th>
+                {['#', 'Xaridor', 'Sotuvchi', 'Summa', 'Holat'].map((h) => (
+                  <th key={h} className="px-3 py-2.5 font-semibold first:pl-5 last:pr-5">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {(data.recent_orders || []).slice(0, 5).map((o) => (
-                <tr key={o.id} className="border-t border-[#EEF3F4]">
-                  <td className="px-4 py-3 pl-5 font-semibold text-[#0F766E]">#{o.code}</td>
-                  <td className="px-4 py-3 text-[#3D4E5F]">{dmy(o.created_at)}</td>
-                  <td className="px-4 py-3 text-[#3D4E5F]">{maskPhone(o.customer_phone)}</td>
-                  <td className="px-4 py-3 font-medium">{o.shop_name || '—'}</td>
-                  <td className="px-4 py-3 font-semibold">{som(o.subtotal)}</td>
-                  <td className="px-4 py-3 pr-5"><StatusBadge status={o.status} /></td>
+                <tr key={o.id} className="border-t border-[#EEF3F4] [&>td]:whitespace-nowrap">
+                  <td className="px-3 py-3 pl-5">
+                    <div className="font-semibold text-[#0F766E]">#{o.code}</div>
+                    <div className="text-[11.5px] text-[#8A9AA8]">{dmy(o.created_at)}</div>
+                  </td>
+                  <td className="px-3 py-3 text-[#3D4E5F]">{maskPhone(o.customer_phone)}</td>
+                  <td className="px-3 py-3 font-medium">{o.shop_name || '—'}</td>
+                  <td className="px-3 py-3 font-semibold">{som(o.subtotal)}</td>
+                  <td className="px-3 py-3 pr-5"><StatusBadge status={o.status} /></td>
                 </tr>
               ))}
               {!data.recent_orders?.length && (
-                <tr><td colSpan={6} className="px-5 py-10 text-center text-[#8A9AA8]">Buyurtmalar yo‘q</td></tr>
+                <tr><td colSpan={5} className="px-5 py-10 text-center text-[#8A9AA8]">Buyurtmalar yo‘q</td></tr>
               )}
             </tbody>
           </table>

@@ -6,6 +6,7 @@ import { friendlySupabaseError, supabase } from './supabaseClient'
 import { tashkentClock, tashkentDate } from './time'
 import { tashkentToday } from './tashkentDate'
 import { isPast, isTestSeminar } from './organizer/reconcile'
+import { promoDiscount } from './organizer/status'
 import { dayCount } from './programDays'
 import {
   checkPromoRemote, pullHub, pushCancel, pushCert, pushCertRows, pushDeleteSeminar, pushVisibility, pushCheckIn, pushConfirm, pushConfirmPayment, pushDuplicate, pushMessage,
@@ -546,7 +547,8 @@ export function quotePromo(code, seminarId, amount) {
   if (Number(p.limit) && Number(p.used) >= Number(p.limit)) return { ok: false, error: 'Promokod limiti tugagan' }
   const bad = promoValueError(p.kind, p.value, Number(amount) || 0)
   if (bad) return { ok: false, error: p.kind === 'summa' ? 'Promokod chegirmasi chipta narxidan katta' : 'Promokod noto‘g‘ri sozlangan' }
-  const discount = p.kind === 'summa' ? Number(p.value) : Math.round((amount * (Number(p.value) || 0)) / 100)
+  // chegirma hech qachon chipta narxidan oshmaydi (server register_sale ham rad etadi)
+  const discount = promoDiscount(p.kind, p.value, amount)
   return { ok: true, discount, promo: p, kind: p.kind, value: Number(p.value) || 0 }
 }
 

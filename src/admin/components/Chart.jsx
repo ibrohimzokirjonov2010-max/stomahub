@@ -1,17 +1,14 @@
 import { useState } from 'react'
+import { axisSom, niceScale } from '../format'
 
-const nice = (max) => {
-  if (max <= 0) return 4
-  const p = 10 ** Math.floor(Math.log10(max)); const n = max / p
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : 10) * p
-}
 export const shortSom = (v) => (v >= 1e6 ? `${Math.round(v / 1e6).toLocaleString('ru-RU').replace(/\u00a0|,/g, ' ')} mln` : v >= 1e4 ? `${Math.round(v / 1e3).toLocaleString('ru-RU').replace(/\u00a0|,/g, ' ')} ming` : Math.round(v).toLocaleString('ru-RU').replace(/\u00a0|,/g, ' '))
 const every = (n, max) => Math.max(1, Math.ceil(n / max))
 
-export function BarChart({ labels, values, height = 220, color = '#0F766E', fmt = shortSom, maxTicks = 16, tipDay = null, tipLabel = '', tipFmt }) {
+export function BarChart({ labels, values, height = 220, color = '#0F766E', fmt = shortSom, axisFmt = axisSom, maxTicks = 16, tipDay = null, tipLabel = '', tipFmt }) {
   const [hover, setHover] = useState(-1)
   const W = 1000, H = 300
-  const top = nice(Math.max(4, ...values))
+  // o‘q qadamlari chiroyli va har biri alohida yorliqqa ega ("2 mln" ikki marta chiqmaydi)
+  const { top } = niceScale(Math.max(4, ...values.map((v) => Number(v) || 0)))
   const n = labels.length || 1
   const x = (i) => ((i + 0.5) / n) * W
   const y = (v) => H - (v / top) * H
@@ -24,8 +21,8 @@ export function BarChart({ labels, values, height = 220, color = '#0F766E', fmt 
 
   return (
     <div className="flex gap-2" style={{ height }}>
-      <div className="flex w-14 flex-col justify-between pb-5 text-right text-[11px] text-[#5C6E80]">
-        {[4, 3, 2, 1, 0].map((k) => <span key={k} className="leading-none">{fmt((top * k) / 4)}</span>)}
+      <div className="flex w-16 shrink-0 flex-col justify-between pb-5 text-right text-[11px] text-[#5C6E80]">
+        {[4, 3, 2, 1, 0].map((k) => <span key={k} className="whitespace-nowrap leading-none">{axisFmt((top * k) / 4)}</span>)}
       </div>
       <div className="relative min-w-0 flex-1">
         <div className="absolute inset-x-0 top-0 bottom-5">

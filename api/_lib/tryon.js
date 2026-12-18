@@ -76,7 +76,13 @@ export async function handleTryon(req, res) {
     const data = await r.json().catch(() => ({}))
     const image = data?.images?.[0]?.url || data?.image?.url
     if (!r.ok || !image) {
-      console.error('tryon provider', r.status)
+      // Provayder xatosini logga yozamiz (rasm yoki kalitsiz), shunda Vercel logida sababi ko'rinadi.
+      const detail = String(data?.detail?.[0]?.msg || data?.detail || data?.error || data?.message || '').slice(0, 300)
+      console.error('tryon provider', r.status, detail)
+      if (r.status === 401 || r.status === 403) {
+        // Kalit noto'g'ri, bekor qilingan yoki hisobda mablag' tugagan: foydalanuvchi aybi emas.
+        return send(res, 503, { ok: false, code: 'provider_unavailable', error: 'Kiyib ko‘rish vaqtincha ishlamayapti. Keyinroq urinib ko‘ring.' })
+      }
       return send(res, 502, { ok: false, error: 'Rasmni tayyorlab bo‘lmadi. Boshqa rasm bilan urinib ko‘ring.' })
     }
     return send(res, 200, { ok: true, image })

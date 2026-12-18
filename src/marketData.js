@@ -1,4 +1,5 @@
 import { variantLabel } from './config/productCatalog'
+import { clipText } from './lib/displayText.js'
 const img = (n) => `/images/market/${n}.jpg`
 
 export const filterChips = [
@@ -78,7 +79,7 @@ export function productById(id) {
     images,
     thumbs: images,
     crumb: s.cat || 'Mahsulot',
-    short: s.description ? s.description.slice(0, 180) : '',
+    short: s.description ? clipText(s.description, 180) : '',
     description: s.description || 'Sotuvchi tavsif qo‘shmagan.',
     features: [],
     highlights: s.specs?.length ? s.specs.map(([k, v]) => `${k}: ${v}`) : null,

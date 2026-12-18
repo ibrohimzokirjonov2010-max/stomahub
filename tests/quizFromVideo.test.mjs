@@ -455,13 +455,27 @@ test('kuniga 3 tadan oshmaydi, muvaffaqiyatsiz STT hisobga kirmaydi', async () =
   })
   await assert.rejects(
     () => beginQuizGeneration(deps(limited, async () => { throw new Error('network') }), { userId: ids.user, lessonId: ids.lesson }),
-    /kunlik limit/,
+    /Kunlik limit/,
   )
   const ignored = world({
     jobs: [1, 2, 3].map((index) => recent('failed', index)),
   })
   const started = await beginQuizGeneration(deps(ignored, async () => { throw new Error('network') }), { userId: ids.user, lessonId: ids.lesson })
   assert.equal(started.job.status, 'queued')
+  // The limit counts the user's jobs on any lesson, not only this one.
+  const otherLessons = world({
+    jobs: [1, 2, 3].map((index) => ({ ...recent('ready', index), lesson_id: `other-lesson-${index}` })),
+  })
+  await assert.rejects(
+    () => beginQuizGeneration(deps(otherLessons, async () => { throw new Error('network') }), { userId: ids.user, lessonId: ids.lesson }),
+    /Kunlik limit/,
+  )
+  // Another user's jobs on this lesson do not count toward this user's limit.
+  const otherUser = world({
+    jobs: [1, 2, 3].map((index) => ({ ...recent('ready', index), created_by: 'someone-else' })),
+  })
+  const mine = await beginQuizGeneration(deps(otherUser, async () => { throw new Error('network') }), { userId: ids.user, lessonId: ids.lesson })
+  assert.equal(mine.job.status, 'queued')
 })
 
 test('faqat muallif yoki admin savol tuzadi', async () => {

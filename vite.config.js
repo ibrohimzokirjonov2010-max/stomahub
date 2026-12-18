@@ -53,5 +53,20 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), tailwindcss(), localApi(env)],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Sahifalar alohida yuklanadi, lekin umumiy kutubxonalar bir nechta katta faylga jamlanadi:
+          // aks holda har bir ikonka va kichik modul alohida so‘rov bo‘lib, sekin tarmoqda sahifani kechiktiradi.
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run)[\\/]/, priority: 40 },
+              { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/, priority: 35 },
+              { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, priority: 30 },
+            ],
+          },
+        },
+      },
+    },
   }
 })

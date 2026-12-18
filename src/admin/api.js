@@ -115,7 +115,7 @@ const EMPTY = {
   turnover: 0, escrow: 0, commission: 0, net: 0, orders_count: 0, orders_prev: 0,
   products_count: 0, users_count: 0, active_users: 0, seminars_count: 0,
   new_users: { total: 0, customers: 0, sellers: 0, organizers: 0 },
-  daily: [], categories: [], recent_orders: [],
+  daily: [], categories: [], recent_orders: [], by_method: [],
   pending: { sellers: 0, organizers: 0, ads: 0, products: 0, users: 0 },
   complaints: [], activity: [], pending_sellers: [],
 }
@@ -170,6 +170,7 @@ function normalizeDashboard(raw) {
       name: x.name || 'Boshqa', orders: Number(x.orders) || 0, sum: Number(x.sum) || 0,
     })) : [],
     recent_orders: Array.isArray(d.recent_orders) ? d.recent_orders : [],
+    by_method: Array.isArray(d.by_method) ? d.by_method : [],
     pending: {
       sellers: Number(d.pending?.sellers) || 0,
       organizers: Number(d.pending?.organizers) || 0,

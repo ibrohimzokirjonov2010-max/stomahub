@@ -2,27 +2,29 @@ import { Route, Navigate, useParams } from 'react-router-dom'
 import SellerGate from './SellerGate'
 import SellerLayout from './SellerLayout'
 import VerifyGate, { VerifyPanel } from './VerifyGate'
-import BoshSahifa from './pages/BoshSahifa'
-import Mahsulotlar from './pages/Mahsulotlar'
-import MahsulotDetail from './pages/MahsulotDetail'
-import Buyurtmalar from './pages/Buyurtmalar'
-import BuyurtmaDetail from './pages/BuyurtmaDetail'
-import Mijozlar from './pages/Mijozlar'
-import MijozDetail from './pages/MijozDetail'
-import ChegirmaDetail from './pages/ChegirmaDetail'
-import Sharhlar from './pages/Sharhlar'
-import Chegirmalar from './pages/Chegirmalar'
-import Reklama from './pages/Reklama'
-import ReklamaDetail from './pages/ReklamaDetail'
-import Analitika from './pages/Analitika'
-import AnalitikaMahsulot from './pages/AnalitikaMahsulot'
-import AnalitikaHisobot from './pages/AnalitikaHisobot'
-import Hamyon from './pages/Hamyon'
-import Sozlamalar from './pages/Sozlamalar'
-import Marketing from './pages/marketing/Marketing'
-import Promokodlar from './pages/marketing/Promokodlar'
-import MarketingAksiyalar from './pages/marketing/Aksiyalar'
-import TelegramXabar from './pages/marketing/TelegramXabar'
+import { lazy } from 'react'
+
+const BoshSahifa = lazy(() => import('./pages/BoshSahifa'))
+const Mahsulotlar = lazy(() => import('./pages/Mahsulotlar'))
+const MahsulotDetail = lazy(() => import('./pages/MahsulotDetail'))
+const Buyurtmalar = lazy(() => import('./pages/Buyurtmalar'))
+const BuyurtmaDetail = lazy(() => import('./pages/BuyurtmaDetail'))
+const Mijozlar = lazy(() => import('./pages/Mijozlar'))
+const MijozDetail = lazy(() => import('./pages/MijozDetail'))
+const ChegirmaDetail = lazy(() => import('./pages/ChegirmaDetail'))
+const Sharhlar = lazy(() => import('./pages/Sharhlar'))
+const Chegirmalar = lazy(() => import('./pages/Chegirmalar'))
+const Reklama = lazy(() => import('./pages/Reklama'))
+const ReklamaDetail = lazy(() => import('./pages/ReklamaDetail'))
+const Analitika = lazy(() => import('./pages/Analitika'))
+const AnalitikaMahsulot = lazy(() => import('./pages/AnalitikaMahsulot'))
+const AnalitikaHisobot = lazy(() => import('./pages/AnalitikaHisobot'))
+const Hamyon = lazy(() => import('./pages/Hamyon'))
+const Sozlamalar = lazy(() => import('./pages/Sozlamalar'))
+const Marketing = lazy(() => import('./pages/marketing/Marketing'))
+const Promokodlar = lazy(() => import('./pages/marketing/Promokodlar'))
+const MarketingAksiyalar = lazy(() => import('./pages/marketing/Aksiyalar'))
+const TelegramXabar = lazy(() => import('./pages/marketing/TelegramXabar'))
 
 // /sotuvchi/marketing/{chegirmalar,reklama}/:id -> mavjud detal sahifalari (eski URL'lar ham ishlaydi)
 function ToDetail({ base }) { const { id } = useParams(); return <Navigate to={`/sotuvchi/${base}/${id}`} replace /> }

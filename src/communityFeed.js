@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { supabase } from './supabaseClient'
 import { bindBlob, touchBlob, currentUid, onAccount } from './recordSync'
 import { realAvatar } from './components/UserAvatar'
+import { stripTags } from './lib/displayText.js'
 
 // Hamjamiyat: barcha postlar BITTA umumiy jadvalda (public.community_posts).
 // Sayt ham, admin ham shu jadvalni o‘qiydi. Muallif ismi va avatari har safar
@@ -111,7 +112,7 @@ function fromRow(r) {
   const au = person(r.author)
   const flat = (Array.isArray(r.comments) ? r.comments : []).map((c) => {
     const ca = person(c.author)
-    return { id: c.id, parentId: c.parent_id || null, ...ca, text: c.text || '', image: c.image || null, time: ago(c.created_at), createdAt: c.created_at, likes: 0, replies: [], mine: !!c.mine }
+    return { id: c.id, parentId: c.parent_id || null, ...ca, text: stripTags(c.text || ''), image: c.image || null, time: ago(c.created_at), createdAt: c.created_at, likes: 0, replies: [], mine: !!c.mine }
   })
   const byId = new Map(flat.map((c) => [c.id, c]))
   const top = []
@@ -136,8 +137,9 @@ function fromRow(r) {
     time: ago(r.created_at),
     createdAt: r.created_at,
     edited: !!r.edited_at,
-    title: r.title || '',
-    body: r.body || '',
+    // Foydalanuvchi matni har doim oddiy matn sifatida ko‘rsatiladi: HTML teglari olib tashlanadi (dangerouslySetInnerHTML ishlatilmaydi)
+    title: stripTags(r.title || ''),
+    body: stripTags(r.body || ''),
     images,
     labels: images.map((_, i) => labels[i] || ''),
     meta,
@@ -184,7 +186,8 @@ if (typeof window !== 'undefined') {
 const retime = (c, now) => ({ ...c, time: c.createdAt ? ago(c.createdAt, now) : c.time, replies: Array.isArray(c.replies) ? c.replies.map((x) => retime(x, now)) : [] })
 const visible = () => {
   const now = Date.now()
-  if (state.live) return state.posts.map((p) => ({ ...retime(p, now), comments: p.comments.map((c) => retime(c, now)) }))
+  // Admin yashirgan postlar umumiy lentada ko‘rinmaydi (admin ularni moderatsiyada ko‘radi); muallif o‘zinikini belgisi bilan ko‘radi
+  if (state.live) return state.posts.filter((p) => !p.hiddenByAdmin || p.mine).map((p) => ({ ...retime(p, now), comments: p.comments.map((c) => retime(c, now)) }))
   // QA4-8: server feed bo‘lmasa ham namuna/seed yoki eski localStorage postlari ko‘rsatilmaydi — faqat real ma’lumot.
   return []
 }

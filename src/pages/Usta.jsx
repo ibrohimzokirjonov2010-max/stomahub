@@ -5,6 +5,8 @@ import { getUsta, viewOf } from '../ustalarData'
 import { getUstaM } from '../ustalarMobileData'
 import { OrderSheet, openUstaChat } from '../components/usta/UstaOrder'
 import { ustaTelegram, ustaPhone, phoneLabel } from '../ustaContact'
+import { useCatalogLoaded } from '../recordSync'
+import PageLoading from '../components/PageLoading'
 
 const brandColor = {
   SIRONA: '#e4572e', KaVo: '#1b1f24', Fengdan: '#1d4e89', 'W&H': '#1f8f4e', NSK: '#2457c5',
@@ -14,6 +16,7 @@ const brandColor = {
 export default function Usta() {
   const { id } = useParams()
   const master = getUsta(id)
+  const catalogLoaded = useCatalogLoaded()
   const [order, setOrder] = useState(false)
   const [toast, setToast] = useState('')
   useEffect(() => {
@@ -24,6 +27,7 @@ export default function Usta() {
   const [moreWorks, setMoreWorks] = useState(false)
   const [moreReviews, setMoreReviews] = useState(false)
 
+  if (!master && !catalogLoaded) return <PageLoading />
   if (!master) {
     return <div className="py-16 text-center text-[14px] text-muted">Usta topilmadi. <Link to="/ustalar" className="text-sea">Ustalarga qaytish</Link></div>
   }
@@ -57,7 +61,6 @@ export default function Usta() {
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-2">
                   <span className="inline-flex items-center gap-1"><MapPin className="size-3.5 text-sea" /> {master.city}</span>
                   <span>{master.years} yil tajriba</span>
-                  <span>{master.jobs} bajarilgan ish</span>
                   <span>Javob vaqti: {master.reply}</span>
                 </p>
                 <p className="mt-1 flex items-center gap-1 text-[13px]">{Number(master.reviews) > 0 ? <><Star className="size-4 fill-star text-star" /> <b>{master.rating}</b> <span className="text-muted">({master.reviews} sharh)</span></> : 'Hali baho yo‘q'}</p>
@@ -149,10 +152,10 @@ export default function Usta() {
               <div key={place} className="mt-1.5 flex items-center justify-between text-[12px]"><span>{place}</span><span className="rounded-md bg-[#e7f7ef] px-1.5 py-0.5 text-[10px] font-semibold text-[#1f8f4e]">{time}</span></div>
             ))}
           </div>
-          <div className="rounded-xl bg-white p-3 shadow-card">
+          {view.warranty && <div className="rounded-xl bg-white p-3 shadow-card">
             <h3 className="flex items-center gap-1 text-[13px] font-bold"><ShieldCheck className="size-3.5 text-sea" /> Kafolat</h3>
             <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{view.warranty}</p>
-          </div>
+          </div>}
         </aside>
       </div>
 

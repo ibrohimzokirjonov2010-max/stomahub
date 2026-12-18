@@ -12,7 +12,8 @@ import { tashkentToday } from '../tashkentDate'
 import {
   MONTHS, WDS, alignWeek, clockRange, doctors, isoOf, labelRange, longDate, minutes, parts, setVisits, useVisits, shift, tones, weekDays, weekdayIndex,
 } from '../uchrashuvData'
-import { VISIT_STATUS_ORDER, normStatus } from '../visitStatus'
+import { VISIT_STATUS_ORDER, normStatus, statusLockReason } from '../visitStatus'
+import { slotIssue, tashkentMinutesNow } from '../clinicHours'
 
 const START = 8 * 60
 const HOURS = Array.from({ length: 11 }, (_, i) => 8 + i)
@@ -127,7 +128,7 @@ export default function Uchrashuvlar() {
             {mode === 'oy' ? (
               <Month anchor={anchor} rows={list} focus={focus} onPick={(iso) => { setFocus(iso); setMode('kun') }} />
             ) : (
-              <Week days={mode === 'kun' ? days.filter((d) => d.iso === focus) : days} rows={list} focus={focus} onFocus={setFocus} onSlot={openNew} onVisit={(visit, el) => setPicked({ visit, anchor: el })} />
+              <Week days={mode === 'kun' ? days.filter((d) => d.iso === focus) : days} rows={list} focus={focus} onFocus={setFocus} clinic={clinic} onSlot={openNew} onVisit={(visit, el) => setPicked({ visit, anchor: el })} />
             )}
           </section>
 
@@ -157,10 +158,13 @@ export default function Uchrashuvlar() {
                     {menu === r.id && (
                       <div className="absolute right-0 z-10 mt-1 w-36 rounded-lg bg-white py-1 shadow-card">
                         {/* "Yakunlangan" faqat "Tugatish" orqali — bajarilgan xizmatlar belgilanadi, tish kartasi shunda o‘zgaradi */}
-                        {VISIT_STATUS_ORDER.filter((k) => k !== 'yakun').map((k) => (
-                          <button key={k} type="button" onClick={() => { setRows((list) => list.map((it) => it.id === r.id ? { ...it, status: k } : it)); setMenu(null) }} className="block w-full px-2 py-1 text-left text-[11.5px] hover:bg-sea-50">{tones[k].label}</button>
-                        ))}
-                        <button type="button" onClick={() => { setMenu(null); setPicked({ visit: r, anchor: null }) }} className="block w-full border-t border-line px-2 py-1 text-left text-[11.5px] font-semibold text-sea hover:bg-sea-50">Tugatish…</button>
+                        {VISIT_STATUS_ORDER.filter((k) => k !== 'yakun').map((k) => {
+                          const lock = statusLockReason(k, r.date, tashkentToday())
+                          return <button key={k} type="button" disabled={Boolean(lock)} title={lock || undefined} onClick={() => { setRows((list) => list.map((it) => it.id === r.id ? { ...it, status: k } : it)); setMenu(null) }} className="block w-full px-2 py-1 text-left text-[11.5px] hover:bg-sea-50 disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent">{tones[k].label}</button>
+                        })}
+                        {statusLockReason('yakun', r.date, tashkentToday())
+                          ? <span className="block border-t border-line px-2 py-1 text-[10.5px] text-muted">{statusLockReason('yakun', r.date, tashkentToday())} — tugatib bo‘lmaydi</span>
+                          : <button type="button" onClick={() => { setMenu(null); setPicked({ visit: r, anchor: null }) }} className="block w-full border-t border-line px-2 py-1 text-left text-[11.5px] font-semibold text-sea hover:bg-sea-50">Tugatish…</button>}
                       </div>
                     )}
                   </span>
@@ -212,11 +216,11 @@ export default function Uchrashuvlar() {
   )
 }
 
-function Week({ days, rows, focus, onFocus, onSlot, onVisit }) {
+function Week({ days, rows, focus, onFocus, onSlot, onVisit, clinic }) {
   const scroller = useRef(null)
   const hours = HOURS
   const today = tashkentToday()
-  const nowMins = new Date().getHours() * 60 + new Date().getMinutes()
+  const nowMins = tashkentMinutesNow()
 
   useLayoutEffect(() => {
     const el = scroller.current
@@ -234,7 +238,7 @@ function Week({ days, rows, focus, onFocus, onSlot, onVisit }) {
   return (
     <div className="min-w-0" data-testid="uch-week">
       <div ref={scroller} className="uch-scroll" data-testid="uch-scroll">
-        <div style={{ minWidth: days.length > 1 ? 56 + days.length * 128 : 0 }}>
+        <div style={{ minWidth: days.length > 1 ? 56 + days.length * (days.length > 5 ? 80 : 128) : 0 }}>
           <div className="uch-head grid" style={{ gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))` }}>
             <div className="uch-time" />
             {days.map((d) => (
@@ -260,17 +264,21 @@ function Week({ days, rows, focus, onFocus, onSlot, onVisit }) {
               {Array.from({ length: SLOT_COUNT }, (_, i) => {
                 const mins = START + i * 30
                 const label = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
+                // Dam olish kuni, ish vaqtidan tashqari, tushlik va o‘tgan vaqtga yozib bo‘lmaydi (Sozlamalar)
+                const issue = slotIssue(clinic, d.iso, label, { dur: 30, today, nowMin: nowMins })
                 return (
                   <button
                     key={label}
                     type="button"
                     data-testid={`uch-slot-${d.iso}-${label}`}
-                    aria-label={`Yangi uchrashuv: ${d.d} ${MONTHS[d.m - 1]}, ${label}`}
+                    aria-label={issue ? `${label}: ${issue}` : `Yangi uchrashuv: ${d.d} ${MONTHS[d.m - 1]}, ${label}`}
+                    title={issue || undefined}
+                    disabled={Boolean(issue)}
                     onClick={() => onSlot(d.iso, label)}
-                    className="uch-slot absolute left-0 right-0 z-0"
+                    className={`uch-slot absolute left-0 right-0 z-0 ${issue ? 'cursor-not-allowed bg-[#f3f5f8]/70' : ''}`}
                     style={{ top: `calc(${i} * var(--uch-hour) / 2)`, height: 'calc(var(--uch-hour) / 2)' }}
                   >
-                    <span className="uch-slot-label">+ {label}</span>
+                    {!issue && <span className="uch-slot-label">+ {label}</span>}
                   </button>
                 )
               })}

@@ -1,6 +1,7 @@
 // Role applications (seller now, organizer later). Table: seller_applications, bucket: role-docs (private).
 import { supabase, friendlySupabaseError } from '../supabaseClient'
 import { getSession, refreshSession } from '../sessionStore'
+import { appEffectiveStatus } from '../admin/format'
 
 export const DOCS_BUCKET = 'role-docs'
 const uid = () => getSession().user?.id
@@ -54,11 +55,32 @@ export async function submitApplication(config, values, docs) {
 }
 
 // ---- admin ----
+// Ariza 'pending' bo‘lib qolgan, lekin sotuvchi/tashkilotchi profili allaqachon tasdiqlangan/rad etilgan
+// bo‘lishi mumkin (masalan, Sotuvchilar sahifasidan ko‘rib chiqilgan). Holat profil bilan birga hisoblanadi:
+// status = haqiqiy holat, app_status = arizadagi yozuv.
+const APPLICANT = '*, applicant:profiles!seller_applications_user_id_fkey(seller_status, org_status, blocked)'
 export async function adminListApplications(kind = 'seller', status = '') {
-  let q = supabase.from('seller_applications').select('*').eq('kind', kind).order('created_at', { ascending: false }).limit(200)
-  if (status) q = q.eq('status', status)
-  const { data, error } = await q
-  return error ? { ok: false, error: fail(error), data: [] } : { ok: true, data: data || [] }
+  const statuses = !status ? null : status === 'pending' ? ['pending'] : [status, 'pending']
+  const run = (sel) => {
+    let q = supabase.from('seller_applications').select(sel).eq('kind', kind).order('created_at', { ascending: false }).limit(200)
+    return statuses ? q.in('status', statuses) : q
+  }
+  let { data, error } = await run(APPLICANT)
+  if (error) ({ data, error } = await run('*')) // profil bog‘lanishi o‘qilmasa — avvalgidek
+  if (error) return { ok: false, error: fail(error), data: [] }
+  let list = data || []
+  // profiles RLS admin'ga boshqa profilni bermasa, applicant bo'sh keladi — holatni admin RPC'dan olamiz
+  const missing = [...new Set(list.filter((r) => r.status === 'pending' && !r.applicant).map((r) => r.user_id).filter(Boolean))]
+  if (missing.length) {
+    const st = await supabase.rpc('admin_applicant_status', { p_ids: missing })
+    if (!st.error && Array.isArray(st.data)) {
+      const by = new Map(st.data.map((p) => [p.user_id, p]))
+      list = list.map((r) => (r.applicant || !by.has(r.user_id) ? r : { ...r, applicant: by.get(r.user_id) }))
+    }
+  }
+  const rows = list.map((r) => ({ ...r, app_status: r.status, status: appEffectiveStatus(r) }))
+  const want = status === 'rejected' ? ['rejected', 'blocked'] : status ? [status] : null
+  return { ok: true, data: want ? rows.filter((r) => want.includes(r.status)) : rows }
 }
 
 export async function adminReviewApplication(id, approve, reason = '') {

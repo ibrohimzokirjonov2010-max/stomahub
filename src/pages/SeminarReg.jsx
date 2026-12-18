@@ -13,6 +13,7 @@ import { tashkentWhen } from '../time'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../components/PhoneInput'
 import { useSession } from '../sessionStore'
 import SeminarPosterFrame from '../components/SeminarPosterFrame'
+import PageLoading from '../components/PageLoading'
 
 const SPECS = ['Implantolog', 'Terapevt', 'Ortoped', 'Ortodont', 'Jarroh', 'Gigiyenist', 'Boshqa']
 const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', "Farg‘ona", 'Nukus']
@@ -36,10 +37,12 @@ export default function SeminarReg() {
   const [helpText, setHelpText] = useState('')
   const [promo, setPromo] = useState('')
   const [promoMsg, setPromoMsg] = useState('')
+  const [promoBad, setPromoBad] = useState(false)
   const [discount, setDiscount] = useState(0)
   const [planId, setPlanId] = useState(() => seminar?.plans?.find((p) => /standart/i.test(p.name))?.id || seminar?.plans?.[0]?.id || '')
   const registered = useSeminarStore().registered?.[id]
   if (registered?.order || registered?.code) return <Navigate to={`/seminarlar/${id}/chipta`} replace />
+  if ((!seminar || !view) && !hub.ready) return <PageLoading />
   if (!seminar || !view) {
     return (
       <div className="py-16 text-center">
@@ -103,7 +106,8 @@ export default function SeminarReg() {
 
   const applyCode = async () => {
     const q = await checkPromo(promo, id, plan.price)
-    if (!q.ok) { setDiscount(0); setPromoMsg(q.error); return }
+    if (!q.ok) { setDiscount(0); setPromoBad(true); setPromoMsg(q.error); return }
+    setPromoBad(false)
     setDiscount(q.discount)
     setPromoMsg(`Chegirma qo‘llandi: ${som(q.discount)}`)
   }
@@ -229,7 +233,7 @@ export default function SeminarReg() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <input value={promo} onChange={(e) => { setPromo(e.target.value.toUpperCase()); setPromoMsg('') }} placeholder="Promokod" className="h-11 w-40 rounded-xl border border-line px-3 text-[13px] uppercase outline-none" />
                 <button type="button" onClick={applyCode} className="h-11 rounded-xl bg-[#0b6d73] px-4 text-[13px] font-semibold text-white">Qo‘llash</button>
-                {promoMsg && <span className="text-[12.5px] text-[#0f766e]">{promoMsg}</span>}
+                {promoMsg && <span role={promoBad ? 'alert' : undefined} className={`text-[12.5px] ${promoBad ? 'text-[#e0475b]' : 'text-[#0f766e]'}`}>{promoMsg}</span>}
                 {discount > 0 && <span className="text-[12.5px] text-muted line-through">{som(view.price)}</span>}
               </div>
               <div data-testid="pay-pending-note" className="mt-3 rounded-xl border border-[#f5d48a] bg-[#fff8e6] px-3 py-3 text-[13px] text-ink-2">

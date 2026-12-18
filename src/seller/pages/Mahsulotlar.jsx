@@ -75,8 +75,8 @@ export default function Mahsulotlar() {
 
   const products = data.products
   const count = (f) => products.filter(f).length
-  const tabs = [['all', 'Barchasi', count((p) => p.status !== 'archived')], ['active', 'Faol', count((p) => p.status === 'active')], ['review', 'Tekshiruvda', count((p) => p.status === 'review')], ['rejected', 'Rad etilgan', count((p) => p.status === 'rejected')], ['archived', 'Arxiv', count((p) => p.status === 'archived')]]
-  const mtabs = [['all', 'Barchasi', count((p) => p.status !== 'archived')], ['active', 'Faol', count((p) => p.status === 'active' && p.stock > 0)], ['out', 'Tugagan', count((p) => p.status !== 'archived' && p.stock <= 0)], ['review', 'Tekshiruvda', count((p) => p.status === 'review')], ['rejected', 'Rad etilgan', count((p) => p.status === 'rejected')], ['archived', 'Arxiv', count((p) => p.status === 'archived')]]
+  const tabs = [['all', 'Barchasi', count((p) => p.status !== 'archived')], ['active', 'Faol', count((p) => p.status === 'active')], ['inactive', 'Faolsiz', count((p) => p.status === 'inactive')], ['review', 'Tekshiruvda', count((p) => p.status === 'review')], ['rejected', 'Rad etilgan', count((p) => p.status === 'rejected')], ['archived', 'Arxiv', count((p) => p.status === 'archived')]]
+  const mtabs = [['all', 'Barchasi', count((p) => p.status !== 'archived')], ['active', 'Faol', count((p) => p.status === 'active' && p.stock > 0)], ['out', 'Tugagan', count((p) => p.status !== 'archived' && p.stock <= 0)], ['inactive', 'Faolsiz', count((p) => p.status === 'inactive')], ['review', 'Tekshiruvda', count((p) => p.status === 'review')], ['rejected', 'Rad etilgan', count((p) => p.status === 'rejected')], ['archived', 'Arxiv', count((p) => p.status === 'archived')]]
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()

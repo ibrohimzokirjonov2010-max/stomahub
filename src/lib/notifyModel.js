@@ -120,3 +120,25 @@ export function splitTitle(title = '') {
   }
   return { head: t, status: statusOfTitle(t), label: '' }
 }
+
+// UTF-8 matni Latin-1/Windows-1252 deb o‘qilganda chiqadigan "Â·", "â€™" kabi buzilishlarni tiklaydi (faqat ko‘rinish).
+const CP1252 = { 'â€™': '’', 'â€˜': '‘', 'â€œ': '“', 'â€\u009d': '”', 'â€“': '–', 'â€”': '—', 'â€¦': '…', 'Ê»': 'ʻ', 'Ê¼': 'ʼ' }
+export function fixMojibake(value) {
+  if (typeof value !== 'string' || !/[ÂÃâÊ]/.test(value)) return value
+  let s = value
+  for (const [bad, good] of Object.entries(CP1252)) s = s.split(bad).join(good)
+  return s.replace(/[\u00C2-\u00F4][\u0080-\u00BF]{1,3}/g, (m) => {
+    try {
+      const bytes = Uint8Array.from(m, (c) => c.charCodeAt(0))
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    } catch { return m }
+  })
+}
+
+/** Bildirishnoma qatorining sarlavha/matnini tozalaydi (yangi obyekt; o‘zgarmagan bo‘lsa — o‘sha qator). */
+export function cleanNotification(n) {
+  if (!n) return n
+  const title = fixMojibake(n.title)
+  const body = fixMojibake(n.body)
+  return title === n.title && body === n.body ? n : { ...n, title, body }
+}

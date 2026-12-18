@@ -10,6 +10,7 @@ import { shiftIso } from '../klinikaData'
 import {
   DOCTORS, PLAN_STATUS, STAGE_STATUS, TODAY, usePlans, savePlan, removePlan, saveTemplate, doctorOf, money, dmy, totalOf, debtOf,
 } from '../rejaData'
+import { useDebtSummary } from '../crmStats'
 import { clockRange, useVisits } from '../uchrashuvData'
 import { isClosed } from '../visitStatus'
 import { useMobile } from '../useMobile'
@@ -65,11 +66,12 @@ export default function Rejalar() {
   }
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
 
+  // Umumiy qarz — yagona hisob (src/clinicMoney.js), To‘lovlar / Hisobotlar / Klinika bilan bir xil
+  const debtAll = useDebtSummary()
   const stats = useMemo(() => {
     const done = plans.filter((p) => p.status === 'yakunlangan').length
-    const debts = plans.map(debtOf)
-    return { total: plans.length, done, active: plans.length - done, debt: debts.reduce((a, b) => a + b, 0), debtors: new Set(plans.filter((p) => debtOf(p) > 0).map((p) => p.patient?.id)).size }
-  }, [plans])
+    return { total: plans.length, done, active: plans.length - done, debt: debtAll.debt, debtors: debtAll.debtors.length }
+  }, [plans, debtAll])
 
   const flash = (text) => {
     setToast(text)

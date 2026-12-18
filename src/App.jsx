@@ -9,121 +9,150 @@ import { useCatalogVersion } from './recordSync'
 import './catalogBindings'
 import { CartProvider } from './cart'
 import NotFound from './pages/NotFound'
-import Namuna from './pages/Namuna'
 import { RxPrompt } from './restricted.jsx'
 import DesktopToaster from './components/DesktopToaster'
 import Home from './pages/Home'
 import { Login, Register } from './pages/Auth'
-import { Privacy, Terms } from './pages/Legal'
-import Marketplace from './pages/Marketplace'
-import Product from './pages/Product'
-import SellerPage from './pages/SellerPage'
-import Savatcha from './pages/Savatcha'
-import Surplus from './pages/Surplus'
-import SurplusItem from './pages/SurplusItem'
-import SeminarsPage from './pages/SeminarsPage'
-import Seminar from './pages/Seminar'
-import SeminarReg from './pages/SeminarReg'
-import { SeminarTicketRoute } from './pages/SeminarTicket'
 import Shell from './organizer/Shell'
 import OrganizerGate from './organizer/OrganizerGate'
 import OrgVerifyGate, { OrgVerifyPage } from './organizer/OrgVerifyGate'
-import OrganizerRegister from './apply/OrganizerRegister'
 import { sellerRoutes } from './seller/routes'
-import SellerRegister from './apply/SellerRegister'
-import Dashboard from './organizer/pages/Dashboard'
-import Seminars from './organizer/pages/Seminars'
-import Participants from './organizer/pages/Participants'
-import Tickets from './organizer/pages/Tickets'
-import QrCheckin from './organizer/pages/Qr'
-import OrgPayments from './organizer/pages/Payments'
-import OrgCertificates from './organizer/pages/Certificates'
-import Promos from './organizer/pages/Promos'
-import Wizard from './organizer/pages/Wizard'
-import WalletPage from './organizer/pages/Wallet'
 import { LegacyCourseRedirect } from './author/redirects'
-import ConfirmHeld from './organizer/pages/Confirm'
-import SeminarDetail from './organizer/pages/Detail'
-import { Marketing, Speakers, Reports, Ratings, SettingsPage, HelpPage } from './organizer/pages/Extra'
-import ChannelsRoute from './pages/Channels'
-import { FormaCatalog, MarketCatalog, SeminarsCatalog, BooksCatalog, UstalarCatalog, JihozCatalog, IshlarCatalog, SurplusCatalog, DoctorsCatalog, ElonlarCatalog } from './pages/CatalogRoutes'
-import EducationRoute from './pages/Education'
-import CoursePlayer from './pages/CoursePlayer'
-import CourseDetailRoute from './pages/CourseDetail'
-import BooksRoute from './pages/Books'
-import Book from './pages/Book'
-import Reader from './pages/Reader'
-import FormaItem from './pages/FormaItem'
-import Jihozlar from './pages/Jihozlar'
-import JihozItem from './pages/JihozItem'
-import Ustalar from './pages/Ustalar'
-import Usta from './pages/Usta'
-import IshItem from './pages/IshItem'
-import Yangiliklar from './pages/Yangiliklar'
-import Yangilik from './pages/Yangilik'
-import Kategoriyalar from './pages/Kategoriyalar'
-import Brendlar from './pages/Brendlar'
-import Aksiyalar from './pages/Aksiyalar'
-import Aksiya from './pages/Aksiya'
-import Bemorlar from './pages/Bemorlar'
-import Bemor from './pages/Bemor'
-import Uchrashuvlar from './pages/Uchrashuvlar'
-import Hisobotlar from './pages/Hisobotlar'
-import Tolovlar from './pages/Tolovlar'
-import Ombor from './pages/Ombor'
-import Checkout from './pages/Checkout'
-import ShifokorTasdiq from './pages/ShifokorTasdiq'
-import Community from './pages/Community'
-import Sertifikatlar from './pages/Sertifikatlar'
-import Klinika from './pages/Klinika'
-import Xizmatlar from './pages/Xizmatlar'
-import Rejalar from './pages/Rejalar'
-import Reja from './pages/Reja'
 import IntakeDialog from './components/market/IntakeDialog'
 import ShopLayout from './components/market/ShopLayout'
-import OrderTracking from './pages/OrderTracking'
 import { RouteTitle } from './routeTitle'
 import Responsive from './components/mobile/Responsive'
 import CrmGate from './components/CrmGate'
 import MobileChrome from './components/mobile/MobileChrome'
-import MobileMarketplace from './components/mobile/MobileMarketplace'
-import MobileProduct from './components/mobile/MobileProduct'
-import MobileSurplus from './components/mobile/MobileSurplus'
-import MobileSeminars from './components/mobile/MobileSeminars'
-import MobileForma from './components/mobile/MobileForma'
-import MobileFormaItem from './components/mobile/MobileFormaItem'
-import MobileJihozlar from './components/mobile/MobileJihozlar'
-import MobileJihozItem from './components/mobile/MobileJihozItem'
-import MobileKategoriyalar from './components/mobile/MobileKategoriyalar'
-import MobileBrendlar from './components/mobile/MobileBrendlar'
-import MobileBooks from './components/mobile/MobileBooks'
-import MobileBook from './components/mobile/MobileBook'
-import MobileReader from './components/mobile/MobileReader'
-import MobileSertifikatlar from './components/mobile/MobileSertifikatlar'
-import MobileCommunity from './components/mobile/MobileCommunity'
-import MobilePost from './components/mobile/MobilePost'
-import MobileMutaxassislar from './components/mobile/MobileMutaxassislar'
-import MobileMutaxassis, { DesktopMutaxassis } from './components/mobile/MobileMutaxassis'
-import MobileIsh from './components/mobile/MobileIsh'
-import MobileUstalar from './components/mobile/MobileUstalar'
-import MobileUsta from './components/mobile/MobileUsta'
-import MobileElonlar from './components/mobile/MobileElonlar'
-import MobileElon from './components/mobile/MobileElon'
-import Elon from './pages/Elon'
-import MobileBemorlar from './components/mobile/MobileBemorlar'
-import MobileBemorNew from './components/mobile/MobileBemorNew'
-import MobileBemor from './components/mobile/MobileBemor'
-import MobileUchrashuvlar from './components/mobile/MobileUchrashuvlar'
-import MobileUchrashuvNew from './components/mobile/MobileUchrashuvNew'
-import MobileTolovlar from './components/mobile/MobileTolovlar'
-import MobileTolovNew from './components/mobile/MobileTolovNew'
-import MobileOmbor from './components/mobile/MobileOmbor'
-import MobileOmborNew from './components/mobile/MobileOmborNew'
-import MobileSeminarV2 from './components/mobile/MobileSeminarV2'
-import MobileSeminarReg from './components/mobile/MobileSeminarReg'
-import MobileCart from './components/mobile/MobileCart'
-import MobileCheckout from './components/mobile/MobileCheckout'
 import { adminRoutes } from './admin/routes'
+import PageLoading from './components/PageLoading'
+import { lazyNamed } from './lib/lazyNamed'
+// Sahifalar alohida bo‘laklarda yuklanadi: birinchi ochilish tezroq bo‘ladi
+const Namuna = lazy(() => import('./pages/Namuna'))
+const Privacy = lazyNamed(() => import('./pages/Legal'), 'Privacy')
+const Terms = lazyNamed(() => import('./pages/Legal'), 'Terms')
+const Marketplace = lazy(() => import('./pages/Marketplace'))
+const Product = lazy(() => import('./pages/Product'))
+const SellerPage = lazy(() => import('./pages/SellerPage'))
+const Savatcha = lazy(() => import('./pages/Savatcha'))
+const Surplus = lazy(() => import('./pages/Surplus'))
+const SurplusItem = lazy(() => import('./pages/SurplusItem'))
+const SeminarsPage = lazy(() => import('./pages/SeminarsPage'))
+const Seminar = lazy(() => import('./pages/Seminar'))
+const SeminarReg = lazy(() => import('./pages/SeminarReg'))
+const SeminarTicketRoute = lazyNamed(() => import('./pages/SeminarTicket'), 'SeminarTicketRoute')
+const OrganizerRegister = lazy(() => import('./apply/OrganizerRegister'))
+const SellerRegister = lazy(() => import('./apply/SellerRegister'))
+const Dashboard = lazy(() => import('./organizer/pages/Dashboard'))
+const Seminars = lazy(() => import('./organizer/pages/Seminars'))
+const Participants = lazy(() => import('./organizer/pages/Participants'))
+const Tickets = lazy(() => import('./organizer/pages/Tickets'))
+const QrCheckin = lazy(() => import('./organizer/pages/Qr'))
+const OrgPayments = lazy(() => import('./organizer/pages/Payments'))
+const OrgCertificates = lazy(() => import('./organizer/pages/Certificates'))
+const Promos = lazy(() => import('./organizer/pages/Promos'))
+const Wizard = lazy(() => import('./organizer/pages/Wizard'))
+const WalletPage = lazy(() => import('./organizer/pages/Wallet'))
+const ConfirmHeld = lazy(() => import('./organizer/pages/Confirm'))
+const SeminarDetail = lazy(() => import('./organizer/pages/Detail'))
+const Marketing = lazyNamed(() => import('./organizer/pages/Extra'), 'Marketing')
+const Speakers = lazyNamed(() => import('./organizer/pages/Extra'), 'Speakers')
+const Reports = lazyNamed(() => import('./organizer/pages/Extra'), 'Reports')
+const Ratings = lazyNamed(() => import('./organizer/pages/Extra'), 'Ratings')
+const SettingsPage = lazyNamed(() => import('./organizer/pages/Extra'), 'SettingsPage')
+const HelpPage = lazyNamed(() => import('./organizer/pages/Extra'), 'HelpPage')
+const ChannelsRoute = lazy(() => import('./pages/Channels'))
+const FormaCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'FormaCatalog')
+const MarketCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'MarketCatalog')
+const SeminarsCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'SeminarsCatalog')
+const BooksCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'BooksCatalog')
+const UstalarCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'UstalarCatalog')
+const JihozCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'JihozCatalog')
+const IshlarCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'IshlarCatalog')
+const SurplusCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'SurplusCatalog')
+const DoctorsCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'DoctorsCatalog')
+const ElonlarCatalog = lazyNamed(() => import('./pages/CatalogRoutes'), 'ElonlarCatalog')
+const EducationRoute = lazy(() => import('./pages/Education'))
+const CoursePlayer = lazy(() => import('./pages/CoursePlayer'))
+const CourseDetailRoute = lazy(() => import('./pages/CourseDetail'))
+const BooksRoute = lazy(() => import('./pages/Books'))
+const Book = lazy(() => import('./pages/Book'))
+const Reader = lazy(() => import('./pages/Reader'))
+const FormaItem = lazy(() => import('./pages/FormaItem'))
+const Jihozlar = lazy(() => import('./pages/Jihozlar'))
+const JihozItem = lazy(() => import('./pages/JihozItem'))
+const Ustalar = lazy(() => import('./pages/Ustalar'))
+const Usta = lazy(() => import('./pages/Usta'))
+const IshItem = lazy(() => import('./pages/IshItem'))
+const Yangiliklar = lazy(() => import('./pages/Yangiliklar'))
+const Yangilik = lazy(() => import('./pages/Yangilik'))
+const Kategoriyalar = lazy(() => import('./pages/Kategoriyalar'))
+const Brendlar = lazy(() => import('./pages/Brendlar'))
+const Aksiyalar = lazy(() => import('./pages/Aksiyalar'))
+const Aksiya = lazy(() => import('./pages/Aksiya'))
+const Bemorlar = lazy(() => import('./pages/Bemorlar'))
+const Bemor = lazy(() => import('./pages/Bemor'))
+const Uchrashuvlar = lazy(() => import('./pages/Uchrashuvlar'))
+const Hisobotlar = lazy(() => import('./pages/Hisobotlar'))
+const Tolovlar = lazy(() => import('./pages/Tolovlar'))
+const Ombor = lazy(() => import('./pages/Ombor'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const ShifokorTasdiq = lazy(() => import('./pages/ShifokorTasdiq'))
+const Community = lazy(() => import('./pages/Community'))
+const Sertifikatlar = lazy(() => import('./pages/Sertifikatlar'))
+const Klinika = lazy(() => import('./pages/Klinika'))
+const Xizmatlar = lazy(() => import('./pages/Xizmatlar'))
+const Rejalar = lazy(() => import('./pages/Rejalar'))
+const Reja = lazy(() => import('./pages/Reja'))
+const OrderTracking = lazy(() => import('./pages/OrderTracking'))
+const MobileMarketplace = lazy(() => import('./components/mobile/MobileMarketplace'))
+const MobileProduct = lazy(() => import('./components/mobile/MobileProduct'))
+const MobileSurplus = lazy(() => import('./components/mobile/MobileSurplus'))
+const MobileSeminars = lazy(() => import('./components/mobile/MobileSeminars'))
+const MobileForma = lazy(() => import('./components/mobile/MobileForma'))
+const MobileFormaItem = lazy(() => import('./components/mobile/MobileFormaItem'))
+const MobileJihozlar = lazy(() => import('./components/mobile/MobileJihozlar'))
+const MobileJihozItem = lazy(() => import('./components/mobile/MobileJihozItem'))
+const MobileKategoriyalar = lazy(() => import('./components/mobile/MobileKategoriyalar'))
+const MobileBrendlar = lazy(() => import('./components/mobile/MobileBrendlar'))
+const MobileBooks = lazy(() => import('./components/mobile/MobileBooks'))
+const MobileBook = lazy(() => import('./components/mobile/MobileBook'))
+const MobileReader = lazy(() => import('./components/mobile/MobileReader'))
+const MobileSertifikatlar = lazy(() => import('./components/mobile/MobileSertifikatlar'))
+const MobileCommunity = lazy(() => import('./components/mobile/MobileCommunity'))
+const MobilePost = lazy(() => import('./components/mobile/MobilePost'))
+const MobileMutaxassislar = lazy(() => import('./components/mobile/MobileMutaxassislar'))
+const MobileMutaxassis = lazy(() => import('./components/mobile/MobileMutaxassis'))
+const DesktopMutaxassis = lazyNamed(() => import('./components/mobile/MobileMutaxassis'), 'DesktopMutaxassis')
+const MobileIsh = lazy(() => import('./components/mobile/MobileIsh'))
+const MobileUstalar = lazy(() => import('./components/mobile/MobileUstalar'))
+const MobileUsta = lazy(() => import('./components/mobile/MobileUsta'))
+const MobileElonlar = lazy(() => import('./components/mobile/MobileElonlar'))
+const MobileElon = lazy(() => import('./components/mobile/MobileElon'))
+const Elon = lazy(() => import('./pages/Elon'))
+const MobileBemorlar = lazy(() => import('./components/mobile/MobileBemorlar'))
+const MobileBemorNew = lazy(() => import('./components/mobile/MobileBemorNew'))
+const MobileBemor = lazy(() => import('./components/mobile/MobileBemor'))
+const MobileUchrashuvlar = lazy(() => import('./components/mobile/MobileUchrashuvlar'))
+const MobileUchrashuvNew = lazy(() => import('./components/mobile/MobileUchrashuvNew'))
+const MobileTolovlar = lazy(() => import('./components/mobile/MobileTolovlar'))
+const MobileTolovNew = lazy(() => import('./components/mobile/MobileTolovNew'))
+const MobileOmbor = lazy(() => import('./components/mobile/MobileOmbor'))
+const MobileOmborNew = lazy(() => import('./components/mobile/MobileOmborNew'))
+const MobileSeminarV2 = lazy(() => import('./components/mobile/MobileSeminarV2'))
+const MobileSeminarReg = lazy(() => import('./components/mobile/MobileSeminarReg'))
+const MobileCart = lazy(() => import('./components/mobile/MobileCart'))
+const MobileCheckout = lazy(() => import('./components/mobile/MobileCheckout'))
+const MobileSurplusItem = lazy(() => import('./components/mobile/MobileSurplusItem'))
+const MobileProfil = lazy(() => import('./components/mobile/MobileProfil'))
+const Profil = lazy(() => import('./pages/Profil'))
+const MobileManzillar = lazy(() => import('./components/mobile/MobileManzillar'))
+const MobileTolovUsullari = lazy(() => import('./components/mobile/MobileTolovUsullari'))
+const MobileSevimlilar = lazy(() => import('./components/mobile/MobileSevimlilar'))
+const MobileBuyurtmalar = lazy(() => import('./components/mobile/MobileBuyurtmalar'))
+const MobileKuzatish = lazy(() => import('./components/mobile/MobileKuzatish'))
+const MobileSeminarlarim = lazy(() => import('./components/mobile/MobileSeminarlarim'))
+const MobileKurslarim = lazy(() => import('./components/mobile/MobileKurslarim'))
 // dev-only screenshot harness (fixtures / injected real payloads); never in the production bundle
 const AdsShot = import.meta.env.DEV ? lazy(() => import('./dev/AdsShot')) : null
 const ShotHarness = import.meta.env.DEV ? lazy(() => import('./admin/pages/ShotHarness')) : null
@@ -155,16 +184,6 @@ const AuthorPayments = lazy(() => import('./author/pages/Payments'))
 const AuthorWizard = lazy(() => import('./author/wizard/Wizard'))
 const authorLoading = <div className="grid min-h-[50vh] place-items-center text-[13px] text-[#5B6F7E]" role="status">Yuklanmoqda…</div>
 const authorPage = (node) => <Suspense fallback={authorLoading}>{node}</Suspense>
-import MobileSurplusItem from './components/mobile/MobileSurplusItem'
-import MobileProfil from './components/mobile/MobileProfil'
-import Profil from './pages/Profil'
-import MobileManzillar from './components/mobile/MobileManzillar'
-import MobileTolovUsullari from './components/mobile/MobileTolovUsullari'
-import MobileSevimlilar from './components/mobile/MobileSevimlilar'
-import MobileBuyurtmalar from './components/mobile/MobileBuyurtmalar'
-import MobileKuzatish from './components/mobile/MobileKuzatish'
-import MobileSeminarlarim from './components/mobile/MobileSeminarlarim'
-import MobileKurslarim from './components/mobile/MobileKurslarim'
 
 // stomahub-auth-role har doim ochiq turgan kabinetni aks ettiradi (QA: /sotuvchi da 'organizer' qolib ketardi)
 function CabinetRole() {
@@ -189,6 +208,7 @@ export default function App() {
         <FlashToast />
         <NotificationToaster />
         <LoginRedirector />
+        <Suspense fallback={<PageLoading className="min-h-[60vh]" />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/namuna/:token" element={<Namuna />} />
@@ -308,6 +328,7 @@ export default function App() {
           <Route path="/ombor" element={<CrmGate><Responsive mobile={<MobileOmbor />}><Ombor /></Responsive></CrmGate>} />
           <Route path="/ombor/yangi" element={<CrmGate><Responsive mobile={<MobileOmborNew />}><Navigate to="/ombor" replace /></Responsive></CrmGate>} />
           <Route path="/savatcha" element={<Responsive mobile={<MobileCart />}><Savatcha /></Responsive>} />
+          <Route path="/savat" element={<Navigate to="/savatcha" replace />} />
           <Route path="/buyurtma" element={<Responsive mobile={<MobileCart />}><Checkout /></Responsive>} />
           <Route path="/buyurtma/rasmiylashtirish" element={<RequireAuth><Responsive mobile={<MobileCheckout />}><Navigate to="/buyurtma" replace /></Responsive></RequireAuth>} />
           <Route path="/mutaxassislar" element={<DoctorsCatalog />} />
@@ -319,7 +340,7 @@ export default function App() {
           <Route path="/sertifikatlar" element={<Responsive mobile={<MobileSertifikatlar />}><Sertifikatlar /></Responsive>} />
           <Route path="/klinika" element={<CrmGate><Klinika /></CrmGate>} />
           <Route path="/profil" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
-          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil /></Responsive></RequireAuth>} />
+          <Route path="/sozlamalar" element={<RequireAuth><Responsive mobile={<MobileProfil />}><Profil section="settings" /></Responsive></RequireAuth>} />
           <Route path="/profil/shifokor" element={<RequireAuth><ShifokorTasdiq /></RequireAuth>} />
           <Route path="/profil/manzillar" element={<RequireAuth><Responsive mobile={<MobileManzillar />}><Profil section="addresses" /></Responsive></RequireAuth>} />
           <Route path="/profil/tolov-usullari" element={<RequireAuth><Responsive mobile={<MobileTolovUsullari />}><Profil section="payments" /></Responsive></RequireAuth>} />
@@ -346,6 +367,7 @@ export default function App() {
           <Route path="/hamjamiyat/*" element={<Navigate to="/community" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </CartProvider>
   )

@@ -6,10 +6,10 @@ import { listApprovals, reviewSeller, reviewOrganizer, reviewCampaign, adminRevi
 import Arizalar from './Arizalar'
 import { adminListApplications } from '../../apply/api'
 import ConfirmReason from '../components/ConfirmReason'
-import { dmyhm, fullPhone, maskPhone, num } from '../format'
+import { docsNote, dmyhm, fullPhone, maskPhone, num } from '../format'
 import {
   Btn, DataTable, Empty, FilterTabs, KpiStrip, MigrateBanner, MobileCards,
-  PageHeader, Pagination, RowActions, SearchRow, StatusDot, TableCard,
+  PageHeader, Pagination, RowActions, SearchRow, StatusDot, TableCard, SafeImg,
 } from '../components/ui'
 
 const KIND = {
@@ -22,6 +22,7 @@ const KIND = {
 function Queue() {
   const nav = useNavigate()
   const [rej, setRej] = useState(null)
+  const [okRow, setOkRow] = useState(null) // sotuvchini tasdiqlashdan oldin hujjatlar soni ko‘rsatiladi
   const [type, setType] = useState('all')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -50,6 +51,7 @@ function Queue() {
   }
   async function act(row, approve) {
     if (!approve) { setRej(row); return }  // reject needs a written reason
+    if (row.kind === 'seller') { setOkRow(row); return }
     setBusy(row.id)
     setMsg('')
     try { await doReview(row, true); setMsg('Tasdiqlandi.'); reload() } catch (e) { setMsg(friendlyError(e)) } finally { setBusy('') }
@@ -69,6 +71,10 @@ function Queue() {
       <ConfirmReason open={!!rej} title="Rad etish" danger confirmLabel="Rad etish"
         text={rej ? `“${rej.title}” rad etiladi. Sabab foydalanuvchiga ko‘rsatiladi.` : ''}
         onClose={() => setRej(null)} onConfirm={async (reason) => { await doReview(rej, false, reason); setMsg('Rad etildi.'); reload() }} />
+      <ConfirmReason open={!!okRow} title="Sotuvchini tasdiqlash" confirmLabel="Tasdiqlash" needReason={false}
+        text={okRow ? `“${okRow.title}” tasdiqlanadi. ${Number(okRow.docs) ? docsNote(okRow.docs) : ''}` : ''}
+        warning={okRow && !Number(okRow.docs) ? docsNote(0) : ''}
+        onClose={() => setOkRow(null)} onConfirm={async () => { await doReview(okRow, true); setMsg('Tasdiqlandi.'); reload() }} />
       <MigrateBanner show={needsMigration} />
       {msg && <p role="status" className="mt-3 rounded-xl bg-[#eef8f6] px-3 py-2 text-[13px]">{msg}</p>}
       <KpiStrip items={kpis} />
@@ -98,7 +104,7 @@ function Queue() {
       }} />
 
       <TableCard className="hidden lg:block">
-        <DataTable head={['#', 'Turi', 'Nomi', 'Yuboruvchi', 'Shahar', 'Yuborilgan sana', 'Hujjatlar', 'Holat', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Turi', 'Nomi', 'Yuboruvchi', 'Shahar', 'Yuborilgan sana', 'Hujjatlar', 'Holat', 'Amallar']}>
           {rows.map((r, i) => {
             const K = KIND[r.kind] || KIND.seller
             return (
@@ -111,7 +117,7 @@ function Queue() {
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-2">
-                    {r.thumb ? <img src={r.thumb} alt="" className="size-9 rounded-lg object-cover" /> : <span className="grid size-9 place-items-center rounded-lg bg-[#F0FDFA] text-[#0F766E]"><BadgeCheck className="size-4" /></span>}
+                    <SafeImg src={r.thumb} className="size-9 shrink-0 rounded-lg object-cover" fallback={<span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#F0FDFA] text-[#0F766E]"><BadgeCheck className="size-4" /></span>} />
                     <div>
                       <div className="font-semibold">{r.title}</div>
                       <div className="text-[11.5px] text-[#8A9AA8]">{r.subtitle}</div>
@@ -124,7 +130,7 @@ function Queue() {
                 </td>
                 <td className="px-3 py-3">{r.city || '—'}</td>
                 <td className="px-3 py-3">{dmyhm(r.sent_at)}</td>
-                <td className="px-3 py-3">{num(r.docs)} ta</td>
+                <td className={`whitespace-nowrap px-3 py-3 ${r.kind === 'seller' && !Number(r.docs) ? 'font-semibold text-[#B45309]' : ''}`}>{r.kind === 'seller' && !Number(r.docs) ? 'Yuklanmagan' : `${num(r.docs)} ta`}</td>
                 <td className="px-3 py-3"><StatusDot tone="teal">Kutilmoqda</StatusDot></td>
                 <td className="px-3 py-3">
                   <RowActions>
