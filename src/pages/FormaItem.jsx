@@ -14,6 +14,7 @@ import { payPromo } from '../payments/paymentService'
 import { isTestProduct } from '../lib/testSeed'
 import NotForSale from '../components/NotForSale'
 import Lightbox from '../components/Lightbox'
+import TryOn from '../components/forma/TryOn'
 
 const perks = [
   ['Sifat kafolati', '30 kun ichida qaytarish'],
@@ -148,6 +149,7 @@ export default function FormaItem() {
                 </div>
               )}
               {note && <p className="mt-2 text-[12px] font-semibold text-sale">{note}</p>}
+              <TryOn garment={gallery[0]} title={product.title} className="mt-3" />
               {blocked ? <NotForSale className="mt-3" /> : <>
               <div className="mt-3 flex items-center gap-2">
                 <button onClick={put} disabled={soldOut} className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold text-white disabled:bg-[#9fb4c0] ${inCart ? 'bg-[#1f8f4e]' : 'bg-sea hover:bg-sea-600'}`}>

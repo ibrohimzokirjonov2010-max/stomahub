@@ -18,6 +18,7 @@ import { defaultSize, formaCartId, sizeLabel } from './MobileForma'
 import { isTestProduct } from '../../lib/testSeed'
 import LogoUpload from '../forma/LogoUpload'
 import NotForSale from '../NotForSale'
+import TryOn from '../forma/TryOn'
 
 const LOGO_PRICE = 25000
 const fabricName = (k) => fabrics.find(([x]) => x === k)?.[1] || k
@@ -171,6 +172,10 @@ function FormaView({ id }) {
           <span className="h-3 w-px bg-line" />
           <span className="text-muted">SKU: {sku}</span>
         </div>
+      </div>
+
+      <div className="mx-3 mt-2.5">
+        <TryOn garment={gallery[0]} title={p.title} compact />
       </div>
 
 

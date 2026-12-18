@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { clientIp, readJson, requirePost, send } from './_lib/http.js'
 import { fetchPublicListing, listingMetaFromRow, renderOgHtml, siteOrigin } from './_lib/ogListing.js'
 import { handleTalim } from './_lib/talim.js'
+import { handleTryon } from './_lib/tryon.js'
 import { requireUser } from './_lib/auth.js'
 
 const MODEL = process.env.IMAGE_SEARCH_MODEL || 'google/gemini-2.5-flash-lite'
@@ -95,6 +96,7 @@ export default async function handler(req, res) {
   const pathQ = (req.url || '').split('?')[1] || ''
   const qs = new URLSearchParams(pathQ)
   if (qs.has('talim')) return handleTalim(req, res)
+  if (qs.has('tryon')) return handleTryon(req, res)
   if (req.method === 'GET' && (qs.get('og') === '1' || qs.get('kind'))) {
     return handleOg(req, res)
   }
