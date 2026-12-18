@@ -4,6 +4,7 @@ import { Pencil, Box, Copy, EyeOff, Eye, Archive, FileText, Download, ArrowRight
 import { useSellerData, updateRow, PRODUCT_STATUS } from '../api'
 import { dmy, num, som } from '../format'
 import { card, Btn, Crumbs, Badge, Menu, Th, Td, toast } from '../components/ui'
+import ProductThumb from '../components/bosh-sahifa/ProductThumb'
 import Empty from '../components/shell/Empty'
 import StatusBadge from '../components/bosh-sahifa/StatusBadge'
 import { ProductBadge, useProductActions, IconBtn } from './Mahsulotlar'
@@ -51,10 +52,10 @@ export default function MahsulotDetail() {
         <div className={`${card} min-w-0 p-3 md:p-4`}>
           <div className="grid gap-4 md:grid-cols-[56px_220px_1fr] lg:grid-cols-[56px_220px_1fr]">
             <div className="order-2 flex gap-2 overflow-x-auto md:order-none md:flex-col">
-              {images.map((src, i) => <button key={src} type="button" onClick={() => setImg(i)} className={`size-14 shrink-0 overflow-hidden rounded-lg border-2 ${i === img ? 'border-[#0F766E]' : 'border-transparent'}`}><img src={src} alt="" className="size-full object-cover" /></button>)}
+              {images.map((src, i) => <button key={src} type="button" onClick={() => setImg(i)} className={`size-14 shrink-0 overflow-hidden rounded-lg border-2 ${i === img ? 'border-[#0F766E]' : 'border-transparent'}`}><ProductThumb src={src} className="size-full rounded-none" /></button>)}
             </div>
             <div className="order-1 grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-[#F1F5F6] md:order-none md:aspect-square">
-              {images[img] ? <img src={images[img]} alt={p.name} className="size-full object-cover" /> : <Package className="size-14 text-[#9AAAB5]" strokeWidth={1.4} />}
+              <ProductThumb src={images[img]} className="size-full rounded-none" />
             </div>
             <div className="order-3 min-w-0 md:order-none">
               <div className="flex items-start justify-between gap-3">
