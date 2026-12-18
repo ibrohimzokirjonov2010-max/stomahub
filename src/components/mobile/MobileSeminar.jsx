@@ -10,6 +10,7 @@ import { MobileToast } from './parts'
 import MobileTabBar from './MobileTabBar'
 import { ToothIcon, BottomSheet } from './MobileSeminars'
 import { useSeminarStore, toggleSaved } from './seminarStore'
+import PageLoading from '../PageLoading'
 
 const TABS = [
   ['about', 'Umumiy', CalendarRange],
@@ -64,6 +65,7 @@ function SeminarView({ id }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  if (!s && !hub.ready) return <PageLoading className="min-h-screen" />
   if (!s) {
     return (
       <div className="px-4 py-16 text-center">

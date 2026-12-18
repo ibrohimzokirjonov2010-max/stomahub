@@ -13,6 +13,7 @@ import { tashkentWhen } from '../time'
 import PhoneInput, { extractUzLocalDigits, isCompleteUzPhone, PHONE_INCOMPLETE_MSG, toE164 } from '../components/PhoneInput'
 import { useSession } from '../sessionStore'
 import SeminarPosterFrame from '../components/SeminarPosterFrame'
+import PageLoading from '../components/PageLoading'
 
 const SPECS = ['Implantolog', 'Terapevt', 'Ortoped', 'Ortodont', 'Jarroh', 'Gigiyenist', 'Boshqa']
 const CITIES = ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', 'Namangan', "Farg‘ona", 'Nukus']
@@ -40,6 +41,7 @@ export default function SeminarReg() {
   const [planId, setPlanId] = useState(() => seminar?.plans?.find((p) => /standart/i.test(p.name))?.id || seminar?.plans?.[0]?.id || '')
   const registered = useSeminarStore().registered?.[id]
   if (registered?.order || registered?.code) return <Navigate to={`/seminarlar/${id}/chipta`} replace />
+  if ((!seminar || !view) && !hub.ready) return <PageLoading />
   if (!seminar || !view) {
     return (
       <div className="py-16 text-center">

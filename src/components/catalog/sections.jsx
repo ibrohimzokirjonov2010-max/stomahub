@@ -80,6 +80,7 @@ export function useFormaSection() {
     return {
       key: 'forma', shopActive: 'forma', title: 'Tibbiy forma', subtitle: 'Qulay, sifatli va zamonaviy tibbiy kiyimlar', placeholder: 'Forma, xalat yoki brend qidiring...',
       items, cats: chipsFrom(formaCats, 'forma'), catOf: (p) => p.cat,
+      loading: !items.length && (market.status === 'loading' || market.status === 'idle'),
       filters: [
         { key: 'size', label: 'O‘lcham', options: opts(items.flatMap((p) => sizesOf(p) || [])), match: (p, s) => sizesOf(p).includes(s) },
         { key: 'color', label: 'Rang', options: uniq(items.flatMap((p) => p.colors || [])).map((c) => [c, colorOf(c).name]), match: (p, c) => (p.colors || []).includes(c) },

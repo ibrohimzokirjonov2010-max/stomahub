@@ -20,6 +20,7 @@ import PhotoLightbox from '../components/Lightbox'
 import SpeakerProfileSheet from '../components/SpeakerProfileSheet'
 import { findSpeakerDoctorHref, seminarsBySpeaker } from '../seminarSpeaker'
 import { DOCTORS } from '../mutaxassislarData'
+import PageLoading from '../components/PageLoading'
 
 const PLACEHOLDERS = new Set(Object.values(IMG))
 
@@ -127,6 +128,7 @@ export default function Seminar() {
     ? publicRecords(hub).filter((x) => x.id !== rec.id && !x.cancelled).sort((a, b) => (b.cat === rec.cat) - (a.cat === rec.cat)).slice(0, 3)
       .map((x) => ({ to: `/seminarlar/${x.id}`, title: x.title, date: `${Number(x.day)} ${MONTHS[x.mon] || ''} ${String(x.monthKey || '').slice(0, 4)}, ${x.city || ''}`, price: x.price, image: x.image }))
     : null
+  if (!d && !hub.ready) return <PageLoading />
   if (!d) {
     return (
       <div className="py-16 text-center">

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { getForma, allForma, similarIds, money, colorOf, sizesOf, fabrics } from '../../formaData'
 import { useMarket } from '../../buyerApi'
+import PageLoading from '../PageLoading'
 import { sizeChartFor, sizeTypeOf, chartKey } from '../../lib/formaSizes'
 import { pickVariant, sizeInStock, formaCartLine, formaQuestionText, cleanKashta, KASHTA_MAX } from '../../lib/formaLive'
 import { useSellerContact } from '../../lib/useSellerContact'
@@ -35,7 +36,7 @@ export default function MobileFormaItem() {
 }
 
 function FormaView({ id }) {
-  useMarket() // haqiqiy (sotuvchi) forma market_products bilan keladi
+  const market = useMarket() // haqiqiy (sotuvchi) forma market_products bilan keladi
   const p = getForma(id)
   const products = allForma()
   const navigate = useNavigate()
@@ -56,6 +57,7 @@ function FormaView({ id }) {
     window.scrollTo(0, 0)
   }, [])
 
+  if (!p && (market.status === 'loading' || market.status === 'idle')) return <PageLoading className="min-h-screen bg-white" />
   if (!p) {
     return (
       <div className="grid min-h-screen place-items-center bg-white px-6 text-center">

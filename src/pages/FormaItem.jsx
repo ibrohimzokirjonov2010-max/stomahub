@@ -15,6 +15,7 @@ import { isTestProduct } from '../lib/testSeed'
 import NotForSale from '../components/NotForSale'
 import Lightbox from '../components/Lightbox'
 import TryOn from '../components/forma/TryOn'
+import PageLoading from '../components/PageLoading'
 
 const perks = [
   ['Sifat kafolati', '30 kun ichida qaytarish'],
@@ -29,7 +30,7 @@ const shipping = [
 
 export default function FormaItem() {
   const { id } = useParams()
-  useMarket()
+  const market = useMarket()
   const product = getForma(id)
   const products = allForma()
   const [shot, setShot] = useState(0)
@@ -47,6 +48,7 @@ export default function FormaItem() {
   const { add, items } = useCart()
   const navigate = useNavigate()
 
+  if (!product && (market.status === 'loading' || market.status === 'idle')) return <PageLoading />
   if (!product) {
     return <div className="py-16 text-center text-[14px] text-muted">Mahsulot topilmadi. <Link to="/forma" className="text-sea">Formaga qaytish</Link></div>
   }
