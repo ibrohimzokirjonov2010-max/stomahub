@@ -14,3 +14,16 @@ export function clipText(s, n = 180) {
   const cut = (space >= n * 0.5 ? head.slice(0, space) : t.slice(0, n)).replace(/[\s,;:–—-]+$/, '')
   return `${cut}…`
 }
+
+/** Foydalanuvchi matnidagi HTML teglarini olib tashlaydi (ko‘rsatish uchun oddiy matn). <br>, </p> — yangi qator. */
+export function stripTags(s) {
+  if (typeof s !== 'string' || !s.includes('<')) return typeof s === 'string' ? s : ''
+  return s
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, '\n')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\/?[a-z][a-z0-9-]*(\s[^<>]*)?\/?>/gi, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace(/&amp;/g, '&')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
