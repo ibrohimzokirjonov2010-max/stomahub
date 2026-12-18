@@ -23,3 +23,11 @@ test('tab active: home is exact; forma prefix', () => {
   assert.equal(isTabActive('/forma', TAB_MATCH.forma), true)
   assert.equal(isTabActive('/forma/1', TAB_MATCH.forma), true)
 })
+
+test('tab active: clinic CRM pages (To‘lovlar …) do not highlight Profil or any tab', async () => {
+  const { CRM_ROUTES } = await import('../src/components/mobile/tabbarMatch.js')
+  for (const path of [...CRM_ROUTES, '/tolovlar', '/bemorlar/abc', '/uchrashuvlar/yangi']) {
+    for (const [tab, match] of Object.entries(TAB_MATCH)) assert.equal(isTabActive(path, match), false, `${path} → ${tab}`)
+  }
+  assert.equal(isTabActive('/profil', TAB_MATCH.profil), true)
+})
