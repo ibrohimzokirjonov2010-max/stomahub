@@ -157,10 +157,10 @@ function Activity({ a }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="whitespace-nowrap text-[12px] font-semibold leading-none text-[#143044]">{a.title}</p>
+          <p className="min-w-0 truncate text-[12px] font-semibold leading-tight text-[#143044]" title={a.title}>{a.title}</p>
           <span className="shrink-0 text-[10.5px] leading-none text-[#8aa4a8]">{a.time}</span>
         </div>
-        <p className="mt-0.5 whitespace-nowrap text-[11px] leading-none text-[#7e9398]">{a.text}</p>
+        <p className="mt-0.5 truncate text-[11px] leading-tight text-[#7e9398]" title={a.text}>{a.text}</p>
       </div>
     </li>
   )
