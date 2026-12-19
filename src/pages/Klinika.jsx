@@ -16,7 +16,7 @@ import { VISIT_STATUS_ORDER, VISIT_TONES, normStatus, statusLockReason } from '.
 import { ToothIcon } from '../components/icons'
 import { useBemorlar } from '../bemorData'
 import { useOmbor, patchOmbor } from '../omborData'
-import { currentUid, isDemoUser, loadBlob, onAccount, saveBlob } from '../recordSync'
+import { currentUid, isDemoUser, loadBlob, onAccount, saveBlob, useBlobsReady } from '../recordSync'
 import { supabase } from '../supabaseClient'
 import { profileStore } from '../profileStore'
 import { useCrmStats, useDebtSummary } from '../crmStats'
@@ -112,6 +112,7 @@ export default function Klinika() {
   const [visits, setVisits] = useState([])
   // Bemorlar — /bemorlar sahifasi bilan YAGONA manba (user_blobs 'patients'); avval clinic_board ichidagi alohida nusxa edi.
   const bemorlar = useBemorlar()
+  const blobsReady = useBlobsReady()
   // Qarz — yagona hisob (src/clinicMoney.js): rejalar summasi − to‘langan; To‘lovlar va Hisobotlar bilan bir xil
   const debts = useDebtSummary()
   const patients = useMemo(() => bemorlar.map((p) => {
@@ -252,12 +253,11 @@ export default function Klinika() {
           </div>
         </section>
 
-        <PersonalHome />
-
         <section className="klk-stats">
           <Stat icon={CalendarDays} title="Bugungi qabullar" value={todayCount} hint={chairs.length ? `${totalSlots} ta slotdan · ${load}%` : 'Kreslo sozlanmagan'} />
-          <Stat icon={UserRound} title="Bemorlar" value={patients.length} hint={patients.length ? (newCount ? `+${newCount} yangi` : 'shu hisobda') : 'Hali bemor yo‘q'} />
-          <Stat icon={CircleDollarSign} title="Tushum" value={som(clinicIncome)} hint={clinicIncome ? 'jami to‘lovlar' : 'Hali tushum yo‘q'} />
+          {/* Ma’lumot kelguncha "0 · Hali bemor yo‘q" deb chaqnamasin */}
+          <Stat icon={UserRound} title="Bemorlar" value={blobsReady ? patients.length : '…'} hint={!blobsReady ? 'Yuklanmoqda…' : patients.length ? (newCount ? `+${newCount} yangi` : 'shu hisobda') : 'Hali bemor yo‘q'} />
+          <Stat icon={CircleDollarSign} title="Tushum" value={blobsReady ? som(clinicIncome) : '…'} hint={!blobsReady ? 'Yuklanmoqda…' : clinicIncome ? 'jami to‘lovlar' : 'Hali tushum yo‘q'} />
           <Stat icon={Armchair} title="Kreslo bandligi" value={`${load}%`} hint={chairs.length ? `${chairs.length} ta kreslo` : 'Kreslo sozlanmagan'} />
         </section>
 
@@ -377,6 +377,9 @@ export default function Klinika() {
             </ul>
           </section>}
         </div>
+
+        {/* "Siz uchun" klinika ma’lumotlaridan keyin: kech yuklanib, statistika va jadvalni pastga surmasin */}
+        <PersonalHome />
       </div>
 
       {booking && <AppointmentForm initial={booking} onClose={() => setBooking(null)} onSaved={saveVisit} />}

@@ -72,8 +72,10 @@ function DashKpi({ icon: Icon, label, value, delta, hint }) {
 }
 
 function Bars({ values, labels = MONTHS }) {
-  const max = Math.max(1, ...values)
-  const ticks = [max, Math.round(max * 0.75), Math.round(max * 0.5), Math.round(max * 0.25), 0]
+  // O‘q qadamlari butun va har xil bo‘lsin (avval max=3 da "3, 2, 2, 1, 0" chiqardi)
+  const step = Math.max(1, Math.ceil(Math.max(0, ...values) / 4))
+  const max = step * 4
+  const ticks = [4, 3, 2, 1, 0].map((k) => k * step)
   return (
     <div>
       <div className="flex h-[108px] gap-1.5">
@@ -105,7 +107,7 @@ function Bars({ values, labels = MONTHS }) {
         </div>
       </div>
       <div className="ml-8 mt-1.5 flex">
-        {labels.map((m, i) => <span key={`${m}-${i}`} className="flex-1 truncate text-center text-[10px] leading-none text-[#8aa4a8]">{m}</span>)}
+        {labels.map((m, i) => <span key={`${m}-${i}`} title={m} className="min-w-0 flex-1 truncate px-0.5 text-center text-[10px] leading-none text-[#8aa4a8]">{m}</span>)}
       </div>
     </div>
   )
@@ -282,7 +284,7 @@ function Desktop() {
 
       <section className="mt-2 grid gap-3 min-[1180px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_276px]">
         <Panel title="Ishtirokchilar dinamikasi" extra={<MiniSelect label={metric} value={metric} options={['Ishtirokchilar soni', 'Sotilgan chipta']} onChange={setMetric} />}>
-          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title.slice(0, 3))} /> : <EmptyNote>{hub.seminars.length ? 'Hali ishtirokchi yo‘q. Seminar havolasini ulashing.' : 'Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.'}</EmptyNote>}
+          {seminarBars.some((value) => value > 0) ? <Bars values={seminarBars} labels={hub.seminars.slice(0, 12).map((seminar) => seminar.title)} /> : <EmptyNote>{hub.seminars.length ? 'Hali ishtirokchi yo‘q. Seminar havolasini ulashing.' : 'Hali ishtirokchi yo‘q. Birinchi seminaringizni yarating.'}</EmptyNote>}
         </Panel>
         <Panel title="Tushumlar" extra={<MiniSelect label={unit} value={unit} options={['So‘mda', 'Ming so‘m', 'Dollar']} onChange={setUnit} />}>
           <p className="mb-1 text-[20px] font-bold leading-none tracking-tight text-[#143044]">
@@ -388,7 +390,10 @@ function Status({ ok, future }) {
 function Mobile() {
   const { query } = useOrg()
   const hub = useHub()
-  const next = hub.seminars.find((s) => s.status === 'rejalashtirilgan' || s.status === 'jarayonda') || hub.seminars[0]
+  const upcoming = hub.seminars.find((s) => s.status === 'rejalashtirilgan' || s.status === 'jarayonda')
+  // Yaqin seminar bo‘lmasa oxirgisi ko‘rsatiladi, lekin "yakunlangan" deb aniq yoziladi (kompyuterdagi bilan bir xil ma’no)
+  const next = upcoming || hub.seminars[0]
+  const nextPast = !upcoming && !!next
   const wallet = walletOf(hub)
   // Daromad — kompyuterdagi «Umumiy tushum» bilan bir xil (moneyOf → muvaffaqiyatli to‘lovlar)
   const revenue = moneyOf(hub).gross
@@ -421,7 +426,10 @@ function Mobile() {
         <div className="flex gap-2.5">
           <img src={next?.image || '/images/hero-implant.jpg'} alt="" className="h-[76px] w-[84px] shrink-0 rounded-xl object-cover" />
           <div className="min-w-0 flex-1">
-            <span className="inline-flex rounded-full bg-[#e7f7f4] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-org-teal)]">{next.topic || 'Seminar'}</span>
+            <span className="flex flex-wrap gap-1">
+              <span className="inline-flex rounded-full bg-[#e7f7f4] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-org-teal)]">{next.topic || 'Seminar'}</span>
+              {nextPast && <span className="inline-flex rounded-full bg-[#eef2f3] px-2 py-0.5 text-[11px] font-semibold text-[#5f7479]">Yakunlangan · yaqin seminar yo‘q</span>}
+            </span>
             <p className="mt-1 flex items-start gap-1 text-[15px] font-bold leading-tight text-[#143044]">
               <span className="min-w-0 flex-1">{next?.title || 'Seminar'}</span>
               <ChevronRight className="mt-0.5 size-4 shrink-0 text-[#9aafb4]" />

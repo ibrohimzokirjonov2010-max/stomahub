@@ -106,7 +106,7 @@ export default function Foydalanuvchilar() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable stickyLast head={['#', 'Foydalanuvchi', 'Rol', 'Viloyat', 'Ro‘yxatdan o‘tgan sana', 'Telefon raqam', 'Holat', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Foydalanuvchi', 'Rol', 'Viloyat', 'Ro‘yxatdan o‘tgan', 'Telefon', 'Holat', 'Amallar']}>
           {rows.map((r, i) => (
             <tr key={r.id} className="border-t border-[#EEF3F4] hover:bg-[#F8FBFC]/60">
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
@@ -114,15 +114,15 @@ export default function Foydalanuvchilar() {
                 <button type="button" className="flex items-center gap-2.5 text-left" onClick={() => openDetail(r.id)}>
                   <Avatar name={r.name} src={r.avatar} size="sm" />
                   <span className="min-w-0">
-                    <span className="block font-semibold text-[#10283F]">{r.name}</span>
-                    {r.email && <span className="block text-[11.5px] text-[#8A9AA8]">{r.email}</span>}
+                    <span className="block max-w-[155px] truncate font-semibold text-[#10283F]" title={r.name}>{r.name}</span>
+                    {r.email && <span className="block max-w-[155px] truncate text-[11.5px] text-[#8A9AA8]" title={r.email}>{r.email}</span>}
                   </span>
                 </button>
               </td>
               <td className="px-3 py-3">
                 <RoleChips r={r} />
               </td>
-              <td className="px-3 py-3 text-[#3D4E5F]">{r.city || '—'}</td>
+              <td className="px-3 py-3 text-[#3D4E5F]"><span className="block max-w-[120px] truncate" title={r.city || ''}>{r.city || '—'}</span></td>
               <td className="whitespace-nowrap px-3 py-3 text-[#3D4E5F]">{dmyhm(r.created_at)}</td>
               <td className="whitespace-nowrap px-3 py-3 text-[#3D4E5F]">{maskPhone(r.phone)}</td>
               <td className="px-3 py-3"><StatusDot tone={r.blocked ? 'gray' : 'teal'}>{r.blocked ? 'Bloklangan' : 'Faol'}</StatusDot></td>

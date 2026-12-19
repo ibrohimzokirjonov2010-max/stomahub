@@ -52,11 +52,11 @@ export function StatCards({ stats }) {
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className={`${card} flex min-h-[142px] gap-4 p-5`}>
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-xl bg-[#E3F4F2] text-[#0F766E]"><it.icon className="size-7" strokeWidth={1.8} /></span>
+        <div key={it.label} className={`${card} flex min-h-[142px] gap-3 p-4 2xl:gap-4 2xl:p-5`}>
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#E3F4F2] text-[#0F766E] 2xl:size-[52px]"><it.icon className="size-6 2xl:size-7" strokeWidth={1.8} /></span>
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="text-[14px] text-[#3D4E5F]">{it.label}</div>
-            <div className="mt-1 whitespace-nowrap text-[clamp(18px,1.55vw,24px)] font-extrabold tracking-tight text-[#10283F]">{it.value}</div>
+            <div className="mt-1 whitespace-nowrap text-[clamp(17px,1.4vw,24px)] font-extrabold tracking-tight text-[#10283F]">{it.value}</div>
             {it.sub && <div className="text-[13px] text-[#5C6E80]">{it.sub}</div>}
             <Link to={it.link} className={`mt-auto inline-flex items-center gap-2 pt-3 text-[14px] font-semibold text-[#0F766E] hover:text-[#115E59] ${it.center ? 'self-center' : ''}`}>{it.linkText}<ArrowRight className="size-4" /></Link>
           </div>

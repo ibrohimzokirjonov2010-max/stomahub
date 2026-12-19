@@ -143,7 +143,7 @@ export function DataTable({ head, children, stickyLast = false }) {
     <div className="max-w-full overflow-x-auto overscroll-x-contain">
       <table className={`w-full min-w-[720px] text-left text-[13px] [&_td:last-child]:whitespace-nowrap ${stickyLast ? STICKY_LAST : ''}`}>
         <thead className="bg-[#F8FBFC] text-[11.5px] uppercase tracking-wide text-[#5C6E80]">
-          <tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-3 py-2.5 font-semibold">{h}</th>)}</tr>
+          <tr>{head.map((h) => <th key={h} className="px-3 py-2.5 align-bottom font-semibold leading-tight">{h}</th>)}</tr>
         </thead>
         <tbody>{children}</tbody>
       </table>
