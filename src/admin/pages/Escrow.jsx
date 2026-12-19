@@ -108,24 +108,21 @@ export default function Escrow() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable stickyLast head={['#', 'Buyurtma', 'Do‘kon', 'Xaridor', 'Usul', 'Summa', 'Komissiya', 'Sotuvchiga', 'To‘lov holati', 'Buyurtma', 'Avto-chiqarish', '']}>
+        {/* 1440px’da sig‘ishi uchun: usul buyurtma ostida, komissiya/sotuvchiga summa ostida, ikki holat bitta ustunda */}
+        <DataTable stickyLast head={['#', 'Buyurtma', 'Do‘kon', 'Xaridor', 'Summa', 'Holat', 'Avto-chiqarish', '']}>
           {rows.map((r, i) => (
             <tr key={r.id} className={`border-t border-[#EEF3F4] ${r.dispute_status === 'open' ? 'bg-[#FEF2F2]/60' : ''}`}>
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>
-              <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#0F766E]">#{r.code}<div className="text-[11px] font-normal text-[#8A9AA8]">{dmyhm(r.created_at)}</div></td>
+              <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#0F766E]">#{r.code}<div className="text-[11px] font-normal text-[#8A9AA8]">{dmyhm(r.created_at)} · {payLabel(r.payment_method)}</div></td>
               <td className="px-3 py-3">{r.shop_name}</td>
-              <td className="whitespace-nowrap px-3 py-3">{maskPhone(r.customer_phone)}</td>
-              <td className="whitespace-nowrap px-3 py-3">{payLabel(r.payment_method)}</td>
-              <td className="whitespace-nowrap px-3 py-3">{som(r.amount ?? r.subtotal)}</td>
-              <td className="whitespace-nowrap px-3 py-3">{som(r.commission)}</td>
-              <td className="whitespace-nowrap px-3 py-3 font-bold text-[#0F766E]">{som(r.payout)}</td>
-              <td className="px-3 py-3"><PayCell r={r} /></td>
-              <td className="whitespace-nowrap px-3 py-3"><StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label}</StatusDot></td>
+              <td className="px-3 py-3"><div className="max-w-[170px] truncate font-medium text-[#10283F]" title={r.customer_name || ''}>{r.customer_name || '—'}</div><div className="whitespace-nowrap text-[11px] text-[#8A9AA8]">{maskPhone(r.customer_phone)}</div></td>
+              <td className="whitespace-nowrap px-3 py-3"><div className="font-semibold">{som(r.amount ?? r.subtotal)}</div><div className="text-[11px] text-[#8A9AA8]">Komissiya {som(r.commission)}</div><div className="text-[11px] font-semibold text-[#0F766E]">Sotuvchiga {som(r.payout)}</div></td>
+              <td className="px-3 py-3"><div className="flex flex-col items-start gap-1"><PayCell r={r} /><StatusDot tone={ORDER_STATUS[r.status]?.tone || 'gray'}>{ORDER_STATUS[r.status]?.label}</StatusDot></div></td>
               <td className="whitespace-nowrap px-3 py-3 text-[12px]">{r.auto_release_at ? dmyhm(r.auto_release_at) : '—'}</td>
-              <td className="px-3 py-3"><Btn onClick={() => openDetail(r)}><Eye className="size-3.5" /> Ko‘rish</Btn></td>
+              <td className="px-3 py-3"><Btn className="!px-2.5" aria-label={`#${r.code} buyurtmani ko‘rish`} title="Ko‘rish" onClick={() => openDetail(r)}><Eye className="size-4" /></Btn></td>
             </tr>
           ))}
-          {!loading && !rows.length && <tr><td colSpan={12}><Empty /></td></tr>}
+          {!loading && !rows.length && <tr><td colSpan={8}><Empty /></td></tr>}
         </DataTable>
       </TableCard>
       <Pagination page={page} pageSize={pageSize} total={total} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} />

@@ -435,7 +435,7 @@ export default function Shell() {
                 </div>
               )}
             </header>
-            <main className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[calc(96px+env(safe-area-inset-bottom))] md:py-4 md:pb-4 md:pl-0 md:pr-4">
+            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 pb-[calc(96px+env(safe-area-inset-bottom))] md:py-4 md:pb-4 md:pl-0 md:pr-4">
               <HubNotice hub={hub} />
               <ApprovalNotice uid={session.user?.id} />
               {!verified && pathname !== '/tashkilotchi/tasdiqlash' && <UnverifiedBanner status={session.profile?.org_status} />}

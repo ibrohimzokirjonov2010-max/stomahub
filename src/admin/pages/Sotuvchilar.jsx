@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Ban, CheckCircle2, Eye, Plus, Store } from 'lucide-react'
 import { listSellers, reviewSeller, useAdminList } from '../api'
 import { docsNote, dmyhm, maskPhone, num } from '../format'
@@ -20,7 +21,9 @@ const STATUS = {
 }
 
 export default function Sotuvchilar() {
-  const [tab, setTab] = useState('all')
+  // Bildirishnoma va bosh paneldagi "Yangi sotuvchilar" havolasi ?tab=pending bilan keladi
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(() => (['approved', 'pending', 'registered', 'rejected', 'blocked'].includes(params.get('tab')) ? params.get('tab') : 'all'))
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -65,7 +68,7 @@ export default function Sotuvchilar() {
       )} />
 
       <TableCard className="hidden lg:block">
-        <DataTable stickyLast head={['#', 'Do‘kon nomi', 'Sotuvchi', 'Shahar', 'Tasdiqlash holati', 'Hujjatlar', 'Mahsulotlar', 'Telefon raqam', 'Amallar']}>
+        <DataTable stickyLast head={['#', 'Do‘kon nomi', 'Sotuvchi', 'Shahar', 'Holat', 'Hujjatlar', 'Mahsulotlar', 'Telefon', 'Amallar']}>
           {rows.map((r, i) => (
             <tr key={r.id} className="border-t border-[#EEF3F4]">
               <td className="px-3 py-3 text-[#8A9AA8]">{(page - 1) * pageSize + i + 1}</td>

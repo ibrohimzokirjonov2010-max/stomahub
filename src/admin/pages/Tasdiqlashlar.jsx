@@ -1,6 +1,6 @@
 import { friendlyError } from '../../lib/friendlyError'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, CheckCircle2, Eye, GraduationCap, Megaphone, Package, Store, XCircle } from 'lucide-react'
 import { listApprovals, reviewSeller, reviewOrganizer, reviewCampaign, adminReview, useAdminList, licenseQueue, reviewLicense, pendingCounts } from '../api'
 import Arizalar from './Arizalar'
@@ -181,6 +181,9 @@ export default function Tasdiqlashlar() {
     })
     return () => { live = false }
   }, [bolim])
+  // Arizasiz kutayotgan profil (eski oqimda "kutilmoqda" bo‘lib qolgan, seller_applications yozuvi yo‘q):
+  // bosh panel va qo‘ng‘iroqcha uni sanaydi, shuning uchun bu yerda ham sanab, qayerda ekanini ko‘rsatamiz.
+  const orphan = pc && lc.arizalar != null ? Math.max(0, (pc.sellers || 0) + (pc.organizers || 0) - lc.arizalar) : 0
   const badge = {
     arizalar: lc.arizalar ?? (pc ? pc.sellers + pc.organizers : null),
     boshqa: lc.boshqa ?? (pc ? pc.products + pc.ads : null),
@@ -189,7 +192,8 @@ export default function Tasdiqlashlar() {
   return (
     <div>
       <PageHeader title="Tasdiqlashlar" subtitle="Arizalar, mahsulot/reklama moderatsiyasi va shifokor litsenziyalari — bitta sahifada" />
-      {(pc || lc.arizalar != null) && <p className="-mt-1 mb-2 text-[12.5px] text-[#5C6E80]">Jami kutilmoqda: <b>{num((badge.arizalar || 0) + (badge.boshqa || 0) + (badge.shifokor || 0))}</b></p>}
+      {(pc || lc.arizalar != null) && <p className="-mt-1 mb-2 text-[12.5px] text-[#5C6E80]">Jami kutilmoqda: <b>{num((badge.arizalar || 0) + orphan + (badge.boshqa || 0) + (badge.shifokor || 0))}</b>
+        {orphan > 0 && <> · shundan {num(orphan)} tasi arizasiz profil, <Link to="/admin/sotuvchilar?tab=pending" className="font-semibold text-[#0F766E] underline underline-offset-2">Sotuvchilar → Kutilmoqda</Link> bo‘limida</>}</p>}
       <div data-testid="approval-sections" className="mb-4 flex flex-wrap gap-2">
         {SECTIONS.map(([k, l]) => (
           <button key={k} type="button" onClick={() => setParams({ bolim: k }, { replace: true })}
