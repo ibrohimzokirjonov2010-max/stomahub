@@ -24,7 +24,7 @@ const FORMS = {
     ['name', 'Ism familiya', 'text', true], ['phone', 'Telefon raqami', 'tel', true], ['city', 'Shahar', 'text'], ['note', 'Izoh', 'text']] },
   discount: { title: 'Chegirma yaratish', submit: 'Yaratish', fn: addDiscount, done: 'Chegirma yaratildi', fields: [
     ['title', 'Aksiya nomi', 'text', true], ['percent', 'Chegirma (%)', 'number', true], ['product_id', 'Mahsulot (bo‘sh qolsa — barchasi)', 'product'], ['ends_on', 'Tugash sanasi', 'date']] },
-  payout: { title: 'Pul yechish so‘rovi', submit: 'So‘rov yuborish', fn: requestPayout, done: 'So‘rov yuborildi', note: 'To‘lov faqat naqd shaklda beriladi. Mablag‘ yetkazilgan buyurtmalardan (12% komissiya ayirilgan holda) hisoblanadi.', fields: [
+  payout: { title: 'Pul yechish so‘rovi', submit: 'So‘rov yuborish', fn: requestPayout, done: 'So‘rov yuborildi', note: 'To‘lov faqat naqd shaklda beriladi. Mablag‘ yetkazilgan buyurtmalardan (platforma komissiyasi ayirilgan holda) hisoblanadi.', fields: [
     ['amount', 'Summa (so‘m)', 'number', true], ['note', 'Izoh', 'text']] },
 }
 

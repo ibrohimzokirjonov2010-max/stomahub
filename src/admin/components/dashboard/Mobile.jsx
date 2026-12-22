@@ -61,7 +61,7 @@ export function MobileKpis({ data, onOpenSales }) {
     },
     {
       icon: Percent,
-      label: 'Platforma komissiyasi (12%)',
+      label: 'Platforma komissiyasi',
       value: som(data.commission),
       sub: 'Faqat yetkazilgan buyurtmalar',
       clickable: false,

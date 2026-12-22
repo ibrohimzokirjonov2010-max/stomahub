@@ -239,3 +239,27 @@ export function useAdminList(fetcher, deps) {
   useEffect(() => { load() }, [load])
   return { ...state, reload: load }
 }
+
+// ---- Komissiya qoidalari (0087) ---------------------------------------------------------
+// commission_rules jadvali: hamma o'qiydi, faqat admin yozadi (RLS). Yangi buyurtma va seminar
+// to'lovlari foizni shu qoidalardan oladi va o'zida saqlaydi; eski yozuvlar o'zgarmaydi.
+const RULE_FIELDS = ['scope', 'category', 'rate', 'priority', 'starts_at', 'ends_at', 'active', 'note']
+export async function listCommissionRules() {
+  const { data, error } = await supabase.from('commission_rules').select('*')
+    .order('scope').order('priority', { ascending: false }).order('created_at')
+  if (error) throw error
+  return data || []
+}
+export async function saveCommissionRule(rule) {
+  const row = Object.fromEntries(RULE_FIELDS.map((k) => [k, rule[k] === '' ? null : rule[k]]))
+  const q = rule.id
+    ? supabase.from('commission_rules').update(row).eq('id', rule.id).select().single()
+    : supabase.from('commission_rules').insert(row).select().single()
+  const { data, error } = await q
+  if (error) throw error
+  return data
+}
+export async function deleteCommissionRule(id) {
+  const { error } = await supabase.from('commission_rules').delete().eq('id', id)
+  if (error) throw error
+}

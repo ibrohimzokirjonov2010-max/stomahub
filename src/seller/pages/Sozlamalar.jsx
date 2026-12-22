@@ -205,7 +205,7 @@ function ExtraModal({ k, email, onClose }) {
   const info = {
     xavfsizlik: 'Hisobingizga faqat siz kirasiz. Barcha qurilmalardan chiqish uchun «Chiqish» tugmasidan foydalaning. Shubhali faollik sezsangiz parolni darhol o‘zgartiring.',
     til: 'Interfeys tili: O‘zbek (lotin). Vaqt mintaqasi: Toshkent (UTC+5). Boshqa tillar hozircha mavjud emas.',
-    hisob: `Hisob: ${email || '—'}. To‘lov usuli: faqat naqd pul. Platforma komissiyasi: 12%.`,
+    hisob: `Hisob: ${email || '—'}. To‘lov usuli: faqat naqd pul. Platforma komissiyasi mahsulot kategoriyasiga qarab har bir buyurtmada ko‘rsatiladi.`,
     ochirish: 'Hisobni o‘chirish qaytarib bo‘lmaydigan amal. Buning uchun StomaHub qo‘llab-quvvatlash xizmatiga murojaat qiling — ochiq buyurtmalar va hamyon qoldig‘i tekshirilgandan so‘ng hisob yopiladi.',
   }
   return (

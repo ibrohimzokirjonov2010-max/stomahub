@@ -8,13 +8,15 @@ import { tashkentToday } from './tashkentDate'
 import { isPast, isTestSeminar } from './organizer/reconcile'
 import { promoDiscount } from './organizer/status'
 import { dayCount } from './programDays'
+import { feeOf, rateOf } from './lib/commissionCore'
 import {
   checkPromoRemote, pullHub, pushCancel, pushCert, pushCertRows, pushDeleteSeminar, pushVisibility, pushCheckIn, pushConfirm, pushConfirmPayment, pushDuplicate, pushMessage,
   pushParticipant, pushPromo, pushRefund, pushRemoveParticipant, pushRequisite, pushSeminar,
   pushSettingsBundle, pushSpeaker, pushTickets, pushWithdraw, remoteRegister, subscribeHub,
 } from './hubRemote'
 
-export const FEE = 0.12
+/** To'lovning komissiyasi — to'lovda saqlangan foiz bo'yicha (0087), bo'lmasa eski foiz. */
+export const paymentFee = (p) => feeOf(p?.sum, rateOf(p))
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const MON_CODE = ['YAN', 'FEV', 'MAR', 'APR', 'MAY', 'IYN', 'IYL', 'AVG', 'SEN', 'OKT', 'NOY', 'DEK']
@@ -742,6 +744,9 @@ export function addMessage(text) {
 // Naqd to‘lov: pulni ishtirokchi tashkilotchiga to‘g‘ridan-to‘g‘ri beradi — platformada ushlab turilmaydi.
 // Tashkilotchi platformaga faqat komissiya qarzdor.
 export const isCashPayment = (p) => /naqd|cash/i.test(String(p?.method || ''))
+// 0087: pul tashkilotchining o'zida (to'g'ridan-to'g'ri to'langan va u tasdiqlagan). Bunday to'lovdan
+// platformaga faqat komissiya qarzi bo'ladi, yechib olinadigan balans bo'lmaydi.
+export const isOrganizerSettled = (p) => p?.settledVia === 'organizer' || isCashPayment(p)
 
 export function walletOf(s = state) {
   let cash = 0
@@ -755,14 +760,14 @@ export function walletOf(s = state) {
     if (p.state === 'wait') continue
     const sem = s.seminars.find((x) => x.id === p.seminarId)
     const sum = Number(p.sum) || 0
-    const fee = p.state === 'ok' ? Math.round(sum * FEE) : 0
+    const fee = p.state === 'ok' ? paymentFee(p) : 0
     const net = p.state === 'ok' ? sum - fee : 0
     if (p.state === 'ok') {
       gross += sum
       feeTotal += fee
     }
     let bucket = 'refund'
-    if (p.state === 'ok' && isCashPayment(p)) {
+    if (p.state === 'ok' && isOrganizerSettled(p)) {
       cash += sum
       cashDebt += fee
       paymentRows.push({

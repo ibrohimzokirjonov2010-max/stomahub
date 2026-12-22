@@ -1,3 +1,4 @@
+import { pctText, rateOf } from '../../lib/commissionCore'
 import { friendlyError } from '../../lib/friendlyError'
 import { useMemo, useState } from 'react'
 import { Eye, ShoppingBag } from 'lucide-react'
@@ -155,7 +156,7 @@ export default function Buyurtmalar() {
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#CCFBF1] bg-[#CCFBF1] sm:grid-cols-4">
               {[
                 { label: 'Jami', value: som(detail.subtotal) },
-                { label: 'Komissiya (12%)', value: som(detail.commission) },
+                { label: `Komissiya (${pctText(rateOf(detail))})`, value: som(detail.commission) },
                 { label: 'Sotuvchiga', value: som(detail.payout) },
                 { label: 'To‘lov', value: payLabel(detail.payment_method) },
               ].map((x) => (

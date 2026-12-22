@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import { DEMO_ORGANIZER_ID } from './hubSeed'
 import { scrubBlobPayload } from './demoPurge'
 import { mergeCatalogList } from './lib/mergeCatalogList'
+import { merge3, same } from './lib/blobMerge'
 
 const blobs = new Map()
 const accountListeners = new Set()
@@ -13,6 +14,11 @@ let ready = false
 let applying = false
 let blobTimer = null
 const dirty = new Set()
+// 0087: har bir tur uchun server versiyasi va shu qurilma oxirgi ko'rgan holat (3-way merge asosi).
+const versions = new Map()
+const bases = new Map()
+let versioned = true // baza 0087 siz bo'lsa — eski upsert
+let flushChain = Promise.resolve()
 let catalogVersion = 0
 let syncError = ''
 
@@ -133,24 +139,87 @@ export async function loadBlob(kind) {
   return data?.payload ?? null
 }
 
-async function flushBlobs() {
-  if (!supabase || !uid) return
-  const kinds = [...dirty]
-  dirty.clear()
-  await Promise.all(kinds.map(async (kind) => {
-    const api = blobs.get(kind)
-    if (!api) return
-    const { error } = await supabase.from('user_blobs').upsert({
-      user_id: uid,
-      kind,
-      payload: api.get(),
-      updated_at: new Date().toISOString(),
+const cloneJson = (v) => {
+  try { return structuredClone(v) } catch { return JSON.parse(JSON.stringify(v ?? null)) }
+}
+
+function remember(kind, payload, version) {
+  bases.set(kind, cloneJson(payload))
+  if (version !== undefined && version !== null) versions.set(kind, Number(version))
+}
+
+const missingRpc = (error) => /save_user_blob|PGRST202|42883|could not find the function/i.test(`${error?.code || ''} ${error?.message || ''}`)
+
+function applyLocal(kind, payload) {
+  const api = blobs.get(kind)
+  if (!api) return
+  applying = true
+  try { api.set(payload) } finally { applying = false }
+}
+
+async function plainUpsert(kind, payload) {
+  const { error } = await supabase.from('user_blobs').upsert({
+    user_id: uid,
+    kind,
+    payload,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) throw error
+  remember(kind, payload)
+}
+
+// Versiya bilan saqlash. Boshqa qurilma oldinroq saqlagan bo'lsa, server o'z holatini qaytaradi:
+// ikkala o'zgarish birlashtiriladi (src/lib/blobMerge.js) va qayta yuboriladi. Hech kimniki yo'qolmaydi.
+async function saveKind(kind) {
+  const api = blobs.get(kind)
+  if (!api) return
+  const owner = uid
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const mine = cloneJson(api.get())
+    if (!versioned) return plainUpsert(kind, mine)
+    const { data, error } = await supabase.rpc('save_user_blob', {
+      p_kind: kind,
+      p_payload: mine,
+      p_base_version: versions.get(kind) ?? 0,
     })
-    if (error) throw error
-  }))
+    if (uid !== owner) return // hisob almashdi — eski hisob ma'lumotini yangi hisobga yozmaymiz
+    if (error) {
+      if (missingRpc(error)) { versioned = false; return plainUpsert(kind, mine) }
+      throw error
+    }
+    if (data?.ok) { remember(kind, mine, data.version); return }
+    if (!data?.conflict) throw new Error(data?.error || 'Saqlab bo‘lmadi')
+    const theirs = data.payload
+    let merged = merge3(bases.has(kind) ? bases.get(kind) : undefined, mine, theirs)
+    // so'rov ketayotganda foydalanuvchi yana o'zgartirgan bo'lsa — o'sha o'zgarishlar ham saqlanadi
+    const now = api.get()
+    if (!same(now, mine)) merged = merge3(mine, now, merged)
+    remember(kind, theirs, data.version)
+    applyLocal(kind, merged)
+  }
+  throw new Error('Ma’lumot boshqa qurilmada tez-tez o‘zgaryapti — birozdan keyin qayta urinib ko‘ring')
+}
+
+function flushBlobs() {
+  const run = async () => {
+    if (!supabase || !uid) return
+    const kinds = [...dirty]
+    dirty.clear()
+    const results = await Promise.allSettled(kinds.map((kind) => saveKind(kind)))
+    const failed = results.map((r, i) => (r.status === 'rejected' ? kinds[i] : null)).filter(Boolean)
+    if (failed.length) {
+      failed.forEach((kind) => dirty.add(kind)) // keyingi o'zgarishda qayta urinadi
+      throw results.find((r) => r.status === 'rejected').reason
+    }
+  }
+  flushChain = flushChain.then(run, run)
+  return flushChain
 }
 
 function resetBlobs() {
+  versions.clear()
+  bases.clear()
+  dirty.clear()
   applying = true
   blobs.forEach((api) => {
     if (typeof api.empty === 'function') api.set(api.empty())
@@ -164,12 +233,20 @@ function resetBlobs() {
 
 async function pullBlobs() {
   if (!supabase || !uid) return
-  const { data, error } = await supabase.from('user_blobs').select('kind,payload').eq('user_id', uid)
+  let { data, error } = await supabase.from('user_blobs').select('kind,payload,version').eq('user_id', uid)
+  // version ustuni (0087) hali bo'lmasa — usiz
+  if (error && /version/i.test(error.message || '')) {
+    versioned = false
+    ;({ data, error } = await supabase.from('user_blobs').select('kind,payload').eq('user_id', uid))
+  }
   if (error) {
     syncError = error.message
     return
   }
   const found = new Map((data || []).map((row) => [row.kind, row.payload]))
+  versions.clear()
+  bases.clear()
+  ;(data || []).forEach((row) => remember(row.kind, row.payload, row.version ?? undefined))
   const demo = isDemoUser()
   applying = true
   const scrubbedKinds = []
@@ -195,17 +272,23 @@ async function pullBlobs() {
   }
   const missing = [...blobs.keys()].filter((kind) => !found.has(kind))
   if (demo && missing.length) {
-    dirty.clear()
-    await Promise.all(missing.map(async (kind) => {
-      const api = blobs.get(kind)
-      const { error: upsertError } = await supabase.from('user_blobs').upsert({
-        user_id: uid,
-        kind,
-        payload: api.get(),
-        updated_at: new Date().toISOString(),
-      })
-      if (upsertError) syncError = upsertError.message
-    }))
+    missing.forEach((kind) => dirty.add(kind))
+    await flushBlobs().catch((error) => { syncError = error.message })
+  }
+}
+
+// Boshqa qurilmada o'zgargan turlarni yangilash (ilovaga qaytilganda). Saqlanmagan o'zgarish bo'lsa,
+// tegmaymiz — u saqlanganda versiya tekshiruvi ikkalasini birlashtiradi.
+async function refreshBlobs() {
+  if (!supabase || !uid || !ready || !versioned || dirty.size) return
+  const owner = uid
+  const { data, error } = await supabase.from('user_blobs').select('kind,payload,version').eq('user_id', uid)
+  if (error || uid !== owner || dirty.size) return
+  for (const row of data || []) {
+    if (!blobs.has(row.kind) || versions.get(row.kind) === Number(row.version)) continue
+    const payload = isDemoUser() ? row.payload : scrubBlobPayload(row.kind, row.payload)
+    remember(row.kind, row.payload, row.version)
+    applyLocal(row.kind, payload)
   }
 }
 
@@ -349,6 +432,11 @@ export function isDemoUser() {
 function boot() {
   loadCatalog()
   if (!supabase) return
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshBlobs().catch(() => {})
+    })
+  }
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
       bootAccount(session?.user?.id || null)

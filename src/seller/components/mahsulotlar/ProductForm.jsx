@@ -16,6 +16,7 @@ import { sellerTypeOf, sellerTypeInfo, categoriesFor } from '../../../lib/seller
 import { catList as JIHOZ_KINDS, warranties as JIHOZ_WARRANTIES, cities as JIHOZ_CITIES } from '../../../jihozData'
 import SellerTypePicker from '../shell/SellerTypePicker'
 import { SIZE_TYPES, sizeOptionsFor } from '../../../lib/formaSizes'
+import { pctText, useCommissionRate } from '../../../lib/commission'
 import { cats as FORMA_KINDS, genders as FORMA_GENDERS, fabrics as FORMA_FABRICS } from '../../../formaData'
 
 // columns added by migration 0029 (form keeps working if it is not applied yet)
@@ -148,6 +149,7 @@ export default function ProductForm({ open, onClose, product, onSaved }) {
   const setList = (key, i, k, val) => setV((s) => ({ ...s, [key]: s[key].map((x, j) => (j === i ? (Array.isArray(x) ? x.map((y, n) => (n === k ? val : y)) : { ...x, [k]: val }) : x)) }))
   const hasVariants = v.variants.length > 0
   const isForma = isFormaCategory(v.category)
+  const catRate = useCommissionRate('product', v.category)
   const isJihoz = isJihozCategory(v.category)
   const jz = { ...JIHOZ_BLANK, ...(v.jihoz || {}) }
   const setJ = (k) => (val) => setV((s) => ({ ...s, jihoz: { ...JIHOZ_BLANK, ...(s.jihoz || {}), [k]: val?.target ? val.target.value : val } }))
@@ -246,7 +248,7 @@ export default function ProductForm({ open, onClose, product, onSaved }) {
     <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
       <div className="hidden flex-1 items-start gap-3 rounded-xl bg-[#F0FDFA] px-4 py-3 md:flex">
         <Info className="mt-0.5 size-5 shrink-0 text-[#0F766E]" />
-        <div><div className="text-[13.5px] font-semibold text-[#10283F]">Komissiya 12%</div><div className="text-[12px] text-[#5C6E80]">Sotilgan har bir mahsulot uchun StomaHub komissiya sifatida 12% ni oladi. To‘lov faqat naqd.</div></div>
+        <div><div className="text-[13.5px] font-semibold text-[#10283F]">Komissiya {pctText(catRate)}</div><div className="text-[12px] text-[#5C6E80]">Shu kategoriyada sotilgan har bir mahsulot uchun StomaHub komissiya sifatida {pctText(catRate)} oladi. To‘lov faqat naqd.</div></div>
       </div>
       {!product && draftAt && <div className="flex items-center justify-between gap-2 text-[12px] text-[#0F766E] md:hidden"><span>✓ Qoralama saqlandi · {new Date(draftAt).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}</span><button type="button" onClick={() => { clearDraft(); setV(blank) }} className="font-semibold text-[#BE123C]">Tozalash</button></div>}
       {!product && draftAt && <div className="hidden items-center text-[12px] text-[#0F766E] md:flex">✓ Qoralama saqlandi · <button type="button" onClick={() => { clearDraft(); setV(blank) }} className="ml-1 font-semibold text-[#BE123C]">Tozalash</button></div>}

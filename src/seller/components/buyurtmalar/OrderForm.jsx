@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { UserRound, MapPin, Box, Truck, CalendarDays, CreditCard, FileText, Search, Plus, Minus, Trash2, Store, X, Check, Info, Banknote, Calculator, Tag } from 'lucide-react'
 import Modal from '../shell/Modal'
 import { Btn, Input, Select, Textarea, Err, Field, toast, inputCls } from '../ui'
-import { useSellerData, createOrder, insertRow, logActivity, useAsync, COMMISSION_RATE } from '../../api'
+import { useSellerData, createOrder, insertRow, logActivity, useAsync } from '../../api'
+import { pctText, pickRate, useCommissionRules } from '../../../lib/commission'
 import { num, som } from '../../format'
 import { useMobile } from '../../../useMobile'
 import ProductThumb from '../bosh-sahifa/ProductThumb'
@@ -61,7 +62,11 @@ export default function OrderForm({ open, onClose, onCreated, presetCustomer }) 
   const pdAmt = pd ? Math.round(subtotal * pd / 100) : 0
   const net = subtotal - discAmt - pdAmt
   const fe = method === 'olib_ketish' ? 0 : Math.max(0, Number(fee) || 0)
-  const commission = Math.round(net * COMMISSION_RATE)
+  // Komissiya har bir mahsulot kategoriyasiga qarab (bazadagi qoidalar bilan bir xil, 0087)
+  const rules = useCommissionRules()
+  const weighted = items.reduce((s, it) => s + it.price * it.qty * pickRate(rules || [], 'product', it.product?.category), 0)
+  const rate = subtotal > 0 ? weighted / subtotal : pickRate(rules || [], 'product')
+  const commission = Math.round(net * rate)
   const add = (s) => { setItems((l) => (l.some((x) => x.key === s.key) ? l.map((x) => (x.key === s.key ? { ...x, qty: Math.min(x.stock, x.qty + 1) } : x)) : [...l, { ...s, qty: 1 }])); setPicker(false); setPq('') }
   const setQty = (key, q) => setItems((l) => l.map((x) => (x.key === key ? { ...x, qty: Math.max(1, Math.min(x.stock, q)) } : x)))
 
@@ -92,7 +97,7 @@ export default function OrderForm({ open, onClose, onCreated, presetCustomer }) 
       {pdAmt > 0 && <Row k={`Shaxsiy chegirma (${pd}%)`} v={`−${som(pdAmt)}`} />}
       <Row k="Yetkazib berish" v={som(fe)} />
       <div className="my-2 flex items-center justify-between rounded-lg bg-[#CCFBF1] px-3 py-2.5 font-bold"><span>Jami summa</span><span>{som(net + fe)}</span></div>
-      <Row k={`StomaHub komissiyasi (${COMMISSION_RATE * 100}%)`} v={som(commission)} />
+      <Row k={`StomaHub komissiyasi (${pctText(rate)})`} v={som(commission)} />
       <div className="mt-2 flex items-center justify-between rounded-lg bg-[#CCFBF1] px-3 py-2.5 font-bold"><span>Sizga tushadi</span><span>{som(net - commission + fe)}</span></div>
     </div>
   )

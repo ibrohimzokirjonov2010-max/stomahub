@@ -52,7 +52,7 @@ export default function SotuvchigaTolov() {
 
   return (
     <div>
-      <PageHeader title="Sotuvchiga to‘lov" subtitle="Escrowdan chiqarilgan tushum (12% komissiyasiz) — bank orqali o‘tkazing va shu yerda belgilang" />
+      <PageHeader title="Sotuvchiga to‘lov" subtitle="Escrowdan chiqarilgan tushum (komissiyasiz) — bank orqali o‘tkazing va shu yerda belgilang" />
       <MigrateBanner show={needsMigration} file="0042_real_escrow.sql" />
       <KpiStrip items={[
         { label: 'To‘lanishi kerak', value: som(s.due), sub: `${num(s.due_sellers)} ta sotuvchi`, active: true, icon: Landmark },

@@ -16,6 +16,23 @@ Until the migrations have been applied, the app still renders the static catalog
 
 `EARLYBIRD` in the seeded promo list is expired. A second active code, also `EARLYBIRD` (`early-live`, 20%), is what registration uses.
 
+## Komissiya (0087)
+
+Komissiya foizlari kodda emas, bazadagi `commission_rules` jadvalida. Admin → Sozlamalar → Komissiya va to‘lov bo‘limida tahrirlanadi.
+
+- `commission_rate_for(scope, category)` qaysi foiz qo‘llanishini hal qiladi: eng yuqori ustuvorlikdagi faol qoida, kategoriyali qoida umumiysidan ustun.
+- Har bir buyurtma qatori (`seller_order_items.commission_rate`) o‘z kategoriyasining foizini saqlaydi; buyurtma foizi qatorlar summasiga qarab o‘rtacha. Seminar to‘lovi (`payments.commission_rate`) ham o‘z foizini saqlaydi. Qoidani o‘zgartirish eski yozuvlarga ta’sir qilmaydi.
+- `payments.settled_via`: `organizer` — ishtirokchi tashkilotchiga to‘g‘ridan-to‘g‘ri to‘lagan (hozir hamma seminar to‘lovlari shunday); bundan faqat komissiya qarzi hisoblanadi (`organizer_commission_due`). `platform` — Click/Payme orqali platformaga tushgan; faqat shu pul `organizer_wallet` da yechib olinadi.
+- Boshlang‘ich qoidalar: mahsulot 12%, “Stomatologik jihozlar” va “Uskunalar” 7%, seminar 9%. Ishga tushirish chegirmasi (hammaga 5%) o‘chiq turadi — boshlanish va tugash sanasini qo‘yib yoqing.
+
+## Klinika ma’lumotlari (user_blobs)
+
+Bemorlar, uchrashuvlar, ombor, to‘lovlar va rejalar `user_blobs` da JSON sifatida turadi. 0087 dan keyin har bir yozuvning `version` i bor va mijoz `save_user_blob(kind, payload, base_version)` orqali saqlaydi. Boshqa qurilma oldinroq saqlagan bo‘lsa, ikkala o‘zgarish `src/lib/blobMerge.js` dagi uch tomonlama birlashtirish bilan qo‘shiladi — hech biri jimgina o‘chmaydi.
+
+## Migratsiyalarni tekshirish
+
+`scripts/check-migrations.sh` barcha migratsiyalarni bo‘sh Postgres bazasida (Supabase o‘rnini bosuvchi `supabase/tests/00_supabase_stub.sql` bilan) tartib bilan ishga tushiradi va `supabase/tests/*smoke*.sql` tekshiruvlarini bajaradi. GitHub Actions (`.github/workflows/ci.yml`) har PR’da shu tekshiruvni, `npm test` va `npm run build` ni ishlatadi. Skriptni jonli loyihaga qarshi ishlatmang.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for `npm run dev`. On Vercel, set the same names for Production (and Preview if you use it).

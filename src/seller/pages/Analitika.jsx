@@ -42,7 +42,7 @@ export default function Analitika() {
     [ShoppingCart, 'Sotuv summasi', som(st.sum), `${period} · yetkazilgan`, cmp.delta.revenue],
     [FileText, 'Yetkazilgan buyurtmalar', `${num(st.count)} ta`, period, cmp.delta.count],
     [Database, 'O‘rtacha chek', som(st.avg), period, cmp.delta.avg],
-    [Percent, 'Komissiya (12%)', som(st.commission), `${period} · yetkazilgan`, cmp.delta.commission],
+    [Percent, 'Komissiya', som(st.commission), `${period} · yetkazilgan`, cmp.delta.commission],
     [Clock, 'Kutilayotgan', som(cmp.cur.openSum), `${num(cmp.cur.openCount)} ta ochiq buyurtma · ${period}`, null],
     [HandCoins, 'Jami komissiya qarzi', som(debt), 'Jami · naqd yetkazilganlar', null, '/sotuvchi/hamyon'],
   ]

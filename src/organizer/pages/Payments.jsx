@@ -561,7 +561,7 @@ function MobilePay({ notify }) {
           <div className="mt-2 grid grid-cols-3 rounded-2xl bg-white px-1 py-1.5 shadow-[0_1px_2px_rgb(16_40_40/0.04)]">
             {[
               [Banknote, 'Jami tushum', num(totals.gross)],
-              [CreditCard, 'Komissiya (12%)', num(totals.fee)],
+              [CreditCard, 'Komissiya', num(totals.fee)],
               [Wallet, 'Sizga', num(totals.net)],
             ].map(([Icon, label, value]) => (
               <div key={label} className="px-1 text-center">

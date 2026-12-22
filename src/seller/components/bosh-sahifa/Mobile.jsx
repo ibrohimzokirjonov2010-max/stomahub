@@ -41,7 +41,7 @@ export function MobileStats({ s, period = '' }) {
     [ShoppingCart, 'Sotuv summasi', som(s.sum)],
     [Box, 'Yetkazilgan buyurtmalar', `${s.count} ta`],
     [CreditCard, 'O‘rtacha chek', som(s.avg)],
-    [Coins, 'Komissiya (12%)', som(s.commission)],
+    [Coins, 'Komissiya', som(s.commission)],
   ]
   return (
     <div className="mt-3 grid grid-cols-2 gap-3">

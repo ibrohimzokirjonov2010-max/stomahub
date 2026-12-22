@@ -1,9 +1,10 @@
+import { pctText, rateOf } from '../../../lib/commissionCore'
 import { netOf, commissionOf, payoutOf, isCash, isDelivered, realOrders, doneAt, payLabel } from '../../lib/metrics'
 import { ShoppingCart, Percent, ArrowUp, Megaphone, Landmark, ShieldCheck } from 'lucide-react'
 
 export const TYPES = {
   tushum: { label: 'Buyurtma tushumi', mLabel: 'Sotuvdan tushum', icon: ShoppingCart },
-  komissiya: { label: 'Komissiya 12%', mLabel: 'Komissiya (12%)', icon: Percent },
+  komissiya: { label: 'Komissiya', mLabel: 'Komissiya', icon: Percent },
   reklama: { label: 'Reklama', mLabel: 'Reklama hisobi', icon: Megaphone },
   yechish: { label: 'Pul yechish', mLabel: 'Pul yechish', icon: ArrowUp },
   escrow: { label: 'Escrowda', mLabel: 'Escrowda (kutilmoqda)', icon: ShieldCheck },
@@ -25,7 +26,7 @@ export function transactions({ orders, payouts = [], adTopups = [], ledger = [],
     ledger.forEach((l) => {
       const o = orders.find((x) => x.id === l.order_id)
       t.push({ id: `o-${l.id}`, type: 'tushum', at: l.released_at, code: o?.code || '', desc: 'Escrowdan chiqarildi', amount: Number(l.gross), status: ['Chiqarildi', 'on'], order: o })
-      t.push({ id: `c-${l.id}`, type: 'komissiya', at: l.released_at, code: o?.code || '', desc: 'Platforma komissiyasi (12%)', amount: -Number(l.commission), status: ['Ushlangan', 'on'], order: o })
+      t.push({ id: `c-${l.id}`, type: 'komissiya', at: l.released_at, code: o?.code || '', desc: `Platforma komissiyasi (${pctText(rateOf(o))})`, amount: -Number(l.commission), status: ['Ushlangan', 'on'], order: o })
       if (Number(l.paid_amount) > 0) t.push({ id: `b-${l.id}`, type: 'tolov', at: l.paid_at || l.released_at, code: o?.code || '', desc: l.bank_ref ? `Bank o‘tkazmasi: ${l.bank_ref}` : 'Bank o‘tkazmasi', amount: -Number(l.paid_amount), status: ['To‘landi', 'on'] })
     })
   }
@@ -34,7 +35,7 @@ export function transactions({ orders, payouts = [], adTopups = [], ledger = [],
     const qty = o.items.reduce((a, i) => a + Number(i.qty), 0)
     const desc = o.items.length ? `${o.items[0].name}${o.items.length > 1 ? ` va yana ${o.items.length - 1} ta` : ''} (${qty} dona)` : 'Buyurtma'
     if (isCash(o)) {
-      // Naqd: pul sotuvchida; balansga ta’sir qilmaydi, faqat 12% komissiya qarzi ko‘rsatiladi
+      // Naqd: pul sotuvchida; balansga ta’sir qilmaydi, faqat komissiya qarzi ko‘rsatiladi
       t.push({ id: `o-${o.id}`, type: 'tushum', at, code: o.code, desc: `Naqd: ${desc}`, amount: netOf(o), status: ['Naqd — sizda', 'off'], order: o, offBalance: true })
       t.push({ id: `c-${o.id}`, type: 'komissiya', at, code: o.code, desc: 'Naqd buyurtma: platforma komissiyasi (to‘lanishi kerak)', amount: -commissionOf(o), status: ['Kutilmoqda', 'off'], order: o, offBalance: true })
       return

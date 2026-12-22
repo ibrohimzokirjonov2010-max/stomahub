@@ -1,3 +1,4 @@
+import { pctText, rateOf } from '../../lib/commissionCore'
 import { friendlyError } from '../../lib/friendlyError'
 import { useEffect, useState } from 'react'
 import { Coins, Eye, Banknote, Undo2, AlertTriangle, CheckCircle2 } from 'lucide-react'
@@ -86,7 +87,7 @@ export default function Escrow() {
         { label: 'Ochiq nizolar', value: num(s.disputes_open), sub: 'Admin qarori kutilmoqda' },
         { label: 'Qaytarish kutilmoqda', value: som(s.refund_pending), sub: `${num(s.refund_pending_orders)} ta buyurtma` },
         { label: 'Sotuvchilarga to‘lanadi', value: som(s.seller_payable), sub: 'Chiqarilgan, bankka o‘tkazilmagan' },
-        { label: 'Komissiya (12%)', value: som(s.commission), sub: 'Chiqarilgan + naqd yetkazilgan' },
+        { label: 'Komissiya', value: som(s.commission), sub: 'Chiqarilgan + naqd yetkazilgan' },
       ]} />
       <FilterTabs tabs={TABS} value={tab} onChange={(v) => { setTab(v); setPage(1) }} />
       <SearchRow value={q} onChange={(v) => { setQ(v); setPage(1) }} placeholder="Buyurtma kodi yoki do‘kon..." onFilter={() => {}} />
@@ -132,7 +133,7 @@ export default function Escrow() {
         footer={(
           <div className="flex w-full flex-wrap gap-2">
             {canRelease && (
-              <Btn tone="primary" disabled={!!busy} onClick={() => run('release', () => releaseEscrow(d.id), 'Sotuvchiga o‘tkazildi (12% komissiya ushlandi)')}>
+              <Btn tone="primary" disabled={!!busy} onClick={() => run('release', () => releaseEscrow(d.id), 'Sotuvchiga o‘tkazildi (komissiya ushlandi)')}>
                 <Banknote className="size-3.5" /> {busy === 'release' ? 'Bajarilmoqda…' : 'Sotuvchiga chiqarish'}
               </Btn>
             )}
@@ -181,7 +182,7 @@ export default function Escrow() {
             )}
             <div className="grid grid-cols-2 gap-3">
               <div><div className="text-[#8A9AA8]">To‘langan summa</div><div className="font-bold">{som(d.amount ?? d.subtotal)}</div></div>
-              <div><div className="text-[#8A9AA8]">Komissiya 12%</div><div className="font-bold">{som(d.commission)}</div></div>
+              <div><div className="text-[#8A9AA8]">Komissiya {pctText(rateOf(d))}</div><div className="font-bold">{som(d.commission)}</div></div>
               <div><div className="text-[#8A9AA8]">Sotuvchiga</div><div className="font-bold text-[#0F766E]">{som(d.payout)}</div></div>
               <div><div className="text-[#8A9AA8]">To‘lov usuli</div><div className="font-bold">{payLabel(d.payment_method)}</div></div>
               <div><div className="text-[#8A9AA8]">Yetkazilgan</div><div className="font-bold">{d.delivered_at ? dmyhm(d.delivered_at) : '—'}</div></div>

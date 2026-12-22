@@ -148,6 +148,9 @@ function paymentFromRow(row) {
     when: displayWhen(row.when_label, row.created_at),
     avatar: row.avatar,
     face: row.face || 0,
+    // 0087: to'lov o'z komissiya foizini saqlaydi; pul tashkilotchidami yoki platformadami
+    commissionRate: row.commission_rate == null ? undefined : Number(row.commission_rate),
+    settledVia: row.settled_via || undefined,
   }
 }
 
