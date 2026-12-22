@@ -1,4 +1,4 @@
-import { netOf, commissionOf, COMMISSION_RATE, tkYm, tkToday, addDays, monthRange, ymTitle, days, doneDay, deliveredIn, metrics, inR } from '../../lib/metrics'
+import { netOf, commissionOf, tkYm, tkToday, addDays, monthRange, ymTitle, days, doneDay, deliveredIn, metrics, inR } from '../../lib/metrics'
 
 export { ymTitle, monthRange, days, inR }
 export const ymOf = () => tkYm()
@@ -46,7 +46,7 @@ export const RTYPES = [
   ['buyurtmalar', 'Buyurtmalar', 'Davrda yaratilgan barcha buyurtmalar va holatlari'],
   ['mahsulotlar', 'Mahsulotlar', 'Mahsulotlar bo‘yicha sotuv va stok'],
   ['mijozlar', 'Mijozlar', 'Mijozlar ro‘yxati va yetkazilgan buyurtmalari'],
-  ['komissiya', 'Komissiya va to‘lovlar', `Platforma komissiyasi (${COMMISSION_RATE * 100}%) va pul yechish so‘rovlari`],
+  ['komissiya', 'Komissiya va to‘lovlar', 'Platforma komissiyasi (har buyurtmada o‘z foizi) va pul yechish so‘rovlari'],
 ]
-export const COLS = [['sana', 'Sana'], ['soni', 'Soni'], ['hudud', 'Hudud'], ['raqam', 'Buyurtma raqami'], ['narx', 'Narx'], ['holat', 'Buyurtma holati'], ['mijoz', 'Mijoz'], ['summa', 'Sotuv summasi'], ['telefon', 'Mijoz telefoni'], ['mahsulot', 'Mahsulot'], ['komissiya', `Komissiya (${COMMISSION_RATE * 100}%)`], ['chegirma', 'Chegirma summasi'], ['kategoriya', 'Kategoriya'], ['tolov', 'To‘lov turi']]
+export const COLS = [['sana', 'Sana'], ['soni', 'Soni'], ['hudud', 'Hudud'], ['raqam', 'Buyurtma raqami'], ['narx', 'Narx'], ['holat', 'Buyurtma holati'], ['mijoz', 'Mijoz'], ['summa', 'Sotuv summasi'], ['telefon', 'Mijoz telefoni'], ['mahsulot', 'Mahsulot'], ['komissiya', 'Komissiya'], ['chegirma', 'Chegirma summasi'], ['kategoriya', 'Kategoriya'], ['tolov', 'To‘lov turi']]
 export const DEFAULT_COLS = ['sana', 'raqam', 'mijoz', 'mahsulot', 'soni', 'narx', 'summa', 'komissiya', 'tolov', 'hudud', 'holat']

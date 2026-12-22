@@ -6,12 +6,13 @@ import {
 import { som } from '../data'
 import { addRequisite, useHub, walletOf, withdraw } from '../../hubStore'
 import { useOrg } from '../Shell'
+import { pctText, useCommissionRate } from '../../lib/commission'
 
 const STATUS = {
   hold: { label: 'Ushlab turilgan', icon: Clock, cls: 'bg-[#fff4e0] text-[#e1960b]' },
   paid: { label: 'O‘tkazildi', icon: Check, cls: 'bg-[#e7f8ee] text-[#16a34a]' },
   refund: { label: 'Qaytarildi', icon: Undo2, cls: 'bg-[#eef2f3] text-[#7d8b90]' },
-  cash: { label: 'Naqd olingan', icon: Coins, cls: 'bg-[#eef6ff] text-[#2563eb]' },
+  cash: { label: 'Sizga to‘langan', icon: Coins, cls: 'bg-[#eef6ff] text-[#2563eb]' },
 }
 
 const FILTERS = [
@@ -19,7 +20,7 @@ const FILTERS = [
   { value: 'hold', label: 'Ushlab turilgan' },
   { value: 'paid', label: 'O‘tkazildi' },
   { value: 'refund', label: 'Qaytarildi' },
-  { value: 'cash', label: 'Naqd olingan' },
+  { value: 'cash', label: 'Sizga to‘langan' },
 ]
 
 function compact(n) {
@@ -52,7 +53,7 @@ function mobileRows(wallet) {
       sub: `To‘lov (${r.who})`,
       amount: r.sum,
       kind: 'in',
-      status: r.state === 'refund' ? 'Qaytarildi' : r.state === 'cash' ? 'Naqd olingan' : 'Tushum',
+      status: r.state === 'refund' ? 'Qaytarildi' : r.state === 'cash' ? 'Sizga to‘langan' : 'Tushum',
     })
     if (r.fee) {
       rows.push({ id: `${r.id}-fee`, date: r.date, time: '', title: r.state === 'cash' ? 'Komissiya (platformaga qarz)' : 'Komissiya', sub: r.seminar, amount: -r.fee, kind: 'fee', status: r.state === 'cash' ? 'Platformaga qarz' : 'Komissiya' })
@@ -73,13 +74,13 @@ const STATUS_TONE = {
   Yuborilgan: 'text-[#3b82f6]',
   Komissiya: 'text-[#8b979c]',
   Qaytarildi: 'text-[#8b979c]',
-  'Naqd olingan': 'text-[#2563eb]',
+  'Sizga to‘langan': 'text-[#2563eb]',
   'Platformaga qarz': 'text-[#b42318]',
 }
 
-const FACTS = [
+const factsFor = (pct) => [
   'Pul faqat seminar o‘tkazilgandan keyin yechib olish mumkin.',
-  'Platforma komissiyasi 12% ni tashkil qiladi.',
+  `Yangi ro‘yxatlardan platforma komissiyasi ${pct}. Har bir to‘lov o‘z foizini saqlaydi.`,
   'So‘rov 1–3 ish kuni ichida ko‘rib chiqiladi.',
   'To‘lov sizning tanlagan rekvizitingizga o‘tkaziladi.',
 ]
@@ -105,6 +106,7 @@ export default function Wallet() {
 function DesktopWallet() {
   const { notify, query } = useOrg()
   const hub = useHub()
+  const pct = pctText(useCommissionRate('seminar'))
   const wallet = walletOf(hub)
   const [filter, setFilter] = useState('all')
   const [filterOpen, setFilterOpen] = useState(false)
@@ -128,8 +130,8 @@ function DesktopWallet() {
     { icon: Coins, title: 'Jami o‘tkazilgan', value: `${som(wallet.transferred)}`, text: 'Oldingi to‘lovlar (muvaffaqiyatli o‘tkazilgan)', info: false },
   ]
   const cashCards = wallet.cash > 0 ? [
-    { icon: Coins, title: 'Naqd olingan', value: `${som(wallet.cash)}`, text: 'Ishtirokchilar sizga to‘g‘ridan-to‘g‘ri to‘lagan (pul sizda)', info: false },
-    { icon: Info, title: 'Platformaga qarz', value: `${som(wallet.cashDebt)}`, text: 'Naqd to‘lovlar bo‘yicha 12% komissiya', info: false },
+    { icon: Coins, title: 'Sizga to‘langan', value: `${som(wallet.cash)}`, text: 'Ishtirokchilar sizga to‘g‘ridan-to‘g‘ri to‘lagan (pul sizda)', info: false },
+    { icon: Info, title: 'Platformaga qarz', value: `${som(wallet.cashDebt)}`, text: 'Shu to‘lovlar bo‘yicha platforma komissiyasi', info: false },
   ] : []
 
   const submit = async () => {
@@ -168,11 +170,11 @@ function DesktopWallet() {
               <span className="grid size-7 place-items-center rounded-lg bg-white text-[14px] font-bold text-[var(--color-org-teal)]">%</span>
               <h2 className="text-[14px] font-bold">Komissiya hisoblash misoli</h2>
             </div>
-            <p className="mt-1 text-[12.5px] text-[#5e787e]">Platforma komissiyasi har bir to‘lov summasidan 12% ni tashkil qiladi.</p>
+            <p className="mt-1 text-[12.5px] text-[#5e787e]">Yangi ro‘yxatlardan platforma komissiyasi {pct}. Har bir to‘lov o‘z foizini saqlaydi.</p>
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_22px_minmax(0,1fr)_22px_minmax(0,1fr)] items-center">
               <Calc n={som(wallet.gross)} l="To‘lov summasi" />
               <span className="text-center text-[20px] font-medium leading-none text-[#b7c6ca]">−</span>
-              <Calc n={som(wallet.fee)} l="Platforma komissiyasi (12%)" />
+              <Calc n={som(wallet.fee)} l="Platforma komissiyasi" />
               <span className="text-center text-[20px] font-medium leading-none text-[#b7c6ca]">=</span>
               <Calc n={som(wallet.net)} l="Sizga o‘tkaziladigan summa" hi />
             </div>
@@ -212,7 +214,7 @@ function DesktopWallet() {
               </colgroup>
               <thead>
                 <tr className="border-y border-[#eef3f2] text-[11.5px] text-[#8aa0a4]">
-                  {['Sana', 'Seminar', 'Summa', 'Komissiya (12%)', 'Sizga', 'Holat'].map((h) => (
+                  {['Sana', 'Seminar', 'Summa', 'Komissiya', 'Sizga', 'Holat'].map((h) => (
                     <th key={h} className="px-2 py-2.5 text-left font-medium">{h}</th>
                   ))}
                 </tr>
@@ -303,7 +305,7 @@ function DesktopWallet() {
               Muhim ma’lumotlar
             </h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12px] leading-snug text-[#3e5a62]">
-              {FACTS.map((f) => <li key={f}>{f}</li>)}
+              {factsFor(pct).map((f) => <li key={f}>{f}</li>)}
             </ul>
           </section>
         </div>
@@ -426,6 +428,7 @@ function AddRequisite({ onClose, onSave }) {
 function MobileWallet() {
   const { notify } = useOrg()
   const hub = useHub()
+  const pct = pctText(useCommissionRate('seminar'))
   const wallet = walletOf(hub)
   const [filter, setFilter] = useState('all')
   const [cardOpen, setCardOpen] = useState(false)
@@ -465,20 +468,20 @@ function MobileWallet() {
       </section>
       {wallet.cash > 0 && (
         <section data-testid="wallet-cash" className="mt-2 grid grid-cols-2 gap-2">
-          <MiniStat icon={Coins} label="Naqd olingan" value={compact(wallet.cash)} />
+          <MiniStat icon={Coins} label="Sizga to‘langan" value={compact(wallet.cash)} />
           <MiniStat icon={Info} label="Platformaga qarz" value={compact(wallet.cashDebt)} />
         </section>
       )}
 
       <section className="mt-3 rounded-2xl border border-[#e6f1ef] bg-[#f7fcfb] px-3 py-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[13.5px] font-bold">Komissiya va hisob-kitob (12%)</h2>
+          <h2 className="text-[13.5px] font-bold">Komissiya va hisob-kitob ({pct})</h2>
           <Info className="size-4 shrink-0 text-[#8aa4a8]" />
         </div>
         <div className="mt-3 grid grid-cols-[minmax(0,1fr)_14px_minmax(0,1fr)_14px_minmax(0,1fr)] items-start">
           <Flow icon={UserRound} label="Jami tushum" value={compact(wallet.gross)} />
           <span className="pt-3 text-center text-[14px] text-[#9bb0b6]">→</span>
-          <Flow icon={Coins} label="Komissiya (12%)" value={compact(wallet.fee)} />
+          <Flow icon={Coins} label="Komissiya" value={compact(wallet.fee)} />
           <span className="pt-3 text-center text-[14px] text-[#9bb0b6]">→</span>
           <Flow icon={WalletIcon} label="Sizga" value={compact(wallet.net)} />
         </div>

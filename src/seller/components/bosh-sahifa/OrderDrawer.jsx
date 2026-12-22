@@ -6,7 +6,8 @@ import OrderLogo from '../buyurtma/OrderLogo'
 import DeliveryModal, { DeliveryInfo } from '../buyurtma/DeliveryModal'
 import { needsDeliveryForm } from '../../../lib/deliveryTracking'
 import { toast } from '../ui'
-import { COMMISSION_RATE, OPEN_STATUSES, STATUS, setOrderStatus, useAsync, useSellerData } from '../../api'
+import { pctText, rateOf } from '../../../lib/commissionCore'
+import { OPEN_STATUSES, STATUS, setOrderStatus, useAsync, useSellerData } from '../../api'
 import { dmy, hm, longDate, som, num, itemVariantText } from '../../format'
 import StatusBadge from './StatusBadge'
 import ProductThumb from './ProductThumb'
@@ -32,7 +33,8 @@ export default function OrderDrawer({ orderId, onClose }) {
   if (!orderId || !order) return null
 
   const sub = Number(order.subtotal || 0)
-  const commission = Number(order.commission ?? Math.round(sub * COMMISSION_RATE))
+  const rate = rateOf(order)
+  const commission = Number(order.commission ?? Math.round(sub * rate))
   const payout = sub - commission
   const step = STATUS[order.status] || {}
   const open = OPEN_STATUSES.includes(order.status)
@@ -112,7 +114,7 @@ export default function OrderDrawer({ orderId, onClose }) {
             </div>
             <div className="mt-3 overflow-hidden rounded-xl border border-[#E6EEF0]">
               <Row label="Mahsulotlar summasi" value={som(sub)} />
-              <Row label="StomaHub komissiyasi (12%)" value={order.status === 'yetkazildi' ? som(commission) : 'Kutilmoqda'} />
+              <Row label={`StomaHub komissiyasi (${pctText(rate)})`} value={order.status === 'yetkazildi' ? som(commission) : 'Kutilmoqda'} />
               <div className="flex items-center justify-between bg-[#F0FDFA] px-3.5 py-3 text-[#115E59]"><span className="text-[14px] font-semibold">Sizga tushadi</span><span className="text-[20px] font-extrabold">{som(payout)}</span></div>
             </div>
             <div className="mt-3 flex items-center gap-3 md:hidden">

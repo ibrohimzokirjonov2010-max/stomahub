@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Wallet, Megaphone, Filter, Pencil, BarChart3, Eye, Copy, Pause, Play, Flag, Trash2, CalendarDays, ChevronRight, MousePointerClick, Database, SlidersHorizontal, X } from 'lucide-react'
-import { useSellerData, updateRow, deleteRow, COMMISSION_RATE } from '../api'
+import { useSellerData, updateRow, deleteRow } from '../api'
+import { pctText, useCommissionRate } from '../../lib/commission'
 import { som, num, dmy } from '../format'
 import { useMobile } from '../../useMobile'
 import { card, PageHead, Btn, Select, SearchInput, Tabs, Chips, Badge, Pager, usePaged, Menu, Fab, Th, Td, toast, Toggle, Input } from '../components/ui'
@@ -33,6 +34,7 @@ export function useCampaignActions() {
 }
 
 export default function Reklama() {
+  const baseRate = useCommissionRate('product')
   const data = useSellerData()
   const mobile = useMobile()
   const navigate = useNavigate()
@@ -97,7 +99,7 @@ export default function Reklama() {
       <PageHead title="Reklama" subtitle="Mahsulotlaringizni ko‘proq mijozlarga yetkazing." action={<Btn icon={Plus} size="lg" onClick={() => act.setForm({})}>Reklama kampaniyasi yaratish</Btn>} />
       <div className="grid grid-cols-[1fr_1.35fr] gap-4">
         <div className={`${card} flex items-center gap-4 p-4`}><span className="grid size-14 place-items-center rounded-full bg-[#F0FDFA] text-[#0F766E]"><Wallet className="size-7" /></span><div className="flex-1"><div className="text-[13px] text-[#3D4E5F]">Reklama balansi</div><div className="whitespace-nowrap text-[24px] font-extrabold">{som(balance)}</div>{pendingSum > 0 && <div className="text-[12px] text-[#B54708]">Tasdiq kutilmoqda: {som(pendingSum)}</div>}</div><Btn onClick={() => setTopup(true)}>To‘ldirish so‘rovi</Btn></div>
-        <div className="flex items-center gap-4 rounded-2xl bg-[#F0FDFA] p-4"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#0F766E]"><Megaphone className="size-5" /></span><div className="flex-1 text-[12.5px] text-[#3D4E5F]"><b className="text-[13.5px] text-[#10283F]">Reklama haqida</b><p>Reklama orqali mahsulotlaringizni qidiruv natijalarida, bosh sahifa va kategoriyalarda yuqoriroq ko‘rsatishingiz mumkin. Har bir haqiqiy bosish 1 000 so‘m; kampaniya moderatsiyadan so‘ng ishga tushadi.</p></div><div className="border-l border-[#CCFBF1] pl-4"><div className="text-[12.5px] font-semibold">Komissiya</div><div className="text-[22px] font-extrabold">{COMMISSION_RATE * 100}%</div><div className="text-[11.5px] text-[#5C6E80]">Sotuvdan platforma komissiyasi</div></div></div>
+        <div className="flex items-center gap-4 rounded-2xl bg-[#F0FDFA] p-4"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#0F766E]"><Megaphone className="size-5" /></span><div className="flex-1 text-[12.5px] text-[#3D4E5F]"><b className="text-[13.5px] text-[#10283F]">Reklama haqida</b><p>Reklama orqali mahsulotlaringizni qidiruv natijalarida, bosh sahifa va kategoriyalarda yuqoriroq ko‘rsatishingiz mumkin. Har bir haqiqiy bosish 1 000 so‘m; kampaniya moderatsiyadan so‘ng ishga tushadi.</p></div><div className="border-l border-[#CCFBF1] pl-4"><div className="text-[12.5px] font-semibold">Komissiya</div><div className="text-[22px] font-extrabold">{pctText(baseRate)}</div><div className="text-[11.5px] text-[#5C6E80]">Umumiy foiz; kategoriyaga qarab farq qiladi</div></div></div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3"><Tabs tabs={tabs} value={tab} onChange={setTab} /><div className="flex items-center gap-2"><SearchInput value={q} onChange={setQ} placeholder="Kampaniya yoki mahsulot..." className="w-[240px]" /><div className="flex items-center gap-1.5 rounded-[10px] border border-[#DCE5E7] px-2"><CalendarDays className="size-4 text-[#0F766E]" /><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 w-[120px] text-[13px] outline-none" />–<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 w-[120px] text-[13px] outline-none" />{(from || to) && <button type="button" aria-label="Tozalash" onClick={() => { setFrom(''); setTo('') }}><X className="size-4" /></button>}</div><Btn variant="outline" icon={Filter} onClick={() => setFilters(true)}>Filtrlar{kind ? ' (1)' : ''}</Btn></div></div>
       <div className={`${card} overflow-hidden`}>

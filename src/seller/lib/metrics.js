@@ -6,8 +6,10 @@
 //  • Mantiq payment_status ga emas, buyurtma holati + demo belgisiga tayanadi.
 //  • Sanalar Asia/Tashkent (UTC+5, yozgi vaqt yo‘q) bo‘yicha guruhlanadi.
 import { MONTHS } from '../format'
+import { LEGACY_RATE, rateOf } from '../../lib/commissionCore'
 
-export const COMMISSION_RATE = 0.12
+// Har bir buyurtma o'z foizini saqlaydi (seller_orders.commission_rate, 0087). Bu — faqat eski baza uchun.
+export const COMMISSION_RATE = LEGACY_RATE
 export const OPEN = ['yangi', 'tasdiqlandi', 'tayyorlanmoqda', 'yetkazilmoqda']
 const TZ_MS = 5 * 3600e3
 
@@ -47,8 +49,8 @@ export const isCancelled = (o) => o?.status === 'bekor_qilindi'
 export const isOpen = (o) => OPEN.includes(o?.status)
 export const isCash = (o) => (o?.payment_method || 'cash') === 'cash'
 export const netOf = (o) => Math.max(0, Number(o?.subtotal || 0) - Number(o?.discount_amount || 0))
-export const commissionOf = (o) => (isDelivered(o) ? Number(o.commission ?? Math.round(netOf(o) * COMMISSION_RATE)) : 0)
-export const expectedCommission = (o) => (isCancelled(o) ? 0 : Number(o.commission ?? Math.round(netOf(o) * COMMISSION_RATE)))
+export const commissionOf = (o) => (isDelivered(o) ? Number(o.commission ?? Math.round(netOf(o) * rateOf(o))) : 0)
+export const expectedCommission = (o) => (isCancelled(o) ? 0 : Number(o.commission ?? Math.round(netOf(o) * rateOf(o))))
 export const payoutOf = (o) => (isCancelled(o) ? 0 : Number(o.payout ?? (netOf(o) - expectedCommission(o) + Number(o.delivery_fee || 0))))
 export const realOrders = (orders = []) => orders.filter((o) => !isDemo(o))
 // Yetkazilgan sana: status_history dagi "yetkazildi" → delivered_at → updated_at → created_at

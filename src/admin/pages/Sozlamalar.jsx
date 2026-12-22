@@ -4,6 +4,7 @@ import { Save } from 'lucide-react'
 import { getSettings, setSettings } from '../api'
 import { maskPhone } from '../format'
 import { Btn, FilterTabs, MigrateBanner, PageHeader, card } from '../components/ui'
+import CommissionRules from '../components/settings/CommissionRules'
 
 const TABS = [
   { id: 'umumiy', label: 'Umumiy ma’lumot' },
@@ -34,8 +35,6 @@ export default function Sozlamalar() {
   function patch(k, v) { setForm((f) => ({ ...f, [k]: v })) }
 
   async function save() {
-    const pe = pctError(form.commission_pct)
-    if (pe) { setMsg(pe); setTab('komissiya'); return }
     setBusy(true); setMsg('')
     try {
       const saved = await setSettings({
@@ -46,7 +45,7 @@ export default function Sozlamalar() {
         contact_phone: form.contact_phone,
         contact_email: form.contact_email,
         primary_color: form.primary_color || '#0F766E',
-        commission_pct: Number(form.commission_pct),
+        commission_pct: Number(form.commission_pct), // eski maydon; foizlar endi Komissiya qoidalarida (0087)
         payment_methods: form.payment_methods,
         notify_orders: form.notify_orders,
         notify_sellers: form.notify_sellers,
@@ -97,16 +96,11 @@ export default function Sozlamalar() {
         </div>
       )}
 
+      {tab === 'komissiya' && <CommissionRules />}
       {tab === 'komissiya' && (
         <section className={`${card} mt-4 max-w-xl space-y-3 p-4`}>
-          <h3 className="text-[15px] font-bold">Komissiya va to‘lov</h3>
-          <Field label="Platforma komissiyasi (%)" inputMode="decimal" value={String(form.commission_pct ?? '')} onChange={(v) => patch('commission_pct', v.replace(',', '.').replace(/[^0-9.]/g, ''))}
-            rawHint hint={pctError(form.commission_pct) || '0 dan 100 gacha'} />
-          <div className="rounded-xl bg-[#F0FDFA] px-3 py-2 text-[13px] text-[#0F766E]">
-            Hozirgi komissiya: {form.commission_pct}% — yangi buyurtmalarga qo‘llanadi.
-          </div>
+          <h3 className="text-[15px] font-bold">To‘lov usullari</h3>
           <div>
-            <div className="mb-2 text-[13px] font-semibold">To‘lov usullari</div>
             <div className="flex flex-wrap gap-2">
               {['uzcard', 'humo', 'click', 'payme'].map((m) => {
                 const on = (form.payment_methods || []).includes(m)
@@ -181,11 +175,4 @@ function Toggle({ label, checked, onChange }) {
       </span>
     </button>
   )
-}
-
-function pctError(v) {
-  const n = Number(String(v ?? '').replace(',', '.'))
-  if (String(v ?? '').trim() === '' || !Number.isFinite(n)) return 'Raqam kiriting'
-  if (n < 0 || n > 100) return 'Komissiya 0 dan 100 gacha bo‘lishi kerak'
-  return ''
 }

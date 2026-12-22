@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { ToothIcon } from '../../components/icons'
 import { som } from '../data'
-import { confirmHeld, FEE, useHub } from '../../hubStore'
+import { confirmHeld, paymentFee, useHub } from '../../hubStore'
 import { useOrg } from '../Shell'
 import { Avatar, Modal } from '../ui'
 
@@ -42,7 +42,7 @@ export default function Confirm() {
   const shown = (arrived.length ? arrived : people).slice(0, 8).map((p) => ({ name: p.name, phone: p.phone, time: p.registered, avatar: p.avatar }))
   const pays = hub.payments.filter((p) => p.seminarId === sem?.id && p.state === 'ok')
   const revenue = pays.reduce((n, p) => n + (Number(p.sum) || 0), 0)
-  const fee = Math.round(revenue * FEE)
+  const fee = pays.reduce((n, p) => n + paymentFee(p), 0)
   const net = Math.max(0, revenue - fee)
   const meta = {
     id: sem?.id,
@@ -355,7 +355,7 @@ function Desktop({ photos, countLabel, arrivedLabel, rows, all, setAll, over, se
               <span className="font-semibold text-[#143044]">{som(meta.revenue)}</span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-[#f1f5f4] pb-2">
-              <span className="text-[#8aa0a4]">Platforma komissiyasi (12%)</span>
+              <span className="text-[#8aa0a4]">Platforma komissiyasi</span>
               <span className="font-semibold text-[#143044]">{som(meta.fee)}</span>
             </div>
           </div>

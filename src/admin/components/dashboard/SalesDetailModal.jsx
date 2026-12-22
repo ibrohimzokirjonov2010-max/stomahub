@@ -46,7 +46,7 @@ export default function SalesDetailModal({ open, onClose, data, month, onPick })
           {[
             { label: 'Jami buyurtmalar', value: `${num(data.orders_count)} ta` },
             { label: 'Umumiy savdo summasi', value: som(data.turnover) },
-            { label: 'Platforma komissiyasi (12%)', value: som(data.commission) },
+            { label: 'Platforma komissiyasi', value: som(data.commission) },
             { label: 'Sof summa', value: som(data.net) },
           ].map((x) => (
             <div key={x.label} className="bg-[#F0FDFA] p-3">

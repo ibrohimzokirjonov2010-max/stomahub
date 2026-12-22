@@ -14,7 +14,7 @@ export function buildReport(type, r, cols, data) {
   let headers, rows
   if (type === 'mahsulotlar') {
     const ps = productSales(live, data.products)
-    headers = ['Mahsulot', 'Kategoriya', 'Narx', 'Sotilgan dona', 'Buyurtmalar', 'Sotuv summasi', 'Komissiya (12%)', 'Stok']
+    headers = ['Mahsulot', 'Kategoriya', 'Narx', 'Sotilgan dona', 'Buyurtmalar', 'Sotuv summasi', 'Komissiya', 'Stok']
     rows = data.products.map((p) => { const s = ps.find((x) => x.id === p.id) || { qty: 0, sum: 0, orders: 0, commission: 0 }; return [p.name, p.category || '', Number(p.price), s.qty, s.orders, s.sum, s.commission, p.stock] }).sort((a, b) => b[5] - a[5])
   } else if (type === 'mijozlar') {
     const m = new Map()
@@ -22,7 +22,7 @@ export function buildReport(type, r, cols, data) {
     headers = ['Mijoz', 'Telefon', 'Hudud', 'Buyurtmalar', 'Jami summa', 'Oxirgi buyurtma']
     rows = [...m.values()].sort((a, b) => b[4] - a[4]).map((x) => [...x.slice(0, 5), dmy(x[5])])
   } else if (type === 'komissiya') {
-    headers = ['Sana', 'Operatsiya', 'Holat', 'Sotuv summasi', 'Komissiya (12%)', 'Sizga qoladi', 'To‘lov turi']
+    headers = ['Sana', 'Operatsiya', 'Holat', 'Sotuv summasi', 'Komissiya', 'Sizga qoladi', 'To‘lov turi']
     rows = live.map((o) => [dmy(o.created_at), o.code, STATUS[o.status]?.label, netOf(o), commissionOf(o), netOf(o) - commissionOf(o), payLabel(o.payment_method)])
     data.payouts.filter((p) => inR(tkDay(p.created_at), r)).forEach((p) => rows.push([dmy(p.created_at), 'Pul yechish so‘rovi', PST[p.status] || 'Kutilmoqda', '', '', -Number(p.amount), p.method ? payLabel(p.method) : '—']))
   } else {
@@ -48,7 +48,7 @@ export function exportReport(rep, fmt, r) {
   // "Chop etish (PDF)": brauzerning chop etish oynasi — u yerda "PDF sifatida saqlash" mumkin
   const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
   const cell = (v) => (typeof v === 'number' ? Math.round(v).toLocaleString('ru-RU') : esc(v))
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>body{font:12px system-ui;color:#10283F;margin:24px}h1{font-size:18px;color:#0F766E;margin:0}p{color:#5C6E80}table{width:100%;border-collapse:collapse}th{background:#F0FDFA;text-align:left}th,td{padding:5px 6px;border-bottom:1px solid #DCE5E7}@media print{.np{display:none}}</style></head><body><h1>${esc(rep.title)} hisoboti</h1><p>${esc(rangeLabel(r))} · Sotuv summasi (yetkazilgan): ${som(rep.stats.sum)} · Yetkazilgan buyurtmalar: ${rep.stats.count} · Komissiya (12%): ${som(rep.stats.commission)}</p><table><thead><tr>${rep.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rep.rows.map((row) => `<tr>${row.map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>onload=()=>setTimeout(()=>print(),300)</script></body></html>`
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>body{font:12px system-ui;color:#10283F;margin:24px}h1{font-size:18px;color:#0F766E;margin:0}p{color:#5C6E80}table{width:100%;border-collapse:collapse}th{background:#F0FDFA;text-align:left}th,td{padding:5px 6px;border-bottom:1px solid #DCE5E7}@media print{.np{display:none}}</style></head><body><h1>${esc(rep.title)} hisoboti</h1><p>${esc(rangeLabel(r))} · Sotuv summasi (yetkazilgan): ${som(rep.stats.sum)} · Yetkazilgan buyurtmalar: ${rep.stats.count} · Komissiya: ${som(rep.stats.commission)}</p><table><thead><tr>${rep.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rep.rows.map((row) => `<tr>${row.map((v) => `<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><script>onload=()=>setTimeout(()=>print(),300)</script></body></html>`
   const w = window.open('', '_blank')
   if (w) { w.document.write(html); w.document.close(); return }
   // iOS PWA / popup bloklangan: yashirin iframe orqali chop etish
